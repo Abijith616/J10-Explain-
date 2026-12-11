@@ -31,11 +31,12 @@ jobs:
       - name: System packages
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg fonts-liberation
+          sudo apt-get install -y ffmpeg fonts-liberation espeak-ng
 
       - name: Python packages
         run: |
-          pip install edge-tts numpy
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install "kokoro>=0.9.4" soundfile edge-tts numpy
           pip install piper-tts || echo "piper unavailable (only needed as TTS fallback)"
 
       - name: Node packages
@@ -49,6 +50,8 @@ jobs:
             || echo "font download failed; falling back to Liberation Sans"
 
       - name: Voice-over
+        env:
+          REQUIRE_KOKORO: "1"
         run: python video/tts.py
 
       - name: Music, SFX and mix

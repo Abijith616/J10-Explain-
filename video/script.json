@@ -1,6 +1,7 @@
 {
   "title": "What if F1 cars were legal on the road?",
   "voice": "en-GB-RyanNeural",
+  "kokoro_voice": "bm_george",
   "target_voice_seconds": 28.8,
   "min_duration": 30.0,
   "segments": [

@@ -1,8 +1,8 @@
 """Voice-over: synthesise each script segment, lay them on a timeline, and
 write build/voice.wav + build/timings.json (scene cuts and word timings).
 
-Primary engine: edge-tts (British neural voice, word boundaries).
-Fallback: Piper (local en_GB voice), with word timings estimated by length.
+Primary engine: Kokoro-82M (natural British male voice, token timestamps).
+Fallbacks: edge-tts, then Piper.
 """
 import asyncio
 import json
@@ -68,6 +68,39 @@ def estimate_words(text, dur):
         out.append({"w": re.sub(r"[^\w'\-]", "", tok), "t0": t, "t1": t + d * 0.9})
         t += d
     return out
+
+
+# ---------------------------------------------------------------- kokoro
+KOKORO_VOICE = SCRIPT.get("kokoro_voice", "bm_george")
+_kp = None
+
+
+def synth_kokoro(i, text, rate_pct):
+    global _kp
+    from kokoro import KPipeline
+    if _kp is None:
+        _kp = KPipeline(lang_code="b", repo_id="hexgrad/Kokoro-82M")
+    speed = 1.0 + rate_pct / 100.0
+    chunks, words, off = [], [], 0.0
+    for r in _kp(text, voice=KOKORO_VOICE, speed=speed, split_pattern=r"\n+"):
+        audio = r.audio if hasattr(r, "audio") else r[2]
+        audio = audio.detach().cpu().numpy() if hasattr(audio, "detach") else np.asarray(audio)
+        audio = audio.astype(np.float32).reshape(-1)
+        for tk in (getattr(r, "tokens", None) or []):
+            if tk.start_ts is None or tk.end_ts is None or not re.search(r"\w", tk.text):
+                continue
+            words.append({"w": tk.text, "t0": off + tk.start_ts, "t1": off + tk.end_ts})
+        off += len(audio) / 24000
+        chunks.append(audio)
+    raw = os.path.join(BUILD, f"seg{i}_k.wav")
+    x = np.concatenate(chunks)
+    x = x / (np.max(np.abs(x)) or 1.0) * 0.9
+    with wave.open(raw, "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(24000)
+        w.writeframes((x * 32767).astype(np.int16).tobytes())
+    wav = os.path.join(BUILD, f"seg{i}.wav")
+    to_wav(raw, wav)
+    return read_wav(wav), words
 
 
 # ---------------------------------------------------------------- edge-tts
@@ -141,11 +174,11 @@ def total_len(parts):
 
 
 def main():
-    engines = [("edge-tts", synth_edge), ("piper", synth_piper)]
+    engines = [("kokoro", synth_kokoro), ("edge-tts", synth_edge), ("piper", synth_piper)]
     parts = None
     for name, engine in engines:
         try:
-            rate = 6
+            rate = 0 if name == "kokoro" else 6
             parts = synth_all(engine, rate)
             for _ in range(3):
                 tot = total_len(parts)
@@ -161,6 +194,8 @@ def main():
             break
         except Exception as e:  # noqa: BLE001
             print(f"[{name}] failed: {e!r}")
+            if name == "kokoro" and os.environ.get("REQUIRE_KOKORO"):
+                raise
             parts = None
     if parts is None:
         raise SystemExit("No TTS engine worked")
