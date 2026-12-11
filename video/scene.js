@@ -454,7 +454,7 @@ const SCENES = {
   hook(u, lt) {
     const z = lerp(-5, -12.6, ease(u * 0.95));
     placeCar(f1, LANE, z);
-    setCam(V(-1.15 + 0.25 * u, 0.24 + 0.05 * u, -21.7 + 0.4 * u), V(LANE, 0.5, z - 1), 48);
+    setCam(V(-1.0 + 0.2 * u, 0.55 + 0.05 * u, -24.6 + 0.5 * u), V(LANE, 0.45, z - 2), 46);
     return { focus: V(LANE, 0, z - 4), draw: () => {} };
   },
   clearance(u, lt, d) {
@@ -485,7 +485,7 @@ const SCENES = {
     const z = -70 - 0.5 * lt;
     placeCar(f1, LANE, z);
     [-6.15, -12.15, 5.6, 11.6].forEach((dz, i) => { const h = hatches[i]; h.visible = true; placeCar(h, LANE, z + dz); });
-    [-4, 3, 10].forEach((dz, i) => { const h = hatches[4 + i]; h.visible = true; placeCar(h, -LANE, z + dz + 0.4 * lt, Math.PI); });
+    [-4, -14, -24].forEach((dz, i) => { const h = hatches[4 + i]; h.visible = true; placeCar(h, -LANE, z + dz + 0.4 * lt, Math.PI); });
     const heat = smooth(0.4, 0.7, u);
     updatePuffs(lt, f1.position, heat);
     setCam(V(LANE + 3.9, 3.5 - 0.4 * u, z + 7.4 - 0.8 * u), V(LANE, 0.5, z - 1.2), 50);
@@ -528,12 +528,12 @@ const SCENES = {
     placeCar(f1, LANE, cz);
     mate.visible = true;
     const wk = clamp(u / 0.38);
-    mate.position.set(-4.45, 0.12, lerp(-36.4, -40.1, wk));
+    mate.position.set(-4.3, 0.12, lerp(-36.4, -40.1, wk));
     mate.rotation.y = lerp(0, -Math.PI / 2, smooth(0.36, 0.48, u));
     walk(mate, lt, wk < 1 ? 1 : 0);
     const shrug = smooth(0.45, 0.55, u);
     mate.userData.armL.rotation.z = -0.8 * shrug; mate.userData.armR.rotation.z = 0.8 * shrug;
-    setCam(V(LANE - 2.6, 2.7, cz - 7.0), V(LANE - 1.1, 0.7, cz), 56);
+    setCam(V(LANE - 2.4, 2.7, cz - 7.2), V(LANE - 1.5, 0.8, cz), 56);
     return {
       focus: V(LANE, 0, cz),
       draw: () => {
@@ -559,7 +559,7 @@ const SCENES = {
     arm.rotation.z = -Math.atan2(dx, dy);
     f1.userData.sleeve.scale.y = len;
     f1.userData.glove.position.y = len;
-    setCam(V(LANE - 2.7, 1.9 - 0.2 * u, z + 4.6 - 0.5 * u), V(LANE + 0.7, 0.95, z - 0.2), 50);
+    setCam(V(LANE - 3.6, 2.2 - 0.2 * u, z + 6.4 - 0.6 * u), V(LANE + 0.6, 1.0, z - 0.3), 50);
     return {
       focus: V(LANE, 0, DT_Z),
       draw: () => {
