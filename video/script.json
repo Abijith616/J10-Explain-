@@ -1,0 +1,22 @@
+{
+  "title": "What if F1 cars were legal on the road?",
+  "voice": "en-GB-RyanNeural",
+  "target_voice_seconds": 28.8,
+  "min_duration": 30.0,
+  "segments": [
+    {"id": "hook", "header": "What if F1 cars were legal on the road?",
+     "text": "Your new daily driver is an F1 car. There's just one problem."},
+    {"id": "clearance", "header": "GROUND CLEARANCE",
+     "text": "It sits almost on the ground. So speed bumps, potholes and kerbs? Very, very expensive."},
+    {"id": "traffic", "header": "NO SPEED. LESS AIRFLOW.",
+     "text": "In traffic, it starts to cook. It's built for racing airflow, not crawling through town."},
+    {"id": "rain", "header": "RACE TECH ≠ ROAD TECH",
+     "text": "Then it rains. Race tyres and brakes want heat, not a cold, wet shop run."},
+    {"id": "mate", "header": "PASSENGER SEATS: ZERO",
+     "text": "Picking up a mate? There's one seat."},
+    {"id": "drive", "header": "DRIVE-THROUGH: HARD MODE",
+     "text": "And the drive-through window is suddenly very, very high."},
+    {"id": "outro", "header": "THE HATCHBACK WINS", "header2": "WOULD YOU DAILY IT?",
+     "text": "Fastest car on the grid. Worst car for the weekly shop. Would you daily one?"}
+  ]
+}
