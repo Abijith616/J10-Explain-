@@ -1,17 +1,17 @@
-# J10 Explain — "What if F1 cars were legal on the road?"
+# J10 Explain — Overdrive Theory shorts
 
-~30 s vertical (720×1280, 30 fps) low-poly 3D explainer with voice-over, music and captions.
-Everything is rendered in GitHub Actions; nothing needs to run locally.
+Episode 02: **What if F1 cars were legal on the road?** (≈30 s, 720×1280, 30 fps)
 
-Pipeline (`.github/workflows/render.yml`, runs on every push to `main` or manually):
+Everything is rendered in GitHub Actions (`.github/workflows/render.yml`); nothing renders locally.
 
-1. **prep** – `tools/tts.py` makes the British voice-over (edge-tts, espeak-ng fallback),
-   lays out scene timing (`build/timing.json`) and word-by-word captions (`build/captions.ass`);
-   `tools/music.py` synthesises an original music bed and sound effects.
-2. **render** – `blender/scene.py` builds the street, F1 car, hatchbacks and characters
-   procedurally and renders with Cycles, split across 8 parallel jobs.
-3. **assemble** – `tools/assemble.sh` burns in captions, mixes audio and encodes the MP4.
+| Step | File | What it does |
+|---|---|---|
+| Script | `video/script.json` | Voice-over lines + on-screen headers per scene |
+| Voice-over | `video/tts.py` | British neural voice (edge-tts, Piper fallback), fitted to ~29 s, word timings |
+| Audio | `video/audio.py` | Original procedural music bed, SFX, ducking, mix |
+| Visuals | `video/scene.html`, `video/scene.js` | Low-poly three.js scenes + word-by-word captions |
+| Render | `video/render.mjs` | Headless Chrome, frame-by-frame PNGs |
+| Encode | `video/encode.sh` | H.264 + AAC, loudness -14 LUFS → `output/` |
 
-Download the result from the run's **Artifacts**: `what-if-f1-cars-were-road-legal-720p`.
-
-Edit the narration/titles in `script.json`; scene timing follows the voice automatically.
+Push a change under `video/` (or run the workflow manually) and the finished MP4 is committed to `output/`
+and attached to the run as an artifact.

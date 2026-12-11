@@ -1,107 +1,75 @@
-name: Render explainer video
+name: Render video
 
 on:
   push:
     branches: [main]
+    paths: ['video/**', '.github/workflows/render.yml']
   workflow_dispatch:
-    inputs:
-      samples:
-        description: Cycles samples per pixel
-        default: "24"
 
-env:
-  BLENDER_VERSION: "4.2.3"
-  BLENDER_SERIES: "4.2"
-  CHUNKS: "8"
+permissions:
+  contents: write
+
+concurrency:
+  group: render
+  cancel-in-progress: true
 
 jobs:
-  prep:
-    name: Voice-over, captions, music
+  render:
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
-      - name: Install tools
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg espeak-ng >/dev/null
-          pip install -q numpy edge-tts
-      - name: Voice-over + timing + captions
-        run: python tools/tts.py
-      - name: Music + sound effects
-        run: python tools/music.py
-      - uses: actions/upload-artifact@v4
-        with:
-          name: prep
-          path: build/
-          retention-days: 3
+          python-version: '3.11'
 
-  render:
-    name: Render chunk ${{ matrix.chunk }}
-    needs: prep
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: true
-      matrix:
-        chunk: [0, 1, 2, 3, 4, 5, 6, 7]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/setup-node@v4
         with:
-          name: prep
-          path: build/
-      - name: Cache Blender
-        id: cache
-        uses: actions/cache@v4
-        with:
-          path: ~/blender
-          key: blender-${{ env.BLENDER_VERSION }}
-      - name: Download Blender
-        if: steps.cache.outputs.cache-hit != 'true'
-        run: |
-          mkdir -p ~/blender
-          curl -sSL "https://download.blender.org/release/Blender${BLENDER_SERIES}/blender-${BLENDER_VERSION}-linux-x64.tar.xz" \
-            | tar -xJ -C ~/blender --strip-components=1
-      - name: Blender runtime libs
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6 >/dev/null
-      - name: Render frames
-        run: |
-          ~/blender/blender -b -noaudio --python-exit-code 1 -P blender/scene.py -- \
-            --timing build/timing.json --out build/frames \
-            --chunk ${{ matrix.chunk }} --chunks $CHUNKS \
-            --samples ${{ github.event.inputs.samples || '24' }}
-          ls build/frames | wc -l
-      - uses: actions/upload-artifact@v4
-        with:
-          name: frames-${{ matrix.chunk }}
-          path: build/frames/
-          retention-days: 3
+          node-version: '20'
 
-  assemble:
-    name: Assemble MP4
-    needs: render
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Install ffmpeg + fonts
+      - name: System packages
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg fonts-liberation fonts-dejavu-core >/dev/null
-      - uses: actions/download-artifact@v4
-        with:
-          name: prep
-          path: build/
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: frames-*
-          path: build/frames/
-          merge-multiple: true
-      - name: Encode
-        run: tools/assemble.sh out/what-if-f1-cars-were-road-legal.mp4
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-liberation
+
+      - name: Python packages
+        run: |
+          pip install edge-tts numpy
+          pip install piper-tts || echo "piper unavailable (only needed as TTS fallback)"
+
+      - name: Node packages
+        working-directory: video
+        run: npm install --no-audit --no-fund
+
+      - name: Font (Montserrat, OFL)
+        run: |
+          mkdir -p video/fonts
+          curl -fsSL -o video/fonts/Montserrat.ttf "https://github.com/google/fonts/raw/main/ofl/montserrat/Montserrat%5Bwght%5D.ttf" \
+            || echo "font download failed; falling back to Liberation Sans"
+
+      - name: Voice-over
+        run: python video/tts.py
+
+      - name: Music, SFX and mix
+        run: python video/audio.py
+
+      - name: Render frames (three.js in headless Chrome)
+        run: node video/render.mjs
+
+      - name: Encode 720p master
+        run: bash video/encode.sh
+
       - uses: actions/upload-artifact@v4
         with:
-          name: what-if-f1-cars-were-road-legal-720p
-          path: out/what-if-f1-cars-were-road-legal.mp4
-          retention-days: 30
+          name: f1-road-legal-video
+          path: output/
+
+      - name: Commit video back to the repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add output/
+          git commit -m "Render: What if F1 cars were legal on the road? [skip ci]" || exit 0
+          git pull --rebase
+          git push
