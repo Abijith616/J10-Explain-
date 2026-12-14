@@ -837,7 +837,7 @@ window.renderFrame = (i) => {
 
   // headers
   if (sc.id === 'hook' && t < sc.h2t) {
-    const yEnd = header(sc.header, lt, 54, 186);
+    const yEnd = header(sc.header, lt, 54, STYLE.card ? 212 : 186);
     ctx.globalAlpha = smooth(0.25, 0.45, lt);
     pill('FICTIONAL SCENARIO', W / 2, yEnd + 40, 22, PAL.orange);
     ctx.globalAlpha = 1;

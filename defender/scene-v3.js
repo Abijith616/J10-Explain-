@@ -41,11 +41,11 @@ export function installV3(S) {
   const MIDDAY = { top: '#3f9be0', low: '#cdebf7', sunC: '#fff8ea', sunI: 2.7, hemiC: '#eaf6ff', hemiI: 1.6 };
   const GOLDEN = { top: '#f2a65a', low: '#ffe3b0', sunC: '#ffb765', sunI: 3.2, hemiC: '#ffe6c4', hemiI: 1.35 };
   const MEADOW = { top: '#4fb0d8', low: '#fff0c9', sunC: '#ffe0a6', sunI: 3.2, hemiC: '#f4f6e4', hemiI: 1.45, fog: [80, 300] };
-  const DUSK = { top: '#2b2a5e', low: '#f08a6b', sunC: '#ff9a6a', sunI: 2.0, hemiC: '#b9b4f0', hemiG: '#4a4668', hemiI: 1.5, fog: [50, 190], lamps: 1 };
+  const DUSK = { top: '#2b2a5e', low: '#f08a6b', sunC: '#ff9a6a', sunI: 2.0, hemiC: '#b9b4f0', hemiG: '#5a5478', hemiI: 2.1, fog: [50, 190], lamps: 1 };
   const SPACE = { top: '#120d33', low: '#3a2468', sunC: '#fff1dc', sunI: 3.0, hemiC: '#cfc9ff', hemiG: '#3a3566', hemiI: 1.2, fog: null };
 
   // ---------------------------------------------------------- tiny planet: farm on one side, city on the other
-  const PR = 6, CAR_S = 0.42;
+  const PR = 6, CAR_S = 0.6;
   globe.children.forEach(c => { if (c !== stars) c.visible = false; });
   const planet = new THREE.Group(); planet.position.copy(G0); scene.add(planet);
   {
@@ -61,7 +61,7 @@ export function installV3(S) {
     const ball = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.9 }));
     ball.receiveShadow = true; planet.add(ball);
     for (const [c, a] of [['#7a5636', Math.PI / 2], ['#3b3e46', -Math.PI / 2]]) {      // the road round the middle
-      const q = new THREE.CylinderGeometry(PR + 0.03, PR + 0.03, 1.5, 48, 1, true, a, Math.PI); q.rotateX(Math.PI / 2);
+      const q = new THREE.CylinderGeometry(PR + 0.03, PR + 0.03, 1.9, 48, 1, true, a, Math.PI); q.rotateX(Math.PI / 2);
       const m = mesh(planet, q, M(c, { flatShading: false, roughness: 0.95 })); m.castShadow = false;
     }
     const put = (o, a, z) => {                                                        // a: angle round the road, z: sideways
@@ -73,20 +73,20 @@ export function installV3(S) {
       const m = new THREE.Group(); box(m, 0.36, 0.02, 0.06, '#f2f2f2', 0, 0.04, 0); put(m, -up + (i - 5) * 0.26, 0).rotateY(0);
     }
     for (let i = 0; i < 34; i++) {                                                    // farm: trees, sheep
-      const a = up + (R() - 0.5) * 2.7, z = (R() > 0.35 ? -1 : 1) * (1.5 + R() * 3);
+      const a = up + (R() - 0.5) * 2.7, z = R() > 0.3 ? -(1.7 + R() * 2.8) : 2.7 + R() * 1.8;
       const t = new THREE.Group(); makeTree(t, 0, 0, R); t.scale.setScalar(0.28 + R() * 0.16); put(t, a, z);
     }
     for (let i = 0; i < 12; i++) {
       const s = new THREE.Group();
       box(s, 0.22, 0.16, 0.3, '#f7f5ee', 0, 0.16, 0); box(s, 0.1, 0.1, 0.12, '#2a2a2a', 0, 0.22, -0.18);
-      put(s, up + (R() - 0.5) * 2.2, (i % 2 ? 1 : -1) * (1.05 + R() * 0.7)).rotateY(R() * 6);
+      put(s, up + (R() - 0.5) * 2.2, (i % 2 ? 1 : -1) * (1.35 + R() * 0.6)).rotateY(R() * 6);
     }
     const barn = new THREE.Group();
     box(barn, 1.1, 0.75, 0.8, '#b5402f', 0, 0.37, 0); box(barn, 0.3, 0.42, 0.04, PALE, 0, 0.21, 0.41);
     for (const s of [-1, 1]) box(barn, 0.68, 0.06, 0.92, '#4a3a36', s * 0.28, 0.9, 0).rotation.z = -s * 0.62;
-    put(barn, up - 0.12, -1.75);
+    put(barn, up - 0.3, -2.0);
     for (let i = 0; i < 62; i++) {                                                    // city: towers behind, low blocks in front
-      const front = i % 4 === 0, a = -up + (R() - 0.5) * 2.75, z = front ? 1.35 + R() * 2.6 : -(1.35 + R() * 3);
+      const front = i % 4 === 0, a = -up + (R() - 0.5) * 2.75, z = front ? 2.5 + R() * 1.8 : -(1.7 + R() * 2.7);
       const h = front ? 0.35 + R() * 0.45 : 0.9 + R() * 2.1, w = 0.45 + R() * 0.3;
       const b = new THREE.Group(), c = ['#d8cdb8', '#b7c3cf', '#c98f6b', '#e6dfd0', '#7f93a8'][Math.floor(R() * 4.99)];
       box(b, w, h, w, c, 0, h / 2, 0); box(b, w + 0.05, 0.05, w + 0.05, '#3b3e46', 0, h, 0);
@@ -95,7 +95,7 @@ export function installV3(S) {
     }
     for (let k = 1; k <= 4; k++) {                                                    // the jam it drives into
       const d = makeDefender(), hold = new THREE.Group(); d.rotation.y = -Math.PI / 2; d.scale.setScalar(CAR_S); hold.add(d);
-      put(hold, -up - 0.42 * k, 0);
+      put(hold, -up - 0.57 * k, 0);
     }
   }
 
@@ -104,7 +104,7 @@ export function installV3(S) {
   const bx = bayX(HERO_BAY);
   const FRONT = { pos: V(bx - 2.5, 1.75, -13.6), look: V(bx + 0.15, 1.3, -5.2) };
   const noseSun = V(-11, 15, -15);
-  driver.position.set(PS.x + 1.0, 0, 2.9);
+  driver.position.set(PS.x + 2.0, 0, 1.35);
 
   SCENES.hook = (u, lt, d, Wd) => {
     const r = base.hook(u, lt, d, Wd); mood(SUNRISE);
@@ -132,7 +132,7 @@ export function installV3(S) {
         if (lt > tD) popPill('BAYS: STILL HATCHBACK-SIZED', W / 2, 345, 28, '#e2412f', lt - tD);
         if (lt > stopT - 0.4 && lt < tD + 1.5) {
           const p = proj(V(car.position.x, 2.9, car.position.z - 1));
-          popPill('BEEEEEP', clamp(p.x, 110, W - 110), p.y - 20, 28, '#16181c', lt - (stopT - 0.4), '#ffdd57');
+          popPill('BEEEEEP', clamp(p.x, 110, W - 110), 925, 28, '#16181c', lt - (stopT - 0.4), '#ffdd57');
         }
       },
     };
@@ -145,16 +145,18 @@ export function installV3(S) {
       setCam(V(PS.x + 4 + 0.5 * lt, 1.5 + 0.12 * lt, 17.6), V(PS.x + 27, 1.5, LANE_S), 40);
     } else {                                                // cut: side-on between driver and cashier
       const k = (lt - tS) / (d - tS);
-      driver.rotation.y = Math.PI * 0.94;
-      setCam(V(PS.x - 4.6 + 0.5 * k, 2.1, 3.3), V(PS.x + 2.2, 1.35, 1.1), 48);
+      driver.rotation.y = Math.PI;
+      placeCar(fleet[0], PS.x + 10, 0.9, Math.PI / 2, 0);     // next in line, waiting between them
+      placeCar(fleet[1], PS.x + 16, 1.5, Math.PI / 2, 0);
+      setCam(V(PS.x - 4.3 + 0.6 * k, 1.75, 1.3), V(PS.x + 2.2, 1.42, 0.45), 48);
     }
-    return { ...r, focus: lt < tS ? V(PS.x + 18, 0, LANE_S) : V(PS.x + 2, 0, 2), sunOff: lt < tS ? V(-14, 9, 12) : V(-14, 9, 10) };
+    return { ...r, focus: lt < tS ? V(PS.x + 18, 0, LANE_S) : V(PS.x + 2, 0, 2), sunOff: lt < tS ? V(-16, 13, -3) : V(-14, 8, 8) };
   };
 
   SCENES.country = (u, lt, d, Wd) => {
     const r = base.country(u, lt, d, Wd); mood(MEADOW);
     // chase shot that swings round to the nose for "exactly what a Defender is built for"
-    const z = farmCar.position.z, a = lerp(0.42, 2.62, inOut((lt - 1.5) / 4.2)), rad = lerp(8.6, 7.6, u);
+    const z = farmCar.position.z, a = lerp(0.42, 2.25, inOut((lt - 1.5) / 4.2)), rad = lerp(8.6, 7.6, u);
     const cx = -Math.sin(a) * rad, cz = z + Math.cos(a) * rad;
     const y = Math.max(fieldH(cx, cz) + 1.1, hill(cz) + 1.2, farmCar.position.y + lerp(3.4, 1.5, smooth(2, 5.5, lt)));
     setCam(V(C0.x + cx, C0.y + y, C0.z + cz), V(C0.x, C0.y + farmCar.position.y + 1.15, C0.z + z), 56);
