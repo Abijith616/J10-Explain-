@@ -1,0 +1,4 @@
+[page] Failed to load resource: the server responded with a status of 404 (Not Found)
+[page] Montserrat loaded: true
+[page] GL renderer: ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)
+stills: 1.24 s/frame
