@@ -252,6 +252,7 @@ for (let x = -330; x < 330; x += 10) {
 
 // car park (south of the street). Bays are drawn for small cars.
 const BAY_W = 2.3, BAY_D = 4.4, ROW_A = -4.6, ROW_B = 4.6;
+const lotTrees = [];
 const lineMat = new THREE.MeshStandardMaterial({ color: '#f4f4f0', roughness: 0.6, emissive: '#000000' });
 {
   const lot = mesh(scene, new THREE.PlaneGeometry(24, 18), M('#4a4d55', { roughness: 0.95 }), 0, 0.004, 0);
@@ -260,7 +261,7 @@ const lineMat = new THREE.MeshStandardMaterial({ color: '#f4f4f0', roughness: 0.
     for (let i = 0; i <= 8; i++) mesh(scene, new THREE.BoxGeometry(0.1, 0.012, BAY_D), lineMat, -9.2 + i * BAY_W, 0.01, zc);
     mesh(scene, new THREE.BoxGeometry(8 * BAY_W + 0.1, 0.012, 0.1), lineMat, 0, 0.01, zc + Math.sign(zc) * BAY_D / 2);
   }
-  for (let x = -11; x <= 11; x += 2.75) makeTree(scene, x, -9.6, R);
+  for (let x = -11; x <= 11; x += 2.75) lotTrees.push(makeTree(scene, x, -9.6, R));
 }
 const bayX = i => -9.2 + BAY_W / 2 + i * BAY_W;
 
@@ -469,6 +470,7 @@ function showLot(m = 1) {
 }
 
 // ------------------------------------------------------------ 2D overlay
+const STYLE = { card: false, caption: '#fff' };   // overridden by scene-v3.js
 function outlined(txt, x, y, size, { fill = '#fff', stroke = '#16181c', lw = 9, align = 'center', weight = 800 } = {}) {
   ctx.font = `${weight} ${size}px ${FONT}`; ctx.textAlign = align; ctx.textBaseline = 'middle';
   ctx.lineJoin = 'round'; ctx.lineWidth = lw; ctx.strokeStyle = stroke;
@@ -502,7 +504,18 @@ function header(txt, age, size = 60, y = 190) {
   const s = lerp(0.6, 1, backOut(age / 0.28));
   const lines = wrap(txt, size, 620);
   ctx.save(); ctx.translate(W / 2, y); ctx.scale(s, s); ctx.globalAlpha = clamp(age / 0.12);
-  lines.forEach((l, i) => outlined(l, 0, (i - (lines.length - 1) / 2) * size * 1.12, size));
+  if (STYLE.card) {
+    // v3: each line on its own title strip
+    ctx.font = `800 ${size}px ${FONT}`;
+    lines.forEach((l, i) => {
+      const w = ctx.measureText(l).width + size * 0.7, h = size * 1.2, cy = (i - (lines.length - 1) / 2) * size * 1.26;
+      ctx.shadowColor = 'rgba(0,0,0,0.3)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 4;
+      ctx.fillStyle = i === lines.length - 1 ? PAL.orange : PAL.off; rrect(-w / 2, cy - h / 2, w, h, 12); ctx.fill();
+      ctx.shadowColor = 'transparent';
+      ctx.fillStyle = i === lines.length - 1 ? '#fff' : PAL.char; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(l, 0, cy + size * 0.04);
+    });
+  } else lines.forEach((l, i) => outlined(l, 0, (i - (lines.length - 1) / 2) * size * 1.12, size));
   ctx.restore();
   return y + lines.length * size * 0.56;
 }
@@ -780,6 +793,13 @@ const SCENES = {
   },
 };
 
+if (new URLSearchParams(location.search).get('v') === '3') {
+  const { installV3 } = await import('./scene-v3.js');
+  installV3({ scene, SCENES, STYLE, hemi, sun, fleet, hero, yours, lotTrees, bayX, setCam, setMorph, proj, popPill, placeCar,
+    makeDefender, makeTree, box, mesh, M, V, vlerp, lerp, clamp, ease, inOut, smooth, rng, W, H, C0, G0, PS, RAMP, ROW_A,
+    LANE_S, LANE_N, STREET_Z, HERO_BAY, EMPTY_A, hill, fieldH, globe, stars, driver, cashier, farmCar, ctx });
+}
+
 // ------------------------------------------------------------ timeline
 let T = null, words = [], scenes = [];
 window.setup = (timings) => {
@@ -803,11 +823,11 @@ window.renderFrame = (i) => {
   const sc = scenes[k];
   const lt = t - sc.start, d = sc.end - sc.start, u = clamp(lt / d);
   const Wd = (re, fallback) => { const w = sc.seg.words.find(w => re.test(w.w)); return w ? w.t0 - sc.start : fallback; };
-  resetWorld();
+  resetWorld(); fleet[0].scale.set(1, 1, 1);
   const res = SCENES[sc.id](u, lt, d, Wd);
   const f = res.focus;
   sun.target.position.copy(f);
-  if (res.sunPos) sun.position.copy(res.sunPos); else sun.position.set(f.x - 12, f.y + 20, f.z + 9);
+  if (res.sunPos) sun.position.copy(res.sunPos); else if (res.sunOff) sun.position.copy(f).add(res.sunOff); else sun.position.set(f.x - 12, f.y + 20, f.z + 9);
   renderer.render(scene, camera);
 
   ctx.setTransform(PR, 0, 0, PR, 0, 0);
@@ -836,7 +856,7 @@ window.renderFrame = (i) => {
     if (t < until) {
       const s = lerp(0.82, 1, ease((t - w.t0) / 0.09));
       ctx.save(); ctx.translate(W / 2, 830); ctx.scale(s, s);
-      outlined(w.w, 0, 0, 62, { lw: 10 });
+      outlined(w.w, 0, 0, STYLE.card ? 70 : 62, { lw: 10, fill: STYLE.caption });
       ctx.restore();
     }
   }

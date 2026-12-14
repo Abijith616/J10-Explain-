@@ -31,7 +31,7 @@ const page = await browser.newPage();
 page.on('console', m => console.log('[page]', m.text()));
 page.on('pageerror', e => { console.error('[page error]', e); process.exit(1); });
 await page.setViewport({ width: 1080, height: 1920 });
-await page.goto(`http://127.0.0.1:${port}/scene.html`, { waitUntil: 'load' });
+await page.goto(`http://127.0.0.1:${port}/scene.html${process.env.VARIANT ? `?v=${process.env.VARIANT}` : ''}`, { waitUntil: 'load' });
 await page.waitForFunction('window.ready === true', { timeout: 120000 });
 await page.evaluate(t => window.setup(t), timings);
 

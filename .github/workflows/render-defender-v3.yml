@@ -1,0 +1,69 @@
+name: Render Defender v3
+
+# Alternate cut: new visuals over the exact v2 audio track and timings.
+# A commit message containing [preview] renders stills only.
+on:
+  push:
+    branches: [defender-v3]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: render-defender-v3
+  cancel-in-progress: true
+
+env:
+  VARIANT: '3'
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Packages and font
+        working-directory: defender
+        run: |
+          npm install --no-audit --no-fund
+          mkdir -p fonts build
+          curl -fsSL -o fonts/Montserrat.ttf "https://github.com/google/fonts/raw/main/ofl/montserrat/Montserrat%5Bwght%5D.ttf"
+          cp ../output/defender/timings.json build/timings.json
+
+      - name: Stills
+        if: contains(github.event.head_commit.message, '[preview]')
+        working-directory: defender
+        run: |
+          set -o pipefail
+          node preview.mjs 2>&1 | tee /tmp/log.txt || true
+          mkdir -p ../output/defender-v3/preview && cp /tmp/log.txt ../output/defender-v3/preview/
+
+      - name: Full render and encode (audio copied from v2)
+        if: ${{ !contains(github.event.head_commit.message, '[preview]') }}
+        working-directory: defender
+        run: |
+          set -e
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          node render.mjs
+          rm -rf ../output/defender-v3/preview; mkdir -p ../output/defender-v3
+          V=../output/defender-v3/what-if-every-car-was-a-defender-v3.mp4
+          ffmpeg -y -loglevel error -framerate 30 -i build/frames/f%05d.jpg -i ../output/defender/what-if-every-car-was-a-defender.mp4 \
+            -map 0:v -map 1:a -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -profile:v high -r 30 -c:a copy -movflags +faststart "$V"
+          ffmpeg -y -loglevel error -i "$V" -vf "fps=1/2.5,scale=240:-1,tile=8x2" -frames:v 1 ../output/defender-v3/contact-sheet.jpg
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: defender-v3
+          path: output/defender-v3/
+
+      - name: Commit back to the branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A output/defender-v3
+          git commit -m "Defender v3 output [skip ci]" || exit 0
+          git pull --rebase
+          git push

@@ -14,7 +14,7 @@ const SILL = 0.62, BELT = 1.36, GUTTER = 2.0;
 const NOSE = -2.2, TAIL = 2.38;
 
 const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.6, metalness: 0, ...o });
-const MAT = {
+export const MAT = {
   paint: std(DEF_BODY, { roughness: 0.42 }),
   trim: std('#b9d1a6', { roughness: 0.4 }),
   roof: std(DEF_ROOF, { roughness: 0.5 }),

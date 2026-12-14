@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
-const OUT = path.join(ROOT, '../output/defender/preview');
+const OUT = path.join(ROOT, '../output/', process.env.VARIANT === '3' ? 'defender-v3/preview' : 'defender/preview');
 fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.ttf': 'font/ttf' };
 const server = http.createServer((q, s) => {
@@ -32,13 +32,13 @@ const SHOTS = {
   'd1-face': { pos: [-2.6, 1.9, -6.6], look: [-0.1, 1.15, -1.8], fov: 26 }, 'd2-tail': { pos: [-2.6, 2.1, 6.9], look: [0, 1.2, 2], fov: 28, light: back },
 };
 let p = await open('preview.html');
-for (const [n, s] of Object.entries(SHOTS)) save('model-' + n, await p.evaluate(s => window.shot(s), s));
+if (!process.env.VARIANT) for (const [n, s] of Object.entries(SHOTS)) save('model-' + n, await p.evaluate(s => window.shot(s), s));
 await p.close();
-p = await open('scene.html');
+p = await open('scene.html' + (process.env.VARIANT ? `?v=${process.env.VARIANT}` : ''));
 const T = JSON.parse(fs.readFileSync(path.join(ROOT, '../output/defender/timings.json'), 'utf8'));
 await p.evaluate(t => window.setup(t), T);
 const t0 = Date.now(); let n = 0;
-for (const sc of T.scenes) for (const u of [0, 0.03, 0.3, 0.6, 0.8, 0.95]) {
+for (const sc of T.scenes) for (const u of [0, 0.15, 0.22, 0.4, 0.55, 0.7, 0.85, 0.97]) {
   const i = Math.min(Math.round(T.duration * T.fps) - 1, Math.round((sc.start + (sc.end - sc.start) * u) * T.fps));
   save(`scene-${T.scenes.indexOf(sc)}-${sc.id}-${String(i).padStart(4, '0')}`, await p.evaluate(i => window.renderFrame(i), i)); n++;
 }
