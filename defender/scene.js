@@ -349,8 +349,8 @@ const PUDDLES = [-3.5, -11.5];
   for (let z = 14; z > -50; z -= 3) for (const s of [-1, 1]) {
     const x = s * 3.4;
     box(country, 0.14, 1.1, 0.14, '#8a6a48', x, fieldH(x, z) + 0.5, z);
-    const rail = box(country, 0.06, 0.08, 3.0, '#a07d58', x, fieldH(x, z) + 0.85, z - 1.5);
-    rail.rotation.x = Math.atan2(fieldH(x, z - 3) - fieldH(x, z), 3) * -1;
+    const rail = box(country, 0.06, 0.08, 3.0, '#a07d58', x, (fieldH(x, z) + fieldH(x, z - 3)) / 2 + 0.85, z - 1.5);
+    rail.rotation.x = Math.atan2(fieldH(x, z - 3) - fieldH(x, z), 3);   // follow the slope
   }
   const CR = rng(5);
   for (let i = 0; i < 26; i++) {
