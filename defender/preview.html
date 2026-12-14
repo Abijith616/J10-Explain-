@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Defender model sheet</title>
+<style>@font-face{font-family:'Montserrat';src:url('fonts/Montserrat.ttf');font-weight:100 900}body{margin:0}</style>
+<script type="importmap">{ "imports": { "three": "./node_modules/three/build/three.module.js", "three/addons/": "./node_modules/three/examples/jsm/" } }</script>
+</head><body><canvas id="gl"></canvas>
+<script type="module">
+import * as THREE from 'three';
+import { makeDefender } from './defender-model.js';
+const W = 1400, H = 1000;
+const r = new THREE.WebGLRenderer({ canvas: document.getElementById('gl'), antialias: true, preserveDrawingBuffer: true });
+r.setSize(W, H); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+await document.fonts.load('800 60px Montserrat').catch(() => {});
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#dcdddd');
+// same light rig as the episode, so the colours match the video
+scene.add(new THREE.HemisphereLight('#e6f2ff', '#6b7a55', 1.5));
+const sun = new THREE.DirectionalLight('#fff3df', 2.4); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02; sun.shadow.radius = 5;
+Object.assign(sun.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 1, far: 40 });
+scene.add(sun, sun.target);
+const f = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.ShadowMaterial({ opacity: 0.28 })); f.rotation.x = -Math.PI / 2; f.receiveShadow = true; scene.add(f);
+const car = makeDefender(); scene.add(car);
+const cam = new THREE.PerspectiveCamera(28, W / H, 0.1, 100);
+window.shot = ({ pos, look = [0, 1.12, 0], fov = 21, light = [-6, 12, -7] }) => {
+  sun.position.set(...light); cam.fov = fov; cam.position.set(...pos); cam.lookAt(...look); cam.updateProjectionMatrix();
+  r.render(scene, cam); return r.domElement.toDataURL('image/jpeg', 0.93);
+};
+window.ready = true;
+</script></body></html>

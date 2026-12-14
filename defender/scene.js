@@ -2,6 +2,7 @@
 // Stylised low-poly 3D scenes, rendered deterministically frame by frame.
 // Layout is authored at 720x1280 and rendered at 1.5x = 1080x1920.
 import * as THREE from 'three';
+import { makeDefender, DEF_BODY, DEF_ROOF } from './defender-model.js';
 
 const W = 720, H = 1280, PR = 1.5;
 const PAL = {
@@ -9,7 +10,6 @@ const PAL = {
   grass: '#7cc35a', road: '#3b3e46', pave: '#bdb9b0', skin: '#e2b48c',
 };
 const FONT = '"Montserrat","Liberation Sans",Arial,sans-serif';
-const DEF_BODY = '#6e7652', DEF_ROOF = '#efe9df', DARK = '#1d1f22';
 
 // Event timing shared with audio.py (keep in sync)
 export const WAVE = { t0: 0.9, t1: 2.6 };
@@ -90,40 +90,6 @@ function wheel(p, r, w, x, y, z) {
   box(spin, w + 0.02, r * 0.16, r * 1.0, '#2f343b', 0, 0, 0);
   box(spin, w + 0.02, r * 1.0, r * 0.16, '#2f343b', 0, 0, 0);
   g.userData = { spin, r };
-  return g;
-}
-
-// Current-generation Defender 110, stylised: boxy body, light roof, dark rear
-// side panel, round lamps, side-hinged spare wheel. Front faces -z.
-function makeDefender() {
-  const g = new THREE.Group();
-  const b = new THREE.Group(); g.add(b);
-  const glass = '#33434f';
-  box(b, 2.0, 0.84, 4.6, DEF_BODY, 0, 0.8, 0);                       // body
-  box(b, 2.05, 0.24, 4.66, DARK, 0, 0.42, 0);                        // cladding / bumpers
-  box(b, 1.96, 0.06, 1.3, DEF_BODY, 0, 1.24, -1.62);                 // bonnet
-  box(b, 1.9, 0.62, 3.32, glass, 0, 1.52, 0.6, { roughness: 0.3 });  // glasshouse
-  box(b, 1.98, 0.1, 3.42, DEF_ROOF, 0, 1.88, 0.6);                   // roof
-  for (const s of [-1, 1]) {
-    box(b, 0.1, 0.62, 0.12, DEF_BODY, s * 0.93, 1.52, -1.02);          // A pillar
-    box(b, 0.08, 0.62, 0.12, DEF_BODY, s * 0.955, 1.52, 0.28);         // B pillar
-    box(b, 0.07, 0.62, 1.0, DARK, s * 0.955, 1.52, 1.78);              // rear side panel
-    box(b, 0.12, 0.2, 1.1, DARK, s * 1.03, 0.95, -1.5);                // arches
-    box(b, 0.12, 0.2, 1.1, DARK, s * 1.03, 0.95, 1.5);
-    box(b, 0.18, 0.15, 0.24, DARK, s * 1.08, 1.36, -0.95);             // mirror
-    const lamp = mesh(b, new THREE.CylinderGeometry(0.17, 0.17, 0.05, 14), M('#fff7d6', { emissive: '#fff2b0', emissiveIntensity: 0.6 }), s * 0.7, 0.98, -2.31);
-    lamp.rotation.x = Math.PI / 2;
-    box(b, 0.14, 0.42, 0.05, '#d8322a', s * 0.86, 1.0, 2.31, { emissive: '#b0201a', emissiveIntensity: 0.4 });
-  }
-  box(b, 1.0, 0.24, 0.05, DARK, 0, 0.98, -2.31);                     // grille
-  box(b, 1.86, 0.06, 0.1, DEF_BODY, 0, 1.22, -1.0);                  // scuttle
-  box(b, 1.5, 0.5, 0.05, glass, 0, 1.5, 2.28);                       // rear glass
-  const spare = wheel(b, 0.38, 0.26, 0, 1.02, 2.47);                 // spare wheel
-  spare.rotation.y = Math.PI / 2;
-  mesh(b, new THREE.CylinderGeometry(0.3, 0.3, 0.06, 14), M(DARK), 0, 1.02, 2.61).rotation.x = Math.PI / 2;
-  const wheels = [[-0.88, -1.5], [0.88, -1.5], [-0.88, 1.5], [0.88, 1.5]].map(([x, z]) => wheel(g, 0.4, 0.3, x, 0.4, z));
-  g.userData = { body: b, wheels };
-  g.rotation.order = 'YXZ';
   return g;
 }
 
@@ -278,7 +244,7 @@ for (let x = -330; x < 330; x += 10) {
   hn.position.set(x + (R() - 0.5), 0, STREET_Z + 11.6); hn.rotation.y = Math.PI; scene.add(hn);
   if (R() > 0.45) makeTree(scene, x - 5, STREET_Z + 7.6, R);
   // south side, except the car park and the petrol station
-  if ((x > -18 && x < 18) || (x > 52 && x < 90)) continue;
+  if ((x > -18 && x < 18) || (x > 52 && x < 90) || (x > -142 && x < -98)) continue;   // last gap: the traffic camera
   const hs = makeHouse(walls[Math.floor(R() * walls.length)], R);
   hs.position.set(x + (R() - 0.5), 0, STREET_Z - 11.6); scene.add(hs);
   if (R() > 0.45) makeTree(scene, x - 5, STREET_Z - 7.6, R);
@@ -299,7 +265,7 @@ const lineMat = new THREE.MeshStandardMaterial({ color: '#f4f4f0', roughness: 0.
 const bayX = i => -9.2 + BAY_W / 2 + i * BAY_W;
 
 // ------------------------------------------------------------ cast
-const HERO_BAY = 3, EMPTY_A = 7, EMPTY_B = 2;
+const HERO_BAY = 3, EMPTY_A = 7, EMPTY_B = 3;   // the bay behind the hero stays empty: the hero camera sits there
 const smallColors = ['#3f7fbf', '#c23b33', '#f2c14e', '#5a9e7a', '#7a6fb0', '#e07a3f', '#9aa4ad', '#efe9df', '#2f5d7c'];
 // Car park slots: row A (nose -z) and row B (nose +z)
 const lotSlots = [];
@@ -350,7 +316,7 @@ const driver = makePerson('#3f8fd2', '#2d3a4f', '#4a3222');
   const board = mesh(station, new THREE.PlaneGeometry(2.4, 2.6), new THREE.MeshStandardMaterial({ map: textTexture(['FUEL', '££££', '£££££'], 256, 280, '#23262b', '#f2c14e', 64) }), PS.x - 13, 4.2, 9.77);
   board.castShadow = false;
   cashier.position.set(PS.x + 2.2, 0, kz + 2.95); station.add(cashier);
-  driver.position.set(PS.x + 0.6, 0, PS.z + 1.3); driver.rotation.y = Math.PI; station.add(driver);
+  driver.position.set(PS.x - 0.1, 0, PS.z + 1.3); driver.rotation.y = Math.PI; station.add(driver);
 }
 
 // ------------------------------------------------------------ countryside (far away, own terrain)
@@ -453,10 +419,10 @@ const landPts = [];
   const earth = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.85 }));
   globe.add(earth);
   // tiny Defenders everywhere on land
-  const n = Math.min(900, landPts.length);
-  const bodyG = new THREE.BoxGeometry(0.075, 0.07, 0.16); bodyG.translate(0, 0.04, 0);
-  const roofG = new THREE.BoxGeometry(0.07, 0.025, 0.11); roofG.translate(0, 0.085, 0.01);
-  const ib = new THREE.InstancedMesh(bodyG, M(DEF_BODY), n), ir = new THREE.InstancedMesh(roofG, M(DEF_ROOF), n);
+  const n = Math.min(520, landPts.length);
+  const part = (w, h, l, y, z, c) => { const q = new THREE.BoxGeometry(w, h, l); q.translate(0, y, z); const m = new THREE.InstancedMesh(q, M(c), n); globe.add(m); return m; };
+  const minis = [part(0.16, 0.09, 0.38, 0.085, 0, DEF_BODY), part(0.145, 0.06, 0.24, 0.16, 0.06, '#5d7580'),
+    part(0.155, 0.025, 0.26, 0.2, 0.06, DEF_ROOF), part(0.175, 0.06, 0.08, 0.04, -0.11, '#1d1f22'), part(0.175, 0.06, 0.08, 0.04, 0.11, '#1d1f22')];
   const d = new THREE.Object3D(), GRr = rng(3);
   for (let i = 0; i < n; i++) {
     const c = landPts[Math.floor(i * landPts.length / n)];
@@ -464,9 +430,8 @@ const landPts = [];
     d.quaternion.setFromUnitVectors(V(0, 1, 0), c);
     d.rotateY(GRr() * Math.PI * 2);
     d.updateMatrix();
-    ib.setMatrixAt(i, d.matrix); ir.setMatrixAt(i, d.matrix);
+    minis.forEach(m => m.setMatrixAt(i, d.matrix));
   }
-  globe.add(ib, ir);
 }
 
 // ------------------------------------------------------------ per-frame helpers
@@ -588,15 +553,15 @@ function dashedLine(a, b, color, alpha, lw = 6) {
 // ------------------------------------------------------------ scenes
 // Each scene poses the world for local progress u (0..1) and local time lt,
 // and returns { focus, draw }. W(re) gives a word's time in scene-local seconds.
-const HERO_CAM = { pos: () => V(bayX(HERO_BAY) + 3.3, 1.45, ROW_A + 4.9), look: () => V(bayX(HERO_BAY) - 0.2, 0.75, ROW_A - 0.2) };
+const HERO_CAM = { pos: () => V(bayX(HERO_BAY) + 1.0, 3.3, ROW_A + 8.6), look: () => V(bayX(HERO_BAY) + 0.05, 1.25, ROW_A + 0.6) };
 
 const SCENES = {
   hook(u, lt, d, Wd) {
     const tYours = Wd(/^yours$/i, 3.6);
     showLot(0);
-    // hero: first frame is already mid-morph
-    setMorph(hero, clamp(0.55 + lt / 0.3));
-    poof(V(hero.position.x, 0, hero.position.z), lt + 0.12);
+    // hero: frame 0 is the red car already starting to squash
+    setMorph(hero, clamp(0.1 + lt / 0.42));
+    poof(V(hero.position.x, 0, hero.position.z), lt - 0.04);
     // wave of morphs through the lot and street, by distance from the hero
     const others = lotSlots.filter(s => !s.userData.hero);
     const order = [...others, ...streetSlots.filter(s => s !== yours)]
@@ -607,7 +572,7 @@ const SCENES = {
       const south = i % 2 === 0;
       const x0 = south ? 16 - i * 7 : -18 + i * 6;
       const x = south ? x0 - 4.5 * lt : x0 + 4.5 * lt;
-      placeSlot(s, s === yours ? lerp(13, -4, lt / Math.max(tYours + 0.6, 1)) : x, south || s === yours ? LANE_S : LANE_N,
+      placeSlot(s, s === yours ? lerp(13, 0, lt / Math.max(tYours + 0.6, 1)) : x, south || s === yours ? LANE_S : LANE_N,
         south || s === yours ? Math.PI / 2 : -Math.PI / 2, 4.5 * lt);
     });
     order.forEach(o => { o.dist = o.s.position.distanceTo(hero.position); });
@@ -628,7 +593,7 @@ const SCENES = {
       draw: () => {
         if (lt > tYours) {
           const p = proj(V(yours.position.x, 2.6, yours.position.z));
-          popPill('YES, EVEN YOURS', p.x, p.y - 30, 26, PAL.orange, lt - tYours);
+          popPill('YES, EVEN YOURS', clamp(p.x, 165, W - 165), p.y - 30, 26, PAL.orange, lt - tYours);
           if (lt - tYours > 0.05) arrowDown(p.x, p.y + 8, clamp((lt - tYours) / 0.15));
         }
       },
@@ -649,15 +614,15 @@ const SCENES = {
       const blink = Math.floor((lt - tDidnt) * 6) % 2 === 0;
       lineMat.color.set(blink ? '#ff3b30' : '#ff8a7a'); lineMat.emissive.set('#5a0a05');
     }
-    const cx = bayX(5.4);
-    setCam(V(cx + 1.4 + 0.5 * u, 13.5 - 0.8 * u, ROW_A + 7.2), V(cx, 0, ROW_A - 0.6), 50);
+    const cx = bayX(6.0);
+    setCam(V(cx + 1.4 + 0.5 * u, 16.5 - 0.8 * u, ROW_A + 8.4), V(cx, 0, ROW_A - 0.6), 50);
     return {
       focus: V(cx, 0, ROW_A),
       draw: () => {
         if (lt > tDidnt) popPill('BAYS: STILL HATCHBACK-SIZED', W / 2, 330, 26, '#e2412f', lt - tDidnt);
         if (lt > stopT - 0.4 && lt < tDidnt + 1.5) {
           const p = proj(V(car.position.x, 2.3, car.position.z + 2.6));
-          popPill('BEEEEEP', p.x, p.y, 24, '#16181c', lt - (stopT - 0.4), '#ffdd57');
+          popPill('BEEEEEP', p.x, Math.max(p.y, 915), 24, '#16181c', lt - (stopT - 0.4), '#ffdd57');
         }
       },
     };
@@ -671,7 +636,7 @@ const SCENES = {
     placeCar(front, PS.x + 4, PS.z + 2.0, Math.PI / 2, 0);
     for (let i = 1; i < 18; i++) {
       const c = fleet[i]; c.visible = true;
-      const x = PS.x + 12 + (i - 1) * 5.9 - creep * (i % 3 === 0 ? 1 : 0.8);
+      const x = PS.x + 12 + (i - 1) * 6.2 - creep * (i % 3 === 0 ? 1 : 0.8);
       placeCar(c, x, LANE_S, Math.PI / 2, -x);
     }
     const waveA = smooth(tKnows, tKnows + 0.25, lt);
@@ -680,7 +645,7 @@ const SCENES = {
     // camera A: down the queue. camera B: the kiosk, cashier and driver
     const kB = inOut((lt - tStation + 0.15) / 0.55);
     const posA = V(PS.x + 1 + 0.6 * lt, 7.5, PS.z + 13), lookA = V(PS.x + 40, 0.5, LANE_S - 1);
-    const posB = V(PS.x - 0.5, 2.6, PS.z + 5.7), lookB = V(PS.x + 1.4, 1.3, PS.z - 1.8);
+    const posB = V(PS.x - 0.5, 2.6, PS.z + 5.7), lookB = V(PS.x + 1.0, 1.3, PS.z - 1.8);
     setCam(vlerp(posA, posB, kB), vlerp(lookA, lookB, kB), 50);
     return {
       focus: vlerp(V(PS.x + 14, 0, PS.z + 4), V(PS.x + 3, 0, PS.z), kB),
@@ -708,8 +673,9 @@ const SCENES = {
         for (const s of [-1, 1]) splash(V(C0.x + s * 0.95, C0.y + hill(pz), C0.z + pz), age);
       }
     }
-    const camY = Math.max(fieldH(3.6, z - 4.8) + 1.0, hill(z) + 1.3);
-    setCam(V(C0.x + 3.6, C0.y + camY + 0.25 * Math.sin(lt * 0.8), C0.z + z - 4.8), V(C0.x - 0.2, world.y + 0.9, C0.z + z + 0.4), 52);
+    const cx = 5.6, cz = z - 8.2;
+    const camY = Math.max(fieldH(cx, cz) + 1.6, hill(z) + 3.6);
+    setCam(V(C0.x + cx, C0.y + camY + 0.2 * Math.sin(lt * 0.8), C0.z + cz), V(C0.x - 0.3, world.y + 0.7, C0.z + z + 0.6), 54);
     return {
       focus: V(C0.x, world.y, C0.z + z),
       draw: () => {
@@ -727,8 +693,8 @@ const SCENES = {
   traffic(u, lt, d, Wd) {
     const tTaller = Wd(/^taller$/i, d * 0.75);
     // bumper-to-bumper both ways
-    const heroIdx = 3, gap = 5.55;
-    const X0 = RAMP.x + 2.0, XEND = RAMP.x - 3.6, XF = XEND - 5.4;
+    const heroIdx = 3, gap = 5.9;
+    const X0 = RAMP.x + 2.0, XEND = RAMP.x - 3.6, XF = XEND - 5.9;
     const xs = i => i < heroIdx ? XF - (heroIdx - 1 - i) * gap : X0 + (i - heroIdx) * gap;   // lane S heads -x
     for (let i = 0; i < 9; i++) {
       const c = fleet[i]; c.visible = true;
@@ -755,8 +721,8 @@ const SCENES = {
     }
     const hx = RAMP.x - 2;
     const k = inOut((lt - tTaller + 0.6) / 0.7);
-    const posA = V(hx + 8, 7, LANE_S - 9), lookA = V(hx - 3, 0.6, LANE_S + 1);
-    const posB = V(hx - 1, 1.05, LANE_S - 10.5), lookB = V(hx - 1, 1.3, LANE_S);
+    const posA = V(hx + 9, 7, 6.2), lookA = V(hx - 2, 0.8, LANE_S + 1);
+    const posB = V(hx - 1, 1.7, LANE_S - 15.5), lookB = V(hx - 1, 1.3, LANE_S);
     setCam(vlerp(posA, posB, k), vlerp(lookA, lookB, k), lerp(52, 46, k));
     return {
       focus: V(hx, 0, STREET_Z),
@@ -765,11 +731,11 @@ const SCENES = {
           const a = smooth(tTaller - 0.1, tTaller + 0.15, lt);
           const xl = hx - 12, xr = hx + 9;
           dashedLine(proj(V(xl, 1.45, LANE_S - 1.2)), proj(V(xr, 1.45, LANE_S - 1.2)), '#ffffff', a * 0.9, 5);
-          dashedLine(proj(V(xl, 1.95, LANE_S - 1.2)), proj(V(xr, 1.95, LANE_S - 1.2)), PAL.orange, a, 7);
-          const l1 = proj(V(xl + 2.2, 1.45, LANE_S - 1.2)), l2 = proj(V(xl + 2.2, 1.95, LANE_S - 1.2));
+          dashedLine(proj(V(xl, 2.45, LANE_S - 1.2)), proj(V(xr, 2.45, LANE_S - 1.2)), PAL.orange, a, 7);
+          const l1 = proj(V(xl + 2.2, 1.45, LANE_S - 1.2)), l2 = proj(V(xl + 2.2, 2.45, LANE_S - 1.2));
           ctx.globalAlpha = a;
-          outlined('SMALL CAR', l1.x + 10, l1.y + 26, 22, { lw: 6, align: 'left' });
-          outlined('DEFENDER', l2.x + 10, l2.y - 26, 24, { lw: 6, align: 'left', fill: '#ffd9c2' });
+          outlined('SMALL CAR', 24, l1.y + 26, 22, { lw: 6, align: 'left' });
+          outlined('DEFENDER', 24, l2.y - 26, 24, { lw: 6, align: 'left', fill: '#ffd9c2' });
           ctx.globalAlpha = 1;
           popPill('TALLER. NOT FASTER.', W / 2, 1010, 30, PAL.orange, lt - tTaller - 0.25);
         }
@@ -784,9 +750,9 @@ const SCENES = {
     stars.visible = true;
     globe.rotation.y = 0.6 + 0.12 * lt;
     globe.rotation.x = 0.25;
-    const dist = lerp(8.2, 21, inOut(lt / (d + 0.2)));
+    const dist = lerp(20, 30, ease(lt / (d + 0.2)));
     const dir = V(0.35, 0.25, 1).normalize();
-    setCam(G0.clone().add(dir.multiplyScalar(dist)), G0.clone().add(V(0, lerp(-1.6, 0, inOut(lt / d)), 0)), 46);
+    setCam(G0.clone().add(dir.multiplyScalar(dist)), G0.clone().add(V(0, 0, 0)), 46);
     return {
       focus: G0.clone(),
       sunPos: G0.clone().add(V(-20, 14, 18)),
@@ -851,7 +817,7 @@ window.renderFrame = (i) => {
 
   // headers
   if (sc.id === 'hook' && t < sc.h2t) {
-    const yEnd = header(sc.header, lt, 54, 170);
+    const yEnd = header(sc.header, lt, 54, 186);
     ctx.globalAlpha = smooth(0.25, 0.45, lt);
     pill('FICTIONAL SCENARIO', W / 2, yEnd + 40, 22, PAL.orange);
     ctx.globalAlpha = 1;

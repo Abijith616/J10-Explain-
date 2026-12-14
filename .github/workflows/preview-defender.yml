@@ -1,0 +1,38 @@
+name: Preview Defender model
+
+on:
+  push:
+    branches: [defender-preview]
+    paths: ['defender/**', '.github/workflows/preview-defender.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: preview-defender
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - working-directory: defender
+        run: |
+          npm install --no-audit --no-fund
+          mkdir -p fonts
+          curl -fsSL -o fonts/Montserrat.ttf "https://github.com/google/fonts/raw/main/ofl/montserrat/Montserrat%5Bwght%5D.ttf" || true
+          node preview.mjs 2>&1 | tee /tmp/preview.log
+          test "${PIPESTATUS[0]}" = 0 || cp /tmp/preview.log ../output/defender/preview/FAILED.log
+          cp /tmp/preview.log ../output/defender/preview/log.txt
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add output/defender/preview
+          git commit -m "Preview stills [skip ci]" || exit 0
+          git pull --rebase
+          git push
