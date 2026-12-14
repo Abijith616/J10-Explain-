@@ -38,7 +38,7 @@ p = await open('scene.html');
 const T = JSON.parse(fs.readFileSync(path.join(ROOT, '../output/defender/timings.json'), 'utf8'));
 await p.evaluate(t => window.setup(t), T);
 const t0 = Date.now(); let n = 0;
-for (const sc of T.scenes) for (const u of [0.02, 0.3, 0.6, 0.95]) {
+for (const sc of T.scenes) for (const u of [0, 0.03, 0.3, 0.6, 0.8, 0.95]) {
   const i = Math.min(Math.round(T.duration * T.fps) - 1, Math.round((sc.start + (sc.end - sc.start) * u) * T.fps));
   save(`scene-${T.scenes.indexOf(sc)}-${sc.id}-${String(i).padStart(4, '0')}`, await p.evaluate(i => window.renderFrame(i), i)); n++;
 }

@@ -316,7 +316,7 @@ const driver = makePerson('#3f8fd2', '#2d3a4f', '#4a3222');
   const board = mesh(station, new THREE.PlaneGeometry(2.4, 2.6), new THREE.MeshStandardMaterial({ map: textTexture(['FUEL', '££££', '£££££'], 256, 280, '#23262b', '#f2c14e', 64) }), PS.x - 13, 4.2, 9.77);
   board.castShadow = false;
   cashier.position.set(PS.x + 2.2, 0, kz + 2.95); station.add(cashier);
-  driver.position.set(PS.x - 0.35, 0, PS.z + 1.3); driver.rotation.y = Math.PI; station.add(driver);
+  driver.position.set(PS.x - 0.1, 0, PS.z + 1.3); driver.rotation.y = Math.PI; station.add(driver);
 }
 
 // ------------------------------------------------------------ countryside (far away, own terrain)
@@ -622,7 +622,7 @@ const SCENES = {
         if (lt > tDidnt) popPill('BAYS: STILL HATCHBACK-SIZED', W / 2, 330, 26, '#e2412f', lt - tDidnt);
         if (lt > stopT - 0.4 && lt < tDidnt + 1.5) {
           const p = proj(V(car.position.x, 2.3, car.position.z + 2.6));
-          popPill('BEEEEEP', p.x, p.y, 24, '#16181c', lt - (stopT - 0.4), '#ffdd57');
+          popPill('BEEEEEP', p.x, Math.max(p.y, 915), 24, '#16181c', lt - (stopT - 0.4), '#ffdd57');
         }
       },
     };
