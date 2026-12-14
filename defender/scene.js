@@ -316,7 +316,7 @@ const driver = makePerson('#3f8fd2', '#2d3a4f', '#4a3222');
   const board = mesh(station, new THREE.PlaneGeometry(2.4, 2.6), new THREE.MeshStandardMaterial({ map: textTexture(['FUEL', '££££', '£££££'], 256, 280, '#23262b', '#f2c14e', 64) }), PS.x - 13, 4.2, 9.77);
   board.castShadow = false;
   cashier.position.set(PS.x + 2.2, 0, kz + 2.95); station.add(cashier);
-  driver.position.set(PS.x + 0.6, 0, PS.z + 1.3); driver.rotation.y = Math.PI; station.add(driver);
+  driver.position.set(PS.x - 0.35, 0, PS.z + 1.3); driver.rotation.y = Math.PI; station.add(driver);
 }
 
 // ------------------------------------------------------------ countryside (far away, own terrain)
@@ -419,10 +419,10 @@ const landPts = [];
   const earth = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.85 }));
   globe.add(earth);
   // tiny Defenders everywhere on land
-  const n = Math.min(900, landPts.length);
-  const bodyG = new THREE.BoxGeometry(0.075, 0.07, 0.16); bodyG.translate(0, 0.04, 0);
-  const roofG = new THREE.BoxGeometry(0.07, 0.025, 0.11); roofG.translate(0, 0.085, 0.01);
-  const ib = new THREE.InstancedMesh(bodyG, M(DEF_BODY), n), ir = new THREE.InstancedMesh(roofG, M(DEF_ROOF), n);
+  const n = Math.min(520, landPts.length);
+  const part = (w, h, l, y, z, c) => { const q = new THREE.BoxGeometry(w, h, l); q.translate(0, y, z); const m = new THREE.InstancedMesh(q, M(c), n); globe.add(m); return m; };
+  const minis = [part(0.16, 0.09, 0.38, 0.085, 0, DEF_BODY), part(0.145, 0.06, 0.24, 0.16, 0.06, '#5d7580'),
+    part(0.155, 0.025, 0.26, 0.2, 0.06, DEF_ROOF), part(0.175, 0.06, 0.08, 0.04, -0.11, '#1d1f22'), part(0.175, 0.06, 0.08, 0.04, 0.11, '#1d1f22')];
   const d = new THREE.Object3D(), GRr = rng(3);
   for (let i = 0; i < n; i++) {
     const c = landPts[Math.floor(i * landPts.length / n)];
@@ -430,9 +430,8 @@ const landPts = [];
     d.quaternion.setFromUnitVectors(V(0, 1, 0), c);
     d.rotateY(GRr() * Math.PI * 2);
     d.updateMatrix();
-    ib.setMatrixAt(i, d.matrix); ir.setMatrixAt(i, d.matrix);
+    minis.forEach(m => m.setMatrixAt(i, d.matrix));
   }
-  globe.add(ib, ir);
 }
 
 // ------------------------------------------------------------ per-frame helpers
@@ -560,9 +559,9 @@ const SCENES = {
   hook(u, lt, d, Wd) {
     const tYours = Wd(/^yours$/i, 3.6);
     showLot(0);
-    // hero: first frame is already mid-morph
-    setMorph(hero, clamp(0.55 + lt / 0.3));
-    poof(V(hero.position.x, 0, hero.position.z), lt + 0.12);
+    // hero: frame 0 is the red car already starting to squash
+    setMorph(hero, clamp(0.1 + lt / 0.42));
+    poof(V(hero.position.x, 0, hero.position.z), lt - 0.04);
     // wave of morphs through the lot and street, by distance from the hero
     const others = lotSlots.filter(s => !s.userData.hero);
     const order = [...others, ...streetSlots.filter(s => s !== yours)]
@@ -573,7 +572,7 @@ const SCENES = {
       const south = i % 2 === 0;
       const x0 = south ? 16 - i * 7 : -18 + i * 6;
       const x = south ? x0 - 4.5 * lt : x0 + 4.5 * lt;
-      placeSlot(s, s === yours ? lerp(13, -4, lt / Math.max(tYours + 0.6, 1)) : x, south || s === yours ? LANE_S : LANE_N,
+      placeSlot(s, s === yours ? lerp(13, 0, lt / Math.max(tYours + 0.6, 1)) : x, south || s === yours ? LANE_S : LANE_N,
         south || s === yours ? Math.PI / 2 : -Math.PI / 2, 4.5 * lt);
     });
     order.forEach(o => { o.dist = o.s.position.distanceTo(hero.position); });
@@ -594,7 +593,7 @@ const SCENES = {
       draw: () => {
         if (lt > tYours) {
           const p = proj(V(yours.position.x, 2.6, yours.position.z));
-          popPill('YES, EVEN YOURS', p.x, p.y - 30, 26, PAL.orange, lt - tYours);
+          popPill('YES, EVEN YOURS', clamp(p.x, 165, W - 165), p.y - 30, 26, PAL.orange, lt - tYours);
           if (lt - tYours > 0.05) arrowDown(p.x, p.y + 8, clamp((lt - tYours) / 0.15));
         }
       },
@@ -615,7 +614,7 @@ const SCENES = {
       const blink = Math.floor((lt - tDidnt) * 6) % 2 === 0;
       lineMat.color.set(blink ? '#ff3b30' : '#ff8a7a'); lineMat.emissive.set('#5a0a05');
     }
-    const cx = bayX(5.4);
+    const cx = bayX(6.0);
     setCam(V(cx + 1.4 + 0.5 * u, 16.5 - 0.8 * u, ROW_A + 8.4), V(cx, 0, ROW_A - 0.6), 50);
     return {
       focus: V(cx, 0, ROW_A),
@@ -646,7 +645,7 @@ const SCENES = {
     // camera A: down the queue. camera B: the kiosk, cashier and driver
     const kB = inOut((lt - tStation + 0.15) / 0.55);
     const posA = V(PS.x + 1 + 0.6 * lt, 7.5, PS.z + 13), lookA = V(PS.x + 40, 0.5, LANE_S - 1);
-    const posB = V(PS.x - 0.5, 2.6, PS.z + 5.7), lookB = V(PS.x + 1.4, 1.3, PS.z - 1.8);
+    const posB = V(PS.x - 0.5, 2.6, PS.z + 5.7), lookB = V(PS.x + 1.0, 1.3, PS.z - 1.8);
     setCam(vlerp(posA, posB, kB), vlerp(lookA, lookB, kB), 50);
     return {
       focus: vlerp(V(PS.x + 14, 0, PS.z + 4), V(PS.x + 3, 0, PS.z), kB),
@@ -723,7 +722,7 @@ const SCENES = {
     const hx = RAMP.x - 2;
     const k = inOut((lt - tTaller + 0.6) / 0.7);
     const posA = V(hx + 9, 7, 6.2), lookA = V(hx - 2, 0.8, LANE_S + 1);
-    const posB = V(hx - 1, 1.05, LANE_S - 10.5), lookB = V(hx - 1, 1.3, LANE_S);
+    const posB = V(hx - 1, 1.7, LANE_S - 15.5), lookB = V(hx - 1, 1.3, LANE_S);
     setCam(vlerp(posA, posB, k), vlerp(lookA, lookB, k), lerp(52, 46, k));
     return {
       focus: V(hx, 0, STREET_Z),
@@ -735,8 +734,8 @@ const SCENES = {
           dashedLine(proj(V(xl, 2.45, LANE_S - 1.2)), proj(V(xr, 2.45, LANE_S - 1.2)), PAL.orange, a, 7);
           const l1 = proj(V(xl + 2.2, 1.45, LANE_S - 1.2)), l2 = proj(V(xl + 2.2, 2.45, LANE_S - 1.2));
           ctx.globalAlpha = a;
-          outlined('SMALL CAR', l1.x + 10, l1.y + 26, 22, { lw: 6, align: 'left' });
-          outlined('DEFENDER', l2.x + 10, l2.y - 26, 24, { lw: 6, align: 'left', fill: '#ffd9c2' });
+          outlined('SMALL CAR', 24, l1.y + 26, 22, { lw: 6, align: 'left' });
+          outlined('DEFENDER', 24, l2.y - 26, 24, { lw: 6, align: 'left', fill: '#ffd9c2' });
           ctx.globalAlpha = 1;
           popPill('TALLER. NOT FASTER.', W / 2, 1010, 30, PAL.orange, lt - tTaller - 0.25);
         }
@@ -751,7 +750,7 @@ const SCENES = {
     stars.visible = true;
     globe.rotation.y = 0.6 + 0.12 * lt;
     globe.rotation.x = 0.25;
-    const dist = lerp(11, 22, inOut(lt / (d + 0.2)));
+    const dist = lerp(20, 30, ease(lt / (d + 0.2)));
     const dir = V(0.35, 0.25, 1).normalize();
     setCam(G0.clone().add(dir.multiplyScalar(dist)), G0.clone().add(V(0, 0, 0)), 46);
     return {
@@ -818,7 +817,7 @@ window.renderFrame = (i) => {
 
   // headers
   if (sc.id === 'hook' && t < sc.h2t) {
-    const yEnd = header(sc.header, lt, 54, 170);
+    const yEnd = header(sc.header, lt, 54, 186);
     ctx.globalAlpha = smooth(0.25, 0.45, lt);
     pill('FICTIONAL SCENARIO', W / 2, yEnd + 40, 22, PAL.orange);
     ctx.globalAlpha = 1;

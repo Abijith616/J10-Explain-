@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { mergeGeometries, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
-export const DEF_BODY = '#86a86a', DEF_ROOF = '#2b2f33';
+export const DEF_BODY = '#93b07e', DEF_ROOF = '#2b2f33';
 const WB = 1.5;            // half wheelbase
 const TYRE_R = 0.46;
 const HW = 0.93;           // half width of the lower body
@@ -16,14 +16,15 @@ const NOSE = -2.2, TAIL = 2.38;
 const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.6, metalness: 0, ...o });
 const MAT = {
   paint: std(DEF_BODY, { roughness: 0.42 }),
-  trim: std('#a9c88e', { roughness: 0.4 }),
+  trim: std('#b9d1a6', { roughness: 0.4 }),
   roof: std(DEF_ROOF, { roughness: 0.5 }),
   black: std('#303438', { roughness: 0.6 }),
   tube: std('#3b4045', { roughness: 0.42 }),
   dark: std('#15171a', { roughness: 0.9 }),
   rubber: std('#232528', { roughness: 0.92 }),
   steel: std('#a3a8ad', { roughness: 0.35, metalness: 0.25 }),
-  lens: std('#eef3f5', { roughness: 0.12, emissive: '#fff4cf', emissiveIntensity: 0.28 }),
+  lens: std('#aebbc3', { roughness: 0.15, emissive: '#fff4cf', emissiveIntensity: 0.1 }),
+  bulb: std('#ffffff', { roughness: 0.2, emissive: '#fff3c4', emissiveIntensity: 0.75 }),
   amber: std('#f0981f', { roughness: 0.3, emissive: '#a85500', emissiveIntensity: 0.35 }),
   red: std('#d62f26', { roughness: 0.3, emissive: '#a01510', emissiveIntensity: 0.45 }),
   plate: std('#f3f1e6', { roughness: 0.6 }),
@@ -116,14 +117,14 @@ const SIDE = [0, -Math.PI / 2, 0];
 function buildWheel() {
   const k = new Kit(), w = 0.15;                       // half width; outer face is +x
   const lathe = (pts, seg) => { const g = new THREE.LatheGeometry(pts.map(([r, x]) => new THREE.Vector2(r, x)), seg); g.rotateZ(-Math.PI / 2); return g; };
-  k.add('rubber', lathe([[0.2, -w * 0.8], [0.27, -w * 0.95], [0.36, -w], [0.42, -w * 0.9], [0.44, -w * 0.72],
-    [0.44, w * 0.72], [0.42, w * 0.9], [0.36, w], [0.29, w * 0.97], [0.265, w * 0.84], [0.26, w * 0.5]], 36));
+  k.add('rubber', lathe([[0.2, -w * 0.8], [0.27, -w * 0.95], [0.36, -w], [0.43, -w * 0.94], [0.447, -w * 0.8],
+    [0.447, w * 0.8], [0.43, w * 0.94], [0.36, w], [0.29, w * 0.97], [0.265, w * 0.84], [0.26, w * 0.5]], 36));
   // chunky all-terrain tread: two centre rows + shoulder lugs
   const N = 26;
   for (let i = 0; i < N; i++) {
-    for (const [x, off, tw, tl] of [[-0.036, 0, 0.062, 0.078], [0.036, 0.5, 0.062, 0.078], [-0.114, 0.35, 0.07, 0.066], [0.114, 0.85, 0.07, 0.066]]) {
-      const a = ((i + off) / N) * Math.PI * 2, r = TYRE_R - 0.018;
-      k.add('rubber', new THREE.BoxGeometry(tw, 0.036, tl), { p: [x, Math.cos(a) * r, Math.sin(a) * r], r: [a, 0, 0] });
+    for (const [x, off, tw, tl] of [[-0.036, 0, 0.066, 0.086], [0.036, 0.5, 0.066, 0.086], [-0.11, 0.35, 0.068, 0.08], [0.11, 0.85, 0.068, 0.08]]) {
+      const a = ((i + off) / N) * Math.PI * 2, r = TYRE_R - 0.016;
+      k.add('rubber', new THREE.BoxGeometry(tw, 0.032, tl), { p: [x, Math.cos(a) * r, Math.sin(a) * r], r: [a, 0, 0] });
     }
   }
   // steel rim with a dished centre
@@ -144,6 +145,8 @@ function lamp(k, x, y, z, r, depth = 0.1) {
   k.cyl('black', r, r * 0.72, depth, x, y, z + depth / 2, 'z', 22);
   k.add('steel', new THREE.TorusGeometry(r * 0.93, r * 0.1, 6, 24), { p: [x, y, z] });
   k.add('lens', new THREE.SphereGeometry(r * 0.9, 20, 6, 0, Math.PI * 2, 0, Math.PI / 2), { p: [x, y, z], r: [-Math.PI / 2, 0, 0], s: [1, 0.22, 1] });
+  k.add('steel', new THREE.TorusGeometry(r * 0.52, r * 0.035, 5, 22), { p: [x, y, z - r * 0.18] });   // reflector ring
+  k.add('bulb', new THREE.SphereGeometry(r * 0.34, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2), { p: [x, y, z - r * 0.16], r: [-Math.PI / 2, 0, 0], s: [1, 0.3, 1] });
 }
 
 // ---------------------------------------------------------------- body
@@ -159,6 +162,10 @@ function buildBody() {
   // underside, wheel wells, chassis, axles
   k.box('dark', 1.16, 0.5, 4.3, 0, 0.82, 0.08);
   k.box('dark', 1.7, 0.1, 1.7, 0, 0.6, 0);
+  for (const zc of [-WB, WB]) {
+    const liner = poly([...arch(zc, A + 0.004, AH + 0.004), ...arch(zc, A - 0.012, AH - 0.012).reverse()]);
+    k.add('dark', slab(liner, HW * 2 - 0.03), { r: SIDE });
+  }
   for (const s of [-1, 1]) k.box('black', 0.1, 0.13, 4.5, s * 0.42, 0.53, 0.05);
   for (const z of [-WB, WB]) { k.cyl('black', 0.05, 0.05, 1.5, 0, TYRE_R, z, 'x', 10); k.add('black', new THREE.SphereGeometry(0.13, 12, 8), { p: [0.18, TYRE_R, z] }); }
 
@@ -263,12 +270,12 @@ function buildBody() {
     k.tube('tube', 0.028, [[-0.9, 0.62, 2.36], [-0.82, 0.52, 2.5], [-0.3, 0.45, 2.6], [0.3, 0.45, 2.6], [0.82, 0.52, 2.5], [0.9, 0.62, 2.36]], { bend: 0.1 });
     k.cyl('steel', 0.04, 0.04, 0.34, -0.66, 0.44, 2.42, 'z', 12);                // exhaust
     k.cyl('dark', 0.032, 0.032, 0.01, -0.66, 0.44, 2.592, 'z', 12);
-    k.rbox('black', 0.46, 0.13, 0.02, -0.67, 1.02, TAIL + 0.012, 0.006);         // plate holder
-    k.rbox('plate', 0.42, 0.1, 0.02, -0.67, 1.02, TAIL + 0.02, 0.004);
+    k.rbox('black', 0.46, 0.13, 0.02, -0.715, 1.02, TAIL + 0.012, 0.006);         // plate holder
+    k.rbox('plate', 0.42, 0.1, 0.02, -0.715, 1.02, TAIL + 0.02, 0.004);
     // ladder
-    const lx = [-0.73, -0.5];
+    const lx = [-0.5, -0.33];
     for (const x of lx) k.tube('tube', 0.017, [[x, 2.12, 2.1], [x, 2.16, 2.46], [x, 1.35, 2.5], [x, 1.16, 2.55], [x, 0.58, 2.55], [x, 0.56, 2.42]], { bend: 0.08, seg: 6 });
-    for (const y of [0.72, 1.02, 1.34, 1.62, 1.9]) k.cyl('tube', 0.014, 0.014, 0.23, -0.615, y, y < 1.2 ? 2.55 : 2.49, 'x', 6);
+    for (const y of [0.72, 1.02, 1.34, 1.62, 1.9]) k.cyl('tube', 0.014, 0.014, 0.17, -0.415, y, y < 1.2 ? 2.55 : 2.49, 'x', 6);
   }
 
   // --- roof: black, domed, with a gutter and pressed ribs
@@ -321,7 +328,7 @@ function buildBody() {
   {
     const r = 0.027, T = GUTTER + 0.05;
     for (const s of [-1, 1]) {
-      k.tube('tube', r, [[s * 0.93, 1.28, -1.04], [s * 0.93, 1.42, -1.13], [s * 0.87, T, -0.95], [s * 0.9, T + 0.03, 0.2], [s * 0.9, T + 0.03, TAIL + 0.02], [s * 0.95, 1.3, TAIL + 0.01]], { bend: 0.1 });
+      k.tube('tube', r, [[s * 0.93, 1.28, -1.04], [s * 0.93, 1.42, -1.13], [s * 0.87, T, -0.95], [s * 0.9, T + 0.03, 0.2], [s * 0.9, T + 0.03, TAIL - 0.02], [s * 0.94, 1.42, TAIL - 0.03], [s * 0.94, 1.26, TAIL - 0.05]], { bend: 0.1 });
       k.tube('tube', r, [[s * 0.955, 1.26, 1.1], [s * 0.955, 1.42, 1.1], [s * 0.9, T + 0.04, 1.1], [s * 0.6, T + 0.17, 1.1], [0, T + 0.17, 1.1]], { bend: 0.12 });
       k.tube('tube', r, [[s * 0.9, T + 0.02, 0.12], [s * 0.62, T + 0.16, 0.16], [0, T + 0.16, 0.16]], { bend: 0.12 });
       k.tube('tube', r * 0.9, [[s * 0.87, T, -0.93], [s * 0.62, T + 0.14, 0.14]], {});
@@ -329,7 +336,7 @@ function buildBody() {
     }
     k.cyl('tube', r, r, 1.74, 0, T, -0.95, 'x', 8);
     k.cyl('tube', r * 0.9, r * 0.9, 1.84, 0, 1.45, -1.13, 'x', 8);
-    k.cyl('tube', r, r, 1.8, 0, T + 0.03, TAIL + 0.02, 'x', 8);
+    k.cyl('tube', r, r, 1.8, 0, T + 0.03, TAIL - 0.02, 'x', 8);
     for (const x of [-0.6, -0.21, 0.21, 0.6]) { k.cyl('black', 0.014, 0.014, 0.12, x, T + 0.05, -0.93, 'y', 6); lamp(k, x, T + 0.17, -1.0, 0.115, 0.12); k.add('black', new THREE.SphereGeometry(0.1, 16, 8), { p: [x, T + 0.17, -0.9] }); }
   }
 
@@ -398,9 +405,9 @@ export function makeDefender() {
   bodyKit ||= buildBody(); wheelKit ||= buildWheel();
   const g = new THREE.Group(), b = new THREE.Group(); g.add(b);
   bodyKit.build(b);
-  const spare = addWheel(b, 0.14, 1.1, TAIL + 0.19, 1);
+  const spare = addWheel(b, 0.2, 1.1, TAIL + 0.19, 1);
   spare.rotation.y = -Math.PI / 2;               // outer face towards the rear
-  const pl = plate(); if (pl) { pl.position.set(-0.67, 1.02, TAIL + 0.032); b.add(pl); }
+  const pl = plate(); if (pl) { pl.position.set(-0.715, 1.02, TAIL + 0.032); b.add(pl); }
   const wheels = [[-1, -WB], [1, -WB], [-1, WB], [1, WB]].map(([s, z]) => addWheel(g, s * 0.82, TYRE_R, z, s));
   g.userData = { body: b, wheels };
   g.rotation.order = 'YXZ';

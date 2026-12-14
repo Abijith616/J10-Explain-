@@ -20,7 +20,7 @@ scene.add(sun, sun.target);
 const f = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.ShadowMaterial({ opacity: 0.28 })); f.rotation.x = -Math.PI / 2; f.receiveShadow = true; scene.add(f);
 const car = makeDefender(); scene.add(car);
 const cam = new THREE.PerspectiveCamera(28, W / H, 0.1, 100);
-window.shot = ({ pos, look = [0, 1.12, 0], fov = 28, light = [-6, 12, -7] }) => {
+window.shot = ({ pos, look = [0, 1.12, 0], fov = 21, light = [-6, 12, -7] }) => {
   sun.position.set(...light); cam.fov = fov; cam.position.set(...pos); cam.lookAt(...look); cam.updateProjectionMatrix();
   r.render(scene, cam); return r.domElement.toDataURL('image/jpeg', 0.93);
 };
