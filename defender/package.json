@@ -1,0 +1,9 @@
+{
+  "name": "overdrive-defender-render",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "puppeteer": "^23.11.1",
+    "three": "^0.170.0"
+  }
+}

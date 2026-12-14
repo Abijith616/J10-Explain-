@@ -15,3 +15,8 @@ Everything is rendered in GitHub Actions (`.github/workflows/render.yml`); nothi
 
 Push a change under `video/` (or run the workflow manually) and the finished MP4 is committed to `output/`
 and attached to the run as an artifact.
+
+## Episode 01: What if every car on Earth was a Land Rover Defender?
+
+1080×1920, 30 fps, ~40 s. Pipeline in `defender/` (same steps as above), workflow `.github/workflows/render-defender.yml`, output in `output/defender/`.
+Narration: Kokoro, 70% bm_george + 30% bm_lewis, line by line with per-line speed and pauses. Audio is all synthesised, with no engine sounds.

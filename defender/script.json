@@ -1,0 +1,43 @@
+{
+  "title": "What if every car on Earth was a Land Rover Defender?",
+  "voice_blend": {"bm_george": 0.7, "bm_lewis": 0.3},
+  "max_video_seconds": 40.0,
+  "tail_seconds": 0.9,
+  "segments": [
+    {"id": "hook", "header": "What if every car on Earth was a Defender?",
+     "header2": "HOW BAD COULD IT GET?", "h2word": "How",
+     "lines": [
+       ["Overnight, every car on Earth became a Land Rover Defender.", 1.12, 200],
+       ["Yes.", 0.85, 160],
+       ["Even yours.", 1.0, 260],
+       ["How bad could it get?", 1.06, 340]]},
+    {"id": "parking", "header": "PARKING: HARD MODE",
+     "lines": [
+       ["Problem one: parking.", 1.12, 120],
+       ["The cars changed overnight.", 1.12, 200],
+       ["The car parks didn't.", 0.95, 340]]},
+    {"id": "fuel", "header": "MORE MASS = MORE FUEL",
+     "lines": [
+       ["Problem two: fuel. Heavier cars need more energy to move.", 1.15, 180],
+       ["The petrol station?", 1.04, 280],
+       ["It knows your name now.", 0.92, 380]]},
+    {"id": "country", "header": "OFF-ROAD: UPGRADED",
+     "lines": [
+       ["But wait!", 1.12, 80],
+       ["The countryside just got an [upgrade](+1).", 1.12, 120],
+       ["Mud, ruts, steep hills?", 1.1, 120],
+       ["That's exactly what a Defender is built for.", 1.12, 340]]},
+    {"id": "traffic", "header": "TRAFFIC IS STILL TRAFFIC",
+     "lines": [
+       ["The catch?", 1.04, 200],
+       ["Four-wheel drive won't fix a traffic jam.", 1.12, 200],
+       ["It just makes a [taller](+1) one.", 0.92, 380]]},
+    {"id": "verdict", "header": "GREAT FARM. BAD CITY.",
+     "lines": [
+       ["So. Brilliant on a farm.", 1.04, 150],
+       ["Rubbish in a city.", 0.96, 300]]},
+    {"id": "next", "header": "WHAT CAR NEXT?",
+     "lines": [
+       ["Which car should we turn the whole planet into next?", 1.06, 0]]}
+  ]
+}

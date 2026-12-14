@@ -1,0 +1,75 @@
+name: Render Defender episode
+
+on:
+  push:
+    branches: [main]
+    paths: ['defender/**', '.github/workflows/render-defender.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: render-defender
+  cancel-in-progress: true
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: System packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-liberation espeak-ng
+
+      - name: Python packages
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install "kokoro>=0.9.4" soundfile numpy
+
+      - name: Node packages
+        working-directory: defender
+        run: npm install --no-audit --no-fund
+
+      - name: Font (Montserrat, OFL)
+        run: |
+          mkdir -p defender/fonts
+          curl -fsSL -o defender/fonts/Montserrat.ttf "https://github.com/google/fonts/raw/main/ofl/montserrat/Montserrat%5Bwght%5D.ttf" \
+            || echo "font download failed; falling back to Liberation Sans"
+
+      - name: Voice-over (Kokoro, george/lewis blend)
+        run: python defender/tts.py
+
+      - name: Music, ambience, SFX and mix
+        run: python defender/audio.py
+
+      - name: Render frames (three.js in headless Chrome, 1080x1920)
+        run: node defender/render.mjs
+
+      - name: Encode 1080x1920 master
+        run: bash defender/encode.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: defender-video
+          path: output/defender/
+
+      - name: Commit video back to the repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add output/defender/
+          git commit -m "Render: What if every car on Earth was a Defender? [skip ci]" || exit 0
+          git pull --rebase
+          git push
