@@ -41,12 +41,27 @@ jobs:
           node preview.mjs 2>&1 | tee /tmp/log.txt || true
           mkdir -p ../output/defender-v4/preview && cp /tmp/log.txt ../output/defender-v4/preview/
 
+      - name: ffmpeg (before the long render, so a failure costs nothing)
+        if: ${{ !contains(github.event.head_commit.message, '[preview]') }}
+        run: |
+          set -e
+          for i in 1 2 3; do
+            if sudo apt-get update && sudo apt-get install -y ffmpeg; then break; fi
+            echo "apt attempt $i failed"; sleep 15
+          done
+          if ! command -v ffmpeg >/dev/null; then
+            echo "apt failed; using static build"
+            curl -fsSL -o /tmp/ff.tar.xz https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz
+            mkdir -p /tmp/ff && tar -xJf /tmp/ff.tar.xz -C /tmp/ff --strip-components=1
+            sudo cp /tmp/ff/ffmpeg /tmp/ff/ffprobe /usr/local/bin/
+          fi
+          ffmpeg -version | head -1
+
       - name: Full render and encode (audio copied from v2)
         if: ${{ !contains(github.event.head_commit.message, '[preview]') }}
         working-directory: defender
         run: |
           set -e
-          sudo apt-get update && sudo apt-get install -y ffmpeg
           node render.mjs
           rm -rf ../output/defender-v4/preview; mkdir -p ../output/defender-v4
           V=../output/defender-v4/what-if-every-car-was-a-defender-v4.mp4
