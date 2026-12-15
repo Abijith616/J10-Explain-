@@ -470,8 +470,9 @@ function showLot(m = 1) {
 }
 
 // ------------------------------------------------------------ 2D overlay
-const STYLE = { card: false, caption: '#fff' };   // overridden by scene-v3.js
+const STYLE = { card: false, caption: '#fff', noText: false };   // overridden by scene-v3.js; noText set for v4
 function outlined(txt, x, y, size, { fill = '#fff', stroke = '#16181c', lw = 9, align = 'center', weight = 800 } = {}) {
+  if (STYLE.noText) return;
   ctx.font = `${weight} ${size}px ${FONT}`; ctx.textAlign = align; ctx.textBaseline = 'middle';
   ctx.lineJoin = 'round'; ctx.lineWidth = lw; ctx.strokeStyle = stroke;
   ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 4;
@@ -488,6 +489,7 @@ function wrap(txt, size, maxW) {
 }
 function rrect(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
 function pill(txt, x, y, size, bg, fg = '#fff') {
+  if (STYLE.noText) return;
   ctx.font = `800 ${size}px ${FONT}`;
   const w = ctx.measureText(txt).width + size * 1.1, h = size * 1.7;
   ctx.shadowColor = 'rgba(0,0,0,0.3)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 3;
@@ -501,6 +503,7 @@ function popPill(txt, x, y, size, bg, age, fg) {
   ctx.globalAlpha = clamp(age / 0.06); pill(txt, 0, 0, size, bg, fg); ctx.restore();
 }
 function header(txt, age, size = 60, y = 190) {
+  if (STYLE.noText) return y;
   const s = lerp(0.6, 1, backOut(age / 0.28));
   const lines = wrap(txt, size, 620);
   ctx.save(); ctx.translate(W / 2, y); ctx.scale(s, s); ctx.globalAlpha = clamp(age / 0.12);
@@ -520,6 +523,7 @@ function header(txt, age, size = 60, y = 190) {
   return y + lines.length * size * 0.56;
 }
 function wordmark() {
+  if (STYLE.noText) return;
   ctx.globalAlpha = 0.85;
   ctx.fillStyle = PAL.orange; ctx.fillRect(34, 56, 10, 26);
   ctx.font = `800 20px ${FONT}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
@@ -793,11 +797,14 @@ const SCENES = {
   },
 };
 
-if (new URLSearchParams(location.search).get('v') === '3') {
+const VARIANT = new URLSearchParams(location.search).get('v');
+if (VARIANT === '3' || VARIANT === '4') {
+  // v4 is v3 with every on-screen text overlay (captions, titles, pills, wordmark) removed
   const { installV3 } = await import('./scene-v3.js');
   installV3({ scene, SCENES, STYLE, hemi, sun, fleet, hero, yours, lotTrees, bayX, setCam, setMorph, proj, popPill, placeCar,
     makeDefender, makeTree, box, mesh, M, V, vlerp, lerp, clamp, ease, inOut, smooth, rng, W, H, C0, G0, PS, RAMP, ROW_A,
     LANE_S, LANE_N, STREET_Z, HERO_BAY, EMPTY_A, hill, fieldH, globe, stars, driver, cashier, farmCar, ctx });
+  if (VARIANT === '4') STYLE.noText = true;
 }
 
 // ------------------------------------------------------------ timeline

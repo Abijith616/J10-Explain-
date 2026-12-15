@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
-const OUT = path.join(ROOT, '../output/', process.env.VARIANT === '3' ? 'defender-v3/preview' : 'defender/preview');
+const OUT = path.join(ROOT, '../output/', process.env.VARIANT ? `defender-v${process.env.VARIANT}/preview` : 'defender/preview');
 fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.ttf': 'font/ttf' };
 const server = http.createServer((q, s) => {
