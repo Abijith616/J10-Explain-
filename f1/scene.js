@@ -321,7 +321,7 @@ const faceYaw = (from, to) => Math.atan2(to.x - from.x, to.z - from.z);
 const owner = makePerson('male-d', { shades: true });
 const mate = makePerson('male-b');
 const worker = makePerson('female-e');
-const cyclist = makePerson('female-b', { height: 1.6 });
+const cyclist = makePerson('female-b', { height: 1.4 });
 const people = [owner, mate, worker, cyclist];
 
 // shopping bags (owner carries them in the shop scene)
@@ -772,7 +772,7 @@ const SCENES = {
     for (const w of bikeWheels) w.rotation.x = -cx / 0.34;
     cyclist.visible = true;
     if (cyclist.parent !== bike) bike.add(cyclist);
-    cyclist.position.set(0, 0.3, 0.1);
+    cyclist.position.set(0, 0.36, 0.12);
     cyclist.rotation.set(0, Math.PI, 0);
     const u = cyclist.userData, ph = lt * 9;
     u.clip = 'drive'; u.clipT = 0.3;
@@ -901,7 +901,7 @@ const SCENES = {
     const x = lerp(xs - 9, xs, ease((lt - tD) / 0.5));
     placeCar(car, x, -3.3, -Math.PI / 2, x);
     worker.visible = true;
-    worker.position.set(DT_X, 0.5, DT_FACE + 0.12);
+    worker.position.set(DT_X, 0.5, DT_FACE - 0.3);
     worker.rotation.y = 0;
     const wu = worker.userData;
     wu.clip = 'holding-right'; wu.clipT = 0.3;
@@ -939,7 +939,7 @@ const SCENES = {
     seated.visible = false;
     homeBump.visible = true;
     owner.visible = true;
-    owner.position.set(-9.9, 0, -3.4);
+    owner.position.set(-12.6, 0, -3.75);
     const a = lerp(-0.75, -0.3, ease(lt / (d + 0.4)));
     const C = V(-14, 0.65, -2.4), Rr = 6.4;
     const pos = V(C.x + Math.sin(a) * Rr, 1.75, C.z - Math.cos(a) * Rr);
