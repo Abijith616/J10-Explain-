@@ -228,8 +228,8 @@ function buildBody() {
     K(2.1, 0, 0.38, 0.05, 0.07, 0.12, 2.4, 2.4),
     K(2.3, 0, 0.37, 0.03, 0.04, 0.06, 2.2, 2.2),
   ];
-  k.add('paint', loft(MAIN, 40, 20));
-  k.add('carbon', loft(lower(MAIN.slice(0, 9)), 30, 20));
+  k.add('paint', loft(MAIN, 22, 14));
+  k.add('carbon', loft(lower(MAIN.slice(0, 9)), 16, 14));
   k.add('paint', loft([
     K(-0.72, 0, 0.56, 0.42, 0.09, 0.1, 4.5, 3),
     K(-0.3, 0, 0.55, 0.6, 0.14, 0.12, 4.5, 3),
@@ -238,7 +238,7 @@ function buildBody() {
     K(1.3, 0, 0.34, 0.4, 0.12, 0.12, 3.6, 3),
     K(1.7, 0, 0.28, 0.2, 0.08, 0.1, 3.0, 3),
     K(1.85, 0, 0.27, 0.06, 0.03, 0.04, 2.4, 2.4),
-  ], 24, 20));
+  ], 14, 14));
 
   // --- airbox pod above the driver's head: dark inlet, camera pod on a post, side ears
   k.add('paint', loft([
@@ -246,7 +246,7 @@ function buildBody() {
     K(0.05, 0, 0.92, 0.13, 0.1, 0.12, 2.8, 2.8),
     K(0.4, 0, 0.84, 0.11, 0.08, 0.12, 2.8, 2.8),
     K(0.8, 0, 0.76, 0.08, 0.05, 0.1, 2.6, 2.6),
-  ], 8, 18, { capStart: false }));
+  ], 6, 14, { capStart: false }));
   k.add('dark', loft([K(-0.15, 0, 0.92, 0.118, 0.09, 0.09, 2.8, 2.8), K(-0.06, 0, 0.92, 0.1, 0.075, 0.075, 2.8, 2.8)], 1, 18));
   k.add('paint', loft([K(-0.17, 0, 0.92, 0.135, 0.105, 0.105, 2.8, 2.8), K(-0.13, 0, 0.92, 0.135, 0.105, 0.105, 2.8, 2.8)], 1, 18));
   k.add('carbon', sidePlate(rounded([[-0.02, 1.0], [0.22, 1.0], [0.24, 1.08], [0.08, 1.08]], 0.02), 0.03));
@@ -265,8 +265,8 @@ function buildBody() {
     K(1.55, 0.25, 0.22, 0.1, 0.1, 0.13, 2.4, 2.4),
     K(1.78, 0.17, 0.2, 0.04, 0.05, 0.09, 2.2, 2.2),
   ];
-  k.addSym('paint', loft(POD, 24, 18, { capStart: false }));
-  k.addSym('carbon', loft(lower(POD.slice(0, 7)), 20, 18, { capStart: false }));
+  k.addSym('paint', loft(POD, 12, 14, { capStart: false }));
+  k.addSym('carbon', loft(lower(POD.slice(0, 7)), 10, 14, { capStart: false }));
   k.addSym('dark', loft([K(-0.805, 0.45, 0.56, 0.105, 0.042, 0.038, 4, 4), K(-0.74, 0.47, 0.555, 0.11, 0.04, 0.04, 4, 4)], 1, 18));
   // upper inlet lip (protruding scoop)
   k.addSym('paint', loft([K(-0.86, 0.45, 0.62, 0.11, 0.012, 0.01, 3, 3), K(-0.76, 0.46, 0.62, 0.13, 0.014, 0.012, 3, 3)], 2, 14));
@@ -327,7 +327,7 @@ function buildBody() {
   k.addSym('carbon', wing(0.15, S - 0.03, x => { const u = (x - 0.15) / (S - 0.18); return { z: -2.74 + 0.1 * u, y: 0.12 + 0.07 * u * u, c: 0.17, p: 0.45 + 0.25 * u, t: 0.09 }; }, 8));
   k.addSym('carbon', wing(0.16, S - 0.03, x => { const u = (x - 0.16) / (S - 0.19); return { z: -2.62 + 0.09 * u, y: 0.18 + 0.12 * u * u, c: 0.14, p: 0.8 + 0.2 * u, t: 0.09 }; }, 8));
   k.addSym('paint', wing(0.17, S - 0.03, x => { const u = (x - 0.17) / (S - 0.2); return { z: -2.52 + 0.08 * u, y: 0.25 + 0.16 * u * u, c: 0.11, p: 1.05 + 0.15 * u, t: 0.09 }; }, 8));
-  const sail = sidePlate(rounded([[-3.0, 0.04], [-2.32, 0.04], [-2.27, 0.12], [-2.31, 0.47], [-2.46, 0.46], [-2.97, 0.13]], 0.05), 0.022);
+  const sail = sidePlate([[-3.0, 0.04], [-2.32, 0.04], [-2.27, 0.12], [-2.31, 0.47], [-2.46, 0.46], [-2.97, 0.13]], 0.022);
   for (const s of [1, -1]) {
     k.add('paint', sail, { p: [s * S, 0, 0], r: [0, s * 0.03, 0] });
     k.rbox('carbon', 0.1, 0.01, 0.5, s * (S + 0.05), 0.045, -2.62, 0.004, [0, s * 0.1, 0]);
