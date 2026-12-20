@@ -30,6 +30,7 @@ const SHOTS = {
   '5-front-low': { pos: [0.6, 0.55, -9.5], look: [0, 0.4, -1], fov: 22 },
   '6-top': { pos: [4.5, 9.5, -2.5], look: [0, 0.2, 0], fov: 30, light: [-3, 12, -2] },
   '7-cockpit-halo': { pos: [2.3, 1.6, -2.6], look: [0, 0.75, -0.3], fov: 28 },
+  '8-hero-left': { pos: [-6.6, 2.1, -7.4], look: [0, 0.4, -0.3] },
 };
 for (const [n, s] of Object.entries(SHOTS)) save(n, await p.evaluate(s => window.shot(s), s));
 console.log('saved', Object.keys(SHOTS).length, 'stills');
