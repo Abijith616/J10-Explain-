@@ -1,0 +1,57 @@
+/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/torch/nn/modules/rnn.py:123: UserWarning: dropout option adds dropout after all but last recurrent layer, so non-zero dropout expects num_layers greater than 1, but got dropout=0.2 and num_layers=1
+  warnings.warn(
+/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/torch/nn/utils/weight_norm.py:143: FutureWarning: `torch.nn.utils.weight_norm` is deprecated in favor of `torch.nn.utils.parametrizations.weight_norm`.
+  WeightNorm.apply(module, name, dim)
+Collecting en-core-web-sm==3.8.0
+  Downloading en_core_web_sm-3.8.0-py3-none-any.whl (12.8 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 12.8/12.8 MB 92.8 MB/s  0:00:00
+Installing collected packages: en-core-web-sm
+Successfully installed en-core-web-sm-3.8.0
+[38;5;2m✔ Download and installation successful[0m
+You can now load the package via spacy.load('en_core_web_sm')
+== length 49.15s (speed x1.000, pauses x1.00)
+== length 43.52s (speed x1.150, pauses x0.80)
+== length 42.15s (speed x1.150, pauses x0.64)
+== length 41.51s (speed x1.150, pauses x0.55)
+== final length 41.52s (speed x1.150, pauses x0.55)
+Video duration 41.52s
+  hook         0.00 ->   4.81
+  bump         4.81 ->   7.22
+  pothole      7.22 ->  13.28
+  cost        13.28 ->  16.32
+  traffic     16.32 ->  21.35
+  cyclist     21.35 ->  23.36
+  rain        23.36 ->  28.72
+  mate        28.72 ->  31.82
+  shop        31.82 ->  35.12
+  neighbour   35.12 ->  39.33
+  outro       39.33 ->  41.52
+events: {'bought': np.float64(0.5421), 'problem': np.float64(2.5232), 'six': np.float64(4.0697), 'bumpStop': 5.962, 'wall': np.float64(6.799), 'but': 9.1234, 'pot1': np.float64(9.5615), 'pot2': np.float64(10.1365), 'kerb': np.float64(12.2365), 'coinA0': 13.4782, 'coinA1': 14.3782, 'coinB0': 13.8282, 'coinB1': np.float64(15.634), 'air': 17.2368, 'jam': 19.552, 'overheat': np.float64(20.6406), 'bell': 22.1043, 'hot': 24.3066, 'cold': 26.4955, 'puck': 27.4606, 'seat': 29.7825, 'walk': 30.8243, 'drive': 32.6686, 'nbFront': 37.1981, 'nbRear': 37.5705}
+mix written: 41.52s
+[page] Failed to load resource: the server responded with a status of 404 (Not Found)
+[page] GL renderer: ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)
+frame 0/1246  (1s)
+frame 60/1246  (41s)
+frame 120/1246  (81s)
+frame 180/1246  (122s)
+frame 240/1246  (159s)
+frame 300/1246  (200s)
+frame 360/1246  (257s)
+frame 420/1246  (300s)
+frame 480/1246  (314s)
+frame 540/1246  (352s)
+frame 600/1246  (405s)
+frame 660/1246  (459s)
+frame 720/1246  (495s)
+frame 780/1246  (554s)
+frame 840/1246  (604s)
+frame 900/1246  (639s)
+frame 960/1246  (685s)
+frame 1020/1246  (724s)
+frame 1080/1246  (757s)
+frame 1140/1246  (777s)
+frame 1200/1246  (807s)
+rendered 1246 frames in 840s
+stream|codec_name=h264|width=1080|height=1920|r_frame_rate=30/1|
+stream|codec_name=aac|r_frame_rate=0/0
+format|duration=41.533333
