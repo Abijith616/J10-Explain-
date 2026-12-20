@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>F1 cast sheet</title>
+<style>body{margin:0}</style>
+<script type="importmap">{ "imports": { "three": "./node_modules/three/build/three.module.js", "three/addons/": "./node_modules/three/examples/jsm/" } }</script>
+</head><body><canvas id="gl"></canvas><canvas id="ov" style="display:none"></canvas>
+<script type="module">
+import * as THREE from 'three';
+import { makeF1, COCKPIT } from './f1-model.js';
+import { loadChars, makeChar, pose, CHAR_NAMES } from './people.js';
+const W = 1600, H = 1000;
+const r = new THREE.WebGLRenderer({ canvas: document.getElementById('gl'), antialias: true, preserveDrawingBuffer: true });
+r.setSize(W, H); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1.05;
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#bfe4f4');
+scene.add(new THREE.HemisphereLight('#eef6ff', '#7d8a5c', 1.35));
+const sun = new THREE.DirectionalLight('#fff0d6', 2.6); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
+Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12, near: 1, far: 60 });
+scene.add(sun, sun.target);
+const g = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ color: '#86c45e', roughness: 0.8 }));
+g.rotation.x = -Math.PI / 2; g.receiveShadow = true; scene.add(g);
+const road = new THREE.Mesh(new THREE.PlaneGeometry(200, 8.5), new THREE.MeshStandardMaterial({ color: '#3a3d45', roughness: 0.9 }));
+road.rotation.x = -Math.PI / 2; road.position.set(0, 0.002, 30); road.receiveShadow = true; scene.add(road);
+const cam = new THREE.PerspectiveCamera(30, W / H, 0.05, 300);
+const ov = document.getElementById('ov'); ov.width = W; ov.height = H; const ctx = ov.getContext('2d');
+const groups = [];
+const clear = () => { for (const o of groups) scene.remove(o); groups.length = 0; };
+const add = o => { scene.add(o); groups.push(o); return o; };
+function shot(pos, look, fov, labels = []) {
+  cam.position.set(...pos); cam.fov = fov; cam.aspect = W / H; cam.updateProjectionMatrix(); cam.lookAt(...look);
+  sun.position.set(look[0] - 8, 14, look[2] + 10); sun.target.position.set(...look);
+  r.render(scene, cam);
+  ctx.clearRect(0, 0, W, H); ctx.drawImage(r.domElement, 0, 0);
+  ctx.font = 'bold 26px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 6; ctx.strokeStyle = '#000'; ctx.fillStyle = '#fff';
+  for (const [text, p] of labels) { const v = new THREE.Vector3(...p).project(cam); const x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * H; ctx.strokeText(text, x, y); ctx.fillText(text, x, y); }
+  return ov.toDataURL('image/jpeg', 0.92);
+}
+await loadChars();
+window.sheets = {};
+// 1) line-up of every character
+{
+  const labels = [];
+  CHAR_NAMES.forEach((n, i) => {
+    const c = add(makeChar(n)); const row = i < 7 ? 0 : 1, col = i % 7;
+    c.position.set((col - 3) * 1.3, 0, row * -1.8); pose(c, 'idle', 0.4);
+    labels.push([n, [(col - 3) * 1.3, 2.05, row * -1.8]]);
+  });
+  window.sheets['1-lineup'] = shot([0, 2.6, 9.5], [0, 0.9, -0.9], 34, labels);
+  window.sheets['2-faces'] = shot([0, 1.9, 4.2], [0, 1.25, -0.9], 30, labels);
+  clear();
+}
+// 2) bone calibration (for me): arm-right / head rotated about x, y, z
+{
+  const labels = []; const tw = [['none', {}], ['armR x+', { 'arm-right': [2.4, 0, 0] }], ['armR z+', { 'arm-right': [0, 0, 2.4] }], ['armR z-', { 'arm-right': [0, 0, -2.4] }],
+    ['armL z+', { 'arm-left': [0, 0, 2.4] }], ['armR x-', { 'arm-right': [-2.4, 0, 0] }], ['head y+', { head: [0, 0.8, 0] }], ['head x+', { head: [0.5, 0, 0] }]];
+  tw.forEach(([t, k], i) => { const c = add(makeChar('male-a', { shades: true })); c.position.set((i - 3.5) * 1.2, 0, 0); pose(c, 'idle', 0.4, k); labels.push([t, [(i - 3.5) * 1.2, 2.0, 0]]); });
+  window.sheets['3-calibration'] = shot([0, 1.6, 8.5], [0, 1.0, 0], 34, labels);
+  clear();
+}
+// 3) animations worth using
+{
+  const labels = []; const an = [['drive', 0.3], ['sit', 0.3], ['walk', 0.25], ['emote-yes', 0.3], ['emote-no', 0.3], ['holding-both', 0.3], ['interact-right', 0.3], ['pick-up', 0.4]];
+  an.forEach(([a, t], i) => { const c = add(makeChar('male-c')); c.position.set((i - 3.5) * 1.25, 0, 0); pose(c, a, t); labels.push([a, [(i - 3.5) * 1.25, 2.0, 0]]); });
+  window.sheets['4-animations'] = shot([0, 1.6, 8.5], [0, 1.0, 0], 34, labels);
+  clear();
+}
+// 4) seat fit in the F1 car at a few heights
+{
+  const labels = [];
+  [1.2, 1.45, 1.7].forEach((h, i) => {
+    const car = add(makeF1({ helmet: false })); car.position.set((i - 1) * 3.2, 0, 0); car.rotation.y = -Math.PI / 2;
+    const d = makeChar('male-a', { height: h, shades: true }); d.position.set(0, 0.18, COCKPIT.z); d.rotation.y = Math.PI; car.add(d); pose(d, 'drive', 0.3);
+    labels.push([`h ${h}`, [(i - 1) * 3.2, 2.0, 0]]);
+  });
+  window.sheets['5-seat-fit'] = shot([0, 3.2, 9.5], [0, 0.6, 0], 34, labels);
+  clear();
+}
+window.ready = true;
+</script></body></html>

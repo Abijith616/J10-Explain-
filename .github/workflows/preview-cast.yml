@@ -1,0 +1,41 @@
+name: Preview F1 cast
+
+on:
+  push:
+    branches: [main]
+    paths: ['f1/cast.*', 'f1/people.js', 'f1/chars/**', '.github/workflows/preview-cast.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: preview-cast
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - working-directory: f1
+        run: |
+          npm install --no-audit --no-fund
+          mkdir -p ../output/f1/cast
+          set +e
+          node cast.mjs 2>&1 | tee /tmp/preview.log
+          rc=${PIPESTATUS[0]}
+          set -e
+          cp /tmp/preview.log ../output/f1/cast/log.txt
+          if [ "$rc" != 0 ]; then cp /tmp/preview.log ../output/f1/cast/FAILED.log; fi
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f output/f1/cast
+          git commit -m "F1 cast sheets [skip ci]" || exit 0
+          git pull --rebase
+          git push
