@@ -1,0 +1,41 @@
+name: Preview F1 model
+
+on:
+  push:
+    branches: [main]
+    paths: ['f1/f1-model.js', 'f1/preview.*', '.github/workflows/preview-f1.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: preview-f1
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - working-directory: f1
+        run: |
+          npm install --no-audit --no-fund
+          mkdir -p ../output/f1/preview
+          set +e
+          node preview.mjs 2>&1 | tee /tmp/preview.log
+          rc=${PIPESTATUS[0]}
+          set -e
+          cp /tmp/preview.log ../output/f1/preview/log.txt
+          if [ "$rc" != 0 ]; then cp /tmp/preview.log ../output/f1/preview/FAILED.log; fi
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f output/f1/preview
+          git commit -m "F1 model preview stills [skip ci]" || exit 0
+          git pull --rebase
+          git push
