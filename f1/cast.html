@@ -37,23 +37,52 @@ function shot(pos, look, fov, labels = []) {
 }
 await loadChars();
 window.sheets = {};
-function lineup(names, key) {
+const CAST = { owner: ['male-d', { shades: true }], mate: ['male-b', {}], cyclist: ['female-b', {}], worker: ['female-e', {}] };
+const mk = (role, o = {}) => makeChar(CAST[role][0], { ...CAST[role][1], ...o });
+const WAVE_R = t => ({ 'arm-right': [0, 0, -2.3 + 0.35 * Math.sin(t)] });
+const CHEER = { 'arm-right': [0, 0, -2.4], 'arm-left': [0, 0, 2.4] };
+function bike() {
+  const b = new THREE.Group(); const M = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.7, flatShading: true });
+  for (const z of [-0.55, 0.55]) { const t = new THREE.Mesh(new THREE.TorusGeometry(0.31, 0.035, 6, 14), M('#1b1c1f')); t.rotation.y = Math.PI / 2; t.position.set(0, 0.34, z); b.add(t); }
+  const bar = (a, c) => { const A = new THREE.Vector3(...a[0]), B = new THREE.Vector3(...a[1]); const m = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, A.distanceTo(B)), M(c)); m.position.copy(A.clone().add(B).multiplyScalar(0.5)); m.lookAt(B); b.add(m); };
+  bar([[0, 0.34, 0.55], [0, 0.8, 0.12]], '#e2412f'); bar([[0, 0.8, 0.12], [0, 0.82, -0.42]], '#e2412f'); bar([[0, 0.34, -0.55], [0, 0.92, -0.45]], '#e2412f');
+  bar([[0, 0.34, 0.55], [0, 0.4, -0.05]], '#e2412f'); bar([[0, 0.4, -0.05], [0, 0.82, -0.42]], '#e2412f');
+  const h = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.04, 0.04), M('#2a2d33')); h.position.set(0, 0.95, -0.47); b.add(h);
+  const s = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.05, 0.24), M('#2a2d33')); s.position.set(0, 0.86, 0.14); b.add(s);
+  b.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+  return b;
+}
+// 1) the cast
+{
+  const roles = [['owner', 'OWNER', 'idle', 0.4, WAVE_R(1)], ['mate', 'MATE', 'idle', 0.4, WAVE_R(2)], ['cyclist', 'CYCLIST', 'idle', 0.4, {}], ['worker', 'DRIVE-THROUGH', 'holding-right', 0.3, {}]];
   const labels = [];
-  names.forEach((n, i) => { const x = (i - (names.length - 1) / 2) * 1.25; const c = add(makeChar(n)); c.position.set(x, 0, 0); pose(c, 'idle', 0.4); labels.push([n, [x, 1.95, 0]]); });
-  window.sheets[key] = shot([0, 1.5, 9.8], [0, 0.95, 0], 30, labels);
+  roles.forEach(([r, l, a, t, k], i) => { const x = (i - 1.5) * 1.45; const c = add(mk(r)); c.position.set(x, 0, 0); pose(c, a, t, k); labels.push([l, [x, 1.95, 0]]); });
+  window.sheets['5-cast'] = shot([0, 1.35, 7.4], [0, 0.95, 0], 30, labels);
   clear();
 }
-lineup(['male-a', 'male-b', 'male-c', 'male-d', 'male-e', 'male-f', 'male-g'], '1-men');
-lineup(['female-a', 'female-b', 'female-c', 'female-d', 'female-e', 'female-f', 'worker'], '2-women');
-// calibration: which way each bone turns (front + side view)
+// 2) owner with the car: cheering beside it, and driving it
 {
-  const tw = [['none', {}], ['armR x+', { 'arm-right': [1.5, 0, 0] }], ['armR x-', { 'arm-right': [-1.5, 0, 0] }], ['armR z+', { 'arm-right': [0, 0, 1.5] }], ['armR z-', { 'arm-right': [0, 0, -1.5] }], ['armR y+', { 'arm-right': [0, 1.5, 0] }]];
-  const labels = [];
-  tw.forEach(([t, k], i) => { const x = (i - 2.5) * 1.3; const c = add(makeChar('male-d', { shades: true })); c.position.set(x, 0, 0); pose(c, 'idle', 0.4, k); labels.push([t, [x, 1.95, 0]]); });
-  window.sheets['3-calib-front'] = shot([0, 1.3, 9.0], [0, 0.95, 0], 30, labels);
-  window.sheets['4-calib-side'] = shot([9.0, 1.3, 0.01], [0, 0.95, 0], 34, labels);
+  const car = add(makeF1({ helmet: false })); car.rotation.y = -Math.PI / 2;     // nose to +x
+  const o = add(mk('owner')); o.position.set(-0.6, 0, 1.6); pose(o, 'idle', 0.4, CHEER);
+  window.sheets['6-owner-and-car'] = shot([4.2, 1.6, 7.2], [0, 0.75, 0.4], 30, []);
+  clear();
+  const car2 = add(makeF1({ helmet: false })); car2.rotation.y = -Math.PI / 2;
+  const d = mk('owner', { height: 1.3 }); d.position.set(0, 0.1, COCKPIT.z); d.rotation.y = Math.PI; car2.add(d); pose(d, 'drive', 0.3);
+  window.sheets['7-owner-driving'] = shot([2.6, 1.7, 3.6], [0.4, 0.75, 0], 30, []);
+  window.sheets['8-owner-driving-side'] = shot([0.4, 1.1, 6.0], [0.2, 0.7, 0], 30, []);
+  clear();
+}
+// 3) cyclist on the bike, worker with the bag
+{
+  const b = add(bike()); b.position.set(-1.2, 0, 0); b.rotation.y = -Math.PI / 2;
+  const c = mk('cyclist', { height: 1.6 }); c.position.set(0, 0.38, 0.12); b.add(c); pose(c, 'drive', 0.3);
+  const w = add(mk('worker')); w.position.set(1.4, 0, 0); pose(w, 'holding-right', 0.3, { 'arm-right': [-0.9, 0, 0] });
+  const bag = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.36, 0.2), new THREE.MeshStandardMaterial({ color: '#c9a46a', flatShading: true }));
+  bag.castShadow = true; w.userData.bones['arm-right'].add(bag); bag.position.set(-0.02, -0.12, 0.08); bag.scale.setScalar(0.42);
+  window.sheets['9-cyclist-and-worker'] = shot([0.2, 1.4, 6.2], [0.1, 0.8, 0], 30, []);
   clear();
 }
 window.ready = true;
+
 
 </script></body></html>
