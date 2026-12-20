@@ -314,9 +314,9 @@ function buildBody() {
     k.rbox('carbon', 0.012, 0.06, 1.7, s * 0.84, 0.09, 0.42, 0.005, [0, 0, s * -0.35]);
     // large floor boards ahead of the sidepods, toed out at the front
     const board = sidePlate(rounded([[-1.2, 0.055], [-0.42, 0.055], [-0.4, 0.24], [-0.55, 0.36], [-1.15, 0.4]], 0.04), 0.012);
-    k.add('carbon', board, { p: [s * 0.8, 0, 0], r: [0, s * 0.14, 0] });
+    k.add('carbon', board.clone().translate(0, 0, 0.8).rotateY(s * 0.14).translate(0, 0, -0.8), { p: [s * 0.8, 0, 0] });
     const inner = sidePlate(rounded([[-1.05, 0.06], [-0.55, 0.06], [-0.55, 0.22], [-1.0, 0.27]], 0.03), 0.01);
-    k.add('carbon', inner, { p: [s * 0.66, 0, 0], r: [0, s * 0.1, 0] });
+    k.add('carbon', inner.clone().translate(0, 0, 0.8).rotateY(s * 0.1).translate(0, 0, -0.8), { p: [s * 0.66, 0, 0] });
   }
   k.rbox('carbon', 0.98, 0.02, 0.7, 0, 0.17, 2.0, 0.008, [-0.32, 0, 0]);
   for (const x of [0.16, 0.32, 0.48]) k.rbox('carbon', 0.012, 0.16, 0.68, x, 0.2, 2.0, 0.005, [-0.32, 0, 0], true);
@@ -329,7 +329,7 @@ function buildBody() {
   k.addSym('paint', wing(0.17, S - 0.03, x => { const u = (x - 0.17) / (S - 0.2); return { z: -2.52 + 0.08 * u, y: 0.25 + 0.16 * u * u, c: 0.11, p: 1.05 + 0.15 * u, t: 0.09 }; }, 8));
   const sail = sidePlate([[-3.0, 0.04], [-2.32, 0.04], [-2.27, 0.12], [-2.31, 0.47], [-2.46, 0.46], [-2.97, 0.13]], 0.022);
   for (const s of [1, -1]) {
-    k.add('paint', sail, { p: [s * S, 0, 0], r: [0, s * 0.03, 0] });
+    k.add('paint', sail, { p: [s * S, 0, 0] });
     k.rbox('carbon', 0.1, 0.01, 0.5, s * (S + 0.05), 0.045, -2.62, 0.004, [0, s * 0.1, 0]);
   }
 
