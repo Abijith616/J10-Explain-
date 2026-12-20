@@ -631,12 +631,12 @@ const SCENES = {
     placeCar(car, x, -2, -Math.PI / 2, x, 0, jolt);
     homeBump.visible = true;
     const g = lt > wall ? backOut((lt - wall) / 0.4) : 0;
-    homeBump.scale.y = lerp(1, 9, g);
+    homeBump.scale.y = lerp(1, 5.5, g);
     puff(V(0.6, 0, -2.4), lt - wall - 0.3, { n: 10, color: '#d8d2c6', spread: 1.2, size: 0.7, life: 0.7 });
     driverLook(V(0, 0.4, -2));
     if (lt > wall + 0.3) seated.userData.head.rotation.x = -0.25 * smooth(wall + 0.3, wall + 0.6, lt);
     const k = inOut((lt - wall) / 0.5);
-    setCam(vlerp(V(2.6, 0.28, -4.0), V(3.4, 0.75, -4.6), k), vlerp(V(-1.6, 0.3, -1.7), V(-1.2, 0.55, -1.8), k), 48);
+    setCam(vlerp(V(2.6, 0.28, -4.0), V(3.6, 1.15, -5.0), k), vlerp(V(-1.6, 0.3, -1.7), V(-1.2, 0.55, -1.8), k), 48);
     return { focus: V(-2, 0, -2) };
   },
 
@@ -938,7 +938,7 @@ const SCENES = {
     seated.visible = false;
     homeBump.visible = true;
     owner.visible = true;
-    owner.position.set(-13.2, 0.12, -4.75);
+    owner.position.set(-9.9, 0, -3.4);
     const a = lerp(-0.75, -0.3, ease(lt / (d + 0.4)));
     const C = V(-14, 0.65, -2.4), Rr = 6.4;
     const pos = V(C.x + Math.sin(a) * Rr, 1.75, C.z - Math.cos(a) * Rr);
