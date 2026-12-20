@@ -13,7 +13,7 @@ const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness
 const MAT = {
   paint: std(F1_PAINT, { roughness: 0.34 }),
   white: std('#efeee9', { roughness: 0.35 }),
-  carbon: std(F1_CARBON, { roughness: 0.45, metalness: 0.1 }),
+  carbon: std(F1_CARBON, { roughness: 0.68, metalness: 0.05 }),
   dark: std('#0c0d0f', { roughness: 0.85 }),
   rubber: std('#222427', { roughness: 0.9 }),
   rim: std('#2c3035', { roughness: 0.35, metalness: 0.5 }),
@@ -150,7 +150,7 @@ function wing(x0, x1, fn, steps = 20) {
   for (let i = 0; i <= steps; i++) {
     const x = x0 + (x1 - x0) * i / steps, s = fn(x), cp = Math.cos(s.p), sp = Math.sin(s.p), ring = [];
     for (const [u, v] of FOIL) {
-      const a = u * s.c, b = v * s.t;
+      const a = u * s.c, b = v * s.t * s.c;
       ring.push(new THREE.Vector3(x, s.y + a * sp + b * cp, s.z + a * cp - b * sp));
     }
     rings.push(ring);
