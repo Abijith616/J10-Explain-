@@ -88,7 +88,7 @@ function skin(rings, { capStart = true, capEnd = true } = {}) {
   for (const r of rings) for (const v of r) pos.push(v.x, v.y, v.z);
   for (let i = 0; i < rings.length - 1; i++) for (let k = 0; k < n; k++) {
     const a = i * n + k, b = i * n + (k + 1) % n, c = (i + 1) * n + k, d = (i + 1) * n + (k + 1) % n;
-    idx.push(a, c, b, b, c, d);
+    idx.push(a, b, c, b, d, c);
   }
   const body = new THREE.BufferGeometry();
   body.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); body.setIndex(idx); body.computeVertexNormals();
