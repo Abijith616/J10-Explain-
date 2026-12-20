@@ -20,8 +20,10 @@ jobs:
           python-version: '3.11'
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg espeak-ng
       - run: |
-          pip install torch --index-url https://download.pytorch.org/whl/cpu
-          pip install "kokoro>=0.9.4" soundfile numpy "misaki[en]"
+          pip install "torch==2.5.1" --index-url https://download.pytorch.org/whl/cpu
+          echo "torch==2.5.1" > /tmp/constraints.txt
+          pip install -c /tmp/constraints.txt "kokoro>=0.9.4" soundfile "numpy<2.3"
+          python -c "import torch; print('torch', torch.__version__); torch.jit.script"
       - run: python samples/f1_voice_samples.py
       - uses: actions/upload-artifact@v4
         with:
