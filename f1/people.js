@@ -38,7 +38,7 @@ export function makeChar(name, { height = 1.7, shades = false } = {}) {
   g.userData = { mixer, clips, bones, rest, cur: null, name };
   return g;
 }
-export const SHADES = { y: 0.115, z: 0.125 };
+export const SHADES = { y: 0.085, z: 0.135 };
 
 const _e = new THREE.Euler(), _q = new THREE.Quaternion();
 // clip: animation name, t: seconds into it; tweak: { bone: [rx, ry, rz] } added on top (local radians)
