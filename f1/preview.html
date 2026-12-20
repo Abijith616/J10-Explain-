@@ -6,24 +6,28 @@
 <script type="module">
 import * as THREE from 'three';
 import { makeF1 } from './f1-model.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 const W = 1600, H = 1000;
 const r = new THREE.WebGLRenderer({ canvas: document.getElementById('gl'), antialias: true, preserveDrawingBuffer: true });
 r.setSize(W, H); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
 r.outputColorSpace = THREE.SRGBColorSpace;
-const scene = new THREE.Scene(); scene.background = new THREE.Color('#d9dadb');
-scene.add(new THREE.HemisphereLight('#eef4ff', '#5d6166', 1.6));
-const sun = new THREE.DirectionalLight('#fff3df', 2.6); sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02; sun.shadow.radius = 4;
+r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05;
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#2c2d30');
+const pmrem = new THREE.PMREMGenerator(r);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.9;
+const sun = new THREE.DirectionalLight('#fff6ea', 2.2); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02; sun.shadow.radius = 5;
 Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 1, far: 40 });
 scene.add(sun, sun.target);
-const fill = new THREE.DirectionalLight('#dfe8ff', 0.6); fill.position.set(6, 4, 6); scene.add(fill);
-const f = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.ShadowMaterial({ opacity: 0.32 }));
+const rim = new THREE.DirectionalLight('#dde6ff', 1.0); rim.position.set(4, 5, 8); scene.add(rim);
+const f = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ color: '#232427', roughness: 0.42, metalness: 0 }));
 f.rotation.x = -Math.PI / 2; f.receiveShadow = true; scene.add(f);
 const car = makeF1(); scene.add(car);
 let tri = 0; car.traverse(o => { if (o.isMesh) tri += o.geometry.attributes.position.count / 3; });
 console.log('triangles', Math.round(tri));
 const cam = new THREE.PerspectiveCamera(24, W / H, 0.1, 100);
-window.shot = ({ pos, look = [0, 0.42, 0], fov = 24, light = [-5, 10, -6] }) => {
+window.shot = ({ pos, look = [0, 0.42, -0.25], fov = 24, light = [-5, 10, -6] }) => {
   sun.position.set(...light); cam.fov = fov; cam.position.set(...pos); cam.lookAt(...look); cam.updateProjectionMatrix();
   r.render(scene, cam); return r.domElement.toDataURL('image/jpeg', 0.93);
 };

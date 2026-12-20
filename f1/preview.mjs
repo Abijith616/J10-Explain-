@@ -24,13 +24,14 @@ await p.goto(`${base}/preview.html`, { waitUntil: 'load' });
 await p.waitForFunction('window.ready === true', { timeout: 120000 });
 const SHOTS = {
   '1-front-three-quarter': { pos: [6.2, 2.4, -8.2] },
-  '2-side': { pos: [13.5, 1.2, 0.1], look: [0, 0.45, 0.05], fov: 26 },
+  '2-side': { pos: [13.5, 0.9, -0.25], look: [0, 0.45, -0.25], fov: 26 },
   '3-rear-three-quarter': { pos: [-6.4, 2.6, 8.4], light: [-5, 10, 6] },
-  '4-front-wing-closeup': { pos: [2.2, 0.75, -5.6], look: [0, 0.2, -2.45], fov: 26 },
+  '4-front-wing-closeup': { pos: [2.3, 0.8, -6.0], look: [0, 0.22, -2.6], fov: 26 },
   '5-front-low': { pos: [0.6, 0.55, -9.5], look: [0, 0.4, -1], fov: 22 },
-  '6-top': { pos: [4.5, 9.5, -2.5], look: [0, 0.2, 0], fov: 30, light: [-3, 12, -2] },
-  '7-cockpit-halo': { pos: [2.3, 1.6, -2.6], look: [0, 0.75, -0.3], fov: 28 },
+  '6-top': { pos: [0, 13, 0.4], look: [0, 0, -0.25], fov: 30, light: [-3, 12, -2] },
+  '7-cockpit-halo': { pos: [2.4, 1.7, -2.9], look: [0, 0.8, -0.5], fov: 28 },
   '8-hero-left': { pos: [-6.6, 2.1, -7.4], look: [0, 0.4, -0.3] },
+  '9-low-hero': { pos: [6.2, 0.85, -6.9], look: [0, 0.45, -0.4], fov: 26 },
 };
 for (const [n, s] of Object.entries(SHOTS)) save(n, await p.evaluate(s => window.shot(s), s));
 console.log('saved', Object.keys(SHOTS).length, 'stills');
