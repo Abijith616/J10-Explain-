@@ -6,7 +6,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { makeF1, COCKPIT } from './f1-model.js';
-import { loadChars, makeChar, pose, CHAR_NAMES } from './people.js';
+import { loadChars, makeChar, pose, CHAR_NAMES, seatDriver, seatedArm } from './people.js';
 const W = 1600, H = 1000;
 const r = new THREE.WebGLRenderer({ canvas: document.getElementById('gl'), antialias: true, preserveDrawingBuffer: true });
 r.setSize(W, H); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -39,8 +39,8 @@ await loadChars();
 window.sheets = {};
 const CAST = { owner: ['male-d', { shades: true }], mate: ['male-b', {}], cyclist: ['female-b', {}], worker: ['female-e', {}] };
 const mk = (role, o = {}) => makeChar(CAST[role][0], { ...CAST[role][1], ...o });
-const WAVE_R = t => ({ 'arm-right': [0, 0, -2.3 + 0.35 * Math.sin(t)] });
-const CHEER = { 'arm-right': [0, 0, -2.4], 'arm-left': [0, 0, 2.4] };
+const WAVE_R = t => ({ 'arm-right': [0, 0, -1.75 + 0.3 * Math.sin(t)] });
+const CHEER = { 'arm-right': [0, 0, -1.75], 'arm-left': [0, 0, 1.75] };
 function bike() {
   const b = new THREE.Group(); const M = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.7, flatShading: true });
   for (const z of [-0.55, 0.55]) { const t = new THREE.Mesh(new THREE.TorusGeometry(0.31, 0.035, 6, 14), M('#1b1c1f')); t.rotation.y = Math.PI / 2; t.position.set(0, 0.34, z); b.add(t); }
@@ -67,19 +67,22 @@ function bike() {
   window.sheets['6-owner-and-car'] = shot([4.2, 1.6, 7.2], [0, 0.75, 0.4], 30, []);
   clear();
   const car2 = add(makeF1({ helmet: false })); car2.rotation.y = -Math.PI / 2;
-  const d = mk('owner', { height: 1.3 }); d.position.set(0, 0.1, COCKPIT.z); d.rotation.y = Math.PI; car2.add(d); pose(d, 'drive', 0.3);
+  const d = mk('owner', { height: 1.25 }); seatDriver(car2, d, { cockpitZ: COCKPIT.z });
   window.sheets['7-owner-driving'] = shot([2.6, 1.7, 3.6], [0.4, 0.75, 0], 30, []);
   window.sheets['8-owner-driving-side'] = shot([0.4, 1.1, 6.0], [0.2, 0.7, 0], 30, []);
+  window.sheets['8b-owner-driving-front'] = shot([5.5, 1.3, 1.6], [0.2, 0.75, 0], 26, []);
+  seatedArm(d, 'right', true); pose(d, 'drive', 0.3, { 'arm-right': [0, 0, -1.6] });
+  window.sheets['8c-owner-waving-from-car'] = shot([2.6, 1.7, 3.6], [0.4, 0.8, 0], 30, []);
   clear();
 }
 // 3) cyclist on the bike, worker with the bag
 {
   const b = add(bike()); b.position.set(-1.2, 0, 0); b.rotation.y = -Math.PI / 2;
-  const c = mk('cyclist', { height: 1.6 }); c.position.set(0, 0.38, 0.12); b.add(c); pose(c, 'drive', 0.3);
+  const c = mk('cyclist', { height: 1.6 }); c.position.set(0, 0.3, 0.1); c.rotation.y = Math.PI; b.add(c); pose(c, 'drive', 0.3);
   const w = add(mk('worker')); w.position.set(1.4, 0, 0); pose(w, 'holding-right', 0.3, { 'arm-right': [-0.9, 0, 0] });
   const bag = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.36, 0.2), new THREE.MeshStandardMaterial({ color: '#c9a46a', flatShading: true }));
   bag.castShadow = true; w.userData.bones['arm-right'].add(bag); bag.position.set(-0.02, -0.12, 0.08); bag.scale.setScalar(0.42);
-  window.sheets['9-cyclist-and-worker'] = shot([0.2, 1.4, 6.2], [0.1, 0.8, 0], 30, []);
+  window.sheets['9-cyclist-and-worker'] = shot([1.6, 1.4, 6.0], [0.1, 0.8, 0], 30, []);
   clear();
 }
 window.ready = true;

@@ -56,3 +56,24 @@ export function pose(ch, clip, t = 0, tweak = {}) {
     b.quaternion.multiply(_q.setFromEuler(_e.set(r[0] || 0, r[1] || 0, r[2] || 0)));
   }
 }
+
+// Seat a character in the F1 cockpit: smaller head so it fits inside the halo, arms tucked away,
+// and the whole body shifted so the chin sits just above the cockpit rim.
+const _v = new THREE.Vector3();
+export function seatDriver(car, ch, { cockpitZ = -0.47, headScale = 0.62, chinY = 0.7, t = 0.3 } = {}) {
+  const u = ch.userData;
+  u.bones.head.scale.setScalar(headScale);
+  for (const k of ['arm-left', 'arm-right']) u.bones[k].scale.setScalar(0.001);
+  ch.rotation.set(0, Math.PI, 0);
+  ch.position.set(0, 0, cockpitZ);
+  car.add(ch);
+  pose(ch, 'drive', t);
+  car.updateMatrixWorld(true);
+  u.bones.head.getWorldPosition(_v);
+  car.worldToLocal(_v);
+  ch.position.y += chinY - _v.y;
+  ch.position.z += cockpitZ - _v.z;
+  u.seated = true;
+}
+// show / hide one arm of a seated driver (for waves and reaches)
+export function seatedArm(ch, side, on) { ch.userData.bones['arm-' + side].scale.setScalar(on ? 1 : 0.001); }
