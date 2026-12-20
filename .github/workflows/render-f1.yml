@@ -1,0 +1,71 @@
+name: Render F1 episode
+
+on:
+  push:
+    branches: [main]
+    paths: ['f1/scene.*', 'f1/tts.py', 'f1/audio.py', 'f1/script.json', 'f1/render.mjs', 'f1/encode.sh', '.github/workflows/render-f1.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: render-f1
+  cancel-in-progress: true
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    defaults:
+      run:
+        shell: bash -eo pipefail {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: System packages
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg espeak-ng
+      - name: Python packages (pinned, same as the voice samples)
+        run: |
+          pip install "torch==2.6.0" --index-url https://download.pytorch.org/whl/cpu
+          printf 'torch==2.6.0\ntransformers==4.48.3\n' > /tmp/constraints.txt
+          pip install -c /tmp/constraints.txt "kokoro==0.9.4" "transformers==4.48.3" soundfile "numpy<2.3"
+      - name: Node packages
+        working-directory: f1
+        run: npm install --no-audit --no-fund
+      - name: Voice-over (Kokoro am_fenrir, deep)
+        run: mkdir -p output/f1-video && python f1/tts.py 2>&1 | tee output/f1-video/log.txt
+      - name: Music + SFX mix
+        run: python f1/audio.py 2>&1 | tee -a output/f1-video/log.txt
+      - name: Render frames (three.js, headless Chrome, 1080x1920)
+        run: node f1/render.mjs 2>&1 | tee -a output/f1-video/log.txt
+      - name: Encode
+        run: bash f1/encode.sh 2>&1 | tee -a output/f1-video/log.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: f1-video
+          path: output/f1-video/
+      - name: Commit video back to the repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add output/f1-video/
+          git commit -m "Render: F1 episode [skip ci]" || exit 0
+          git pull --rebase
+          git push
+      - name: Commit the log on failure
+        if: failure()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p output/f1-video && cp output/f1-video/log.txt output/f1-video/FAILED.log 2>/dev/null || echo "no log" > output/f1-video/FAILED.log
+          git add output/f1-video/FAILED.log output/f1-video/log.txt 2>/dev/null || true
+          git commit -m "F1 episode render FAILED log [skip ci]" || exit 0
+          git pull --rebase
+          git push

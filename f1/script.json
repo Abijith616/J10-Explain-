@@ -1,0 +1,42 @@
+{
+  "title": "What if F1 cars were legal to drive on the road?",
+  "voice": "am_fenrir",
+  "pitch": 0.93,
+  "max_video_seconds": 40.0,
+  "tail_seconds": 0.9,
+  "segments": [
+    {"id": "hook", "lines": [
+      ["You just bought a Formula One car.", 1.08, 250],
+      ["There's just one problem.", 1.02, 450],
+      ["Actually, make that six.", 0.92, 650]]},
+    {"id": "bump", "lines": [
+      ["It sits so low, a speed bump is basically a wall.", 1.1, 300]]},
+    {"id": "pothole", "lines": [
+      ["So you avoid every road with speed bumps.", 1.12, 200],
+      ["But potholes still scrape the carbon-fibre floor, and one kerb can crack the front wing.", 1.15, 350]]},
+    {"id": "cost", "lines": [
+      ["A new front wing costs more than most family cars.", 0.95, 650]]},
+    {"id": "traffic", "lines": [
+      ["Then traffic.", 1.05, 200],
+      ["F one cars need fast-moving air to stay cool.", 1.12, 200],
+      ["In a jam, there's none, so it overheats.", 1.1, 400]]},
+    {"id": "cyclist", "lines": [
+      ["And then, a cyclist overtakes you.", 0.92, 650]]},
+    {"id": "rain", "lines": [
+      ["Now it's raining.", 1.05, 200],
+      ["Race tyres and brakes work best when they're hot.", 1.12, 300],
+      ["Cold and wet?", 1.0, 250],
+      ["Hockey pucks.", 0.88, 650]]},
+    {"id": "mate", "lines": [
+      ["You pick up your mate.", 1.08, 200],
+      ["There's one seat.", 1.0, 350],
+      ["They walk.", 0.88, 550]]},
+    {"id": "shop", "lines": [
+      ["No boot.", 1.0, 250],
+      ["And the drive-through window is way above your head.", 1.05, 550]]},
+    {"id": "neighbour", "lines": [
+      ["Meanwhile, your neighbour's hatchback rolls over the bump, with a dog and the weekly shop.", 1.1, 450]]},
+    {"id": "outro", "lines": [
+      ["Would you still want one?", 0.95, 0]]}
+  ]
+}

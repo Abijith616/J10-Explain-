@@ -24,6 +24,10 @@ const MAT = {
   red: phys('#ff2a1f', { roughness: 0.3, emissive: '#ff1a10', emissiveIntensity: 1.2 }),
 };
 
+export const F1_MAT = MAT;
+export const COCKPIT = { z: -0.47, y: 0.83 };   // driver's head position (car frame)
+const HZ = COCKPIT.z, HY = COCKPIT.y;
+
 // ------------------------------------------------------------------ kit
 class Kit {
   constructor() { this.parts = {}; }
@@ -276,12 +280,6 @@ function buildBody() {
     K(-1.0, 0, 0.665, 0.12, 0.03, 0.03, 2.4, 2.4), K(-0.85, 0, 0.68, 0.2, 0.03, 0.03, 3, 3),
     K(-0.45, 0, 0.7, 0.22, 0.03, 0.03, 3, 3), K(-0.2, 0, 0.73, 0.17, 0.03, 0.03, 2.6, 2.6),
   ], 8, 16));
-  const HZ = -0.47, HY = 0.83;
-  k.add('white', new THREE.SphereGeometry(0.125, 14, 10), { p: [0, HY, HZ], s: [0.92, 0.95, 1.08] });
-  // visor: centred on -z (forward). SphereGeometry phi = 1.5*PI points along -z
-  k.add('visor', new THREE.SphereGeometry(0.128, 14, 4, Math.PI * 1.18, Math.PI * 0.64, Math.PI * 0.38, Math.PI * 0.2), { p: [0, HY, HZ], s: [0.92, 0.95, 1.08] });
-  k.add('paint', new THREE.SphereGeometry(0.1265, 14, 2, 0, Math.PI * 2, Math.PI * 0.12, Math.PI * 0.08), { p: [0, HY, HZ], s: [0.92, 0.95, 1.08] });   // red crown stripe
-  k.rbox('dark', 0.34, 0.08, 0.18, 0, 0.7, HZ + 0.06, 0.03);                              // shoulders / HANS
   k.rbox('carbon', 0.07, 0.09, 0.34, 0.15, 0.75, HZ + 0.02, 0.025, [0, 0, 0], true);     // headrest side pads
   k.rbox('carbon', 0.26, 0.11, 0.07, 0, 0.77, HZ + 0.17, 0.025);                          // rear headrest
   k.rbox('carbon', 0.28, 0.05, 0.1, 0, 0.72, -0.86, 0.015, [-0.3, 0, 0]);
@@ -383,7 +381,18 @@ function buildWheel(width) {
   return k;
 }
 
-let bodyKit = null, frontKit = null, rearKit = null;
+// racing helmet + shoulders (optional: the episode uses a casual driver instead)
+function buildHelmet() {
+  const k = new Kit();
+  k.add('white', new THREE.SphereGeometry(0.125, 14, 10), { p: [0, HY, HZ], s: [0.92, 0.95, 1.08] });
+  // visor: centred on -z (forward). SphereGeometry phi = 1.5*PI points along -z
+  k.add('visor', new THREE.SphereGeometry(0.128, 14, 4, Math.PI * 1.18, Math.PI * 0.64, Math.PI * 0.38, Math.PI * 0.2), { p: [0, HY, HZ], s: [0.92, 0.95, 1.08] });
+  k.add('paint', new THREE.SphereGeometry(0.1265, 14, 2, 0, Math.PI * 2, Math.PI * 0.12, Math.PI * 0.08), { p: [0, HY, HZ], s: [0.92, 0.95, 1.08] });   // red crown stripe
+  k.rbox('dark', 0.34, 0.08, 0.18, 0, 0.7, HZ + 0.06, 0.03);                              // shoulders / HANS
+  return k;
+}
+
+let bodyKit = null, frontKit = null, rearKit = null, helmetKit = null;
 function addWheel(parent, kit, x, z, side) {
   const g = new THREE.Group(); g.position.set(x, TR, z); parent.add(g);
   const spin = new THREE.Group(); g.add(spin);
@@ -394,12 +403,13 @@ function addWheel(parent, kit, x, z, side) {
 }
 
 // Returns a Group. userData.wheels: [{spin, r}], userData.front: front wheel groups (for steering).
-export function makeF1() {
+export function makeF1({ helmet = true } = {}) {
   bodyKit ||= buildBody(); frontKit ||= buildWheel(FW); rearKit ||= buildWheel(RW);
   const g = new THREE.Group(), b = new THREE.Group(); g.add(b);
   bodyKit.build(b);
+  if (helmet) (helmetKit ||= buildHelmet()).build(b);
   const fl = addWheel(g, frontKit, -FX, FA, -1), fr = addWheel(g, frontKit, FX, FA, 1);
   const rl = addWheel(g, rearKit, -RX, RA, -1), rr = addWheel(g, rearKit, RX, RA, 1);
-  g.userData = { body: b, wheels: [fl, fr, rl, rr].map(w => w.userData), front: [fl, fr] };
+  g.userData = { body: b, wheels: [fl, fr, rl, rr].map(w => w.userData), front: [fl, fr], wheelGroups: [fl, fr, rl, rr] };
   return g;
 }
