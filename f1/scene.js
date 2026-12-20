@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { makeF1, F1_MAT, COCKPIT } from './f1-model.js';
+import { loadChars, makeChar, pose, seatDriver } from './people.js';
 
 const W = 720, H = 1280, PR = 1.5;
 const PAL = {
@@ -269,22 +270,14 @@ const potholes = [0, 1].map(() => {
 });
 
 // ------------------------------------------------------------ people
-function makePerson({ shirt, pants = '#2d3a4f', hair = '#3b2a1e', glasses = false, cap = null, scale = 1 }) {
-  const g = new THREE.Group();
-  const limb = (x, y) => { const l = new THREE.Group(); l.position.set(x, y, 0); g.add(l); return l; };
-  const legL = limb(-0.11, 0.8), legR = limb(0.11, 0.8);
-  for (const l of [legL, legR]) { box(l, 0.17, 0.8, 0.19, pants, 0, -0.4, 0); box(l, 0.18, 0.1, 0.26, '#2a2a2a', 0, -0.75, 0.03); }
-  box(g, 0.5, 0.62, 0.28, shirt, 0, 1.11, 0);
-  const armL = limb(-0.33, 1.38), armR = limb(0.33, 1.38);
-  for (const a of [armL, armR]) { box(a, 0.13, 0.6, 0.15, shirt, 0, -0.3, 0); box(a, 0.12, 0.12, 0.13, PAL.skin, 0, -0.64, 0); }
-  const head = new THREE.Group(); head.position.set(0, 1.44, 0); g.add(head);
-  box(head, 0.34, 0.36, 0.32, PAL.skin, 0, 0.18, 0);
-  if (cap) { box(head, 0.37, 0.12, 0.35, cap, 0, 0.4, 0); box(head, 0.3, 0.035, 0.18, cap, 0, 0.36, 0.23); }
-  else { box(head, 0.36, 0.1, 0.34, hair, 0, 0.4, 0); box(head, 0.36, 0.2, 0.06, hair, 0, 0.3, -0.15); }
-  if (glasses) box(head, 0.3, 0.07, 0.03, '#111214', 0, 0.21, 0.17);
-  else for (const s of [-1, 1]) box(head, 0.05, 0.06, 0.02, '#1a1a1a', s * 0.08, 0.21, 0.165);
-  g.scale.setScalar(scale);
-  g.userData = { legL, legR, armL, armR, head };
+// Kenney Mini Characters (CC0). Scenes pose them through simple "dummy" joints
+// (armL/armR/legL/legR/head rotations, same conventions as before); applyPose maps those onto the bones.
+await loadChars(['male-d', 'male-b', 'female-b', 'female-e']);
+let TT = 0;                                   // global time, keeps idle breathing moving
+const dummy = () => new THREE.Object3D();
+function makePerson(name, { height = 1.75, shades = false } = {}) {
+  const g = makeChar(name, { height, shades });
+  Object.assign(g.userData, { legL: dummy(), legR: dummy(), armL: dummy(), armR: dummy(), head: dummy(), clip: 'idle', clipT: 0 });
   scene.add(g);
   return g;
 }
@@ -292,20 +285,43 @@ function resetPose(p) {
   const u = p.userData;
   for (const k of ['legL', 'legR', 'armL', 'armR', 'head']) u[k].rotation.set(0, 0, 0);
   p.rotation.set(0, 0, 0);
+  u.clip = 'idle'; u.clipT = TT;
 }
-function walk(p, phase, amp = 0.5) {
-  const u = p.userData, s = Math.sin(phase);
-  u.legL.rotation.x = s * amp; u.legR.rotation.x = -s * amp;
-  u.armL.rotation.x = -s * amp * 0.8; u.armR.rotation.x = s * amp * 0.8;
+function walk(p, phase) {
+  const u = p.userData;
+  u.clip = 'walk'; u.clipT = (phase / (2 * Math.PI)) * u.clips.walk.duration;
+}
+const ARM_Z = 0.75;
+const rot = o => o.rotation;
+// standing: the old armL sat on the person's right (-x) -> bone arm-right
+function applyPose(p) {
+  const u = p.userData;
+  const L = rot(u.armL), R = rot(u.armR), H = rot(u.head);
+  pose(p, u.clip, u.clipT % u.clips[u.clip].duration, {
+    'arm-right': [L.x, L.y, L.z * ARM_Z], 'arm-left': [R.x, R.y, R.z * ARM_Z],
+    'leg-right': [rot(u.legL).x, 0, 0], 'leg-left': [rot(u.legR).x, 0, 0],
+    head: [H.x, H.y, H.z],
+  });
+}
+// seated: the driver is turned PI inside the car, so x/z flip; arms only show while they move
+function applySeated(p) {
+  const u = p.userData;
+  const L = rot(u.armL), R = rot(u.armR), H = rot(u.head);
+  const on = r => Math.abs(r.x) + Math.abs(r.z) > 0.05;
+  u.bones['arm-left'].scale.setScalar(on(L) ? 1 : 0.001);
+  u.bones['arm-right'].scale.setScalar(on(R) ? 1 : 0.001);
+  pose(p, 'drive', 0.3, {
+    'arm-left': [-L.x, L.y, -L.z * ARM_Z], 'arm-right': [-R.x, R.y, -R.z * ARM_Z],
+    head: [-H.x, H.y, -H.z],
+  });
 }
 // yaw that makes a +z-facing object face from `from` towards `to`
 const faceYaw = (from, to) => Math.atan2(to.x - from.x, to.z - from.z);
 
-const SHIRT = '#1fa39a', HAIR = '#3b2a1e';
-const owner = makePerson({ shirt: SHIRT, hair: HAIR, glasses: true });
-const mate = makePerson({ shirt: '#f08a24', pants: '#46505e', hair: '#c98b3a' });
-const worker = makePerson({ shirt: '#d33b2f', pants: '#2a2a2a', cap: '#d33b2f' });
-const cyclist = makePerson({ shirt: '#2f6fd6', pants: '#222428', cap: '#f4f4f4' });
+const owner = makePerson('male-d', { shades: true });
+const mate = makePerson('male-b');
+const worker = makePerson('female-e');
+const cyclist = makePerson('female-b', { height: 1.6 });
 const people = [owner, mate, worker, cyclist];
 
 // shopping bags (owner carries them in the shop scene)
@@ -316,27 +332,9 @@ const bags = [0, 1, 2].map(i => {
   scene.add(g); return g;
 });
 
-// seated driver (casual clothes, sunglasses) that rides in the F1 car
-function makeSeated() {
-  const g = new THREE.Group();
-  box(g, 0.42, 0.32, 0.26, SHIRT, 0, 0.6, 0.02);
-  const head = new THREE.Group(); head.position.set(0, 0.72, 0); g.add(head);
-  box(head, 0.25, 0.27, 0.25, PAL.skin, 0, 0.12, 0);
-  box(head, 0.27, 0.07, 0.27, HAIR, 0, 0.27, 0);
-  box(head, 0.27, 0.16, 0.05, HAIR, 0, 0.2, 0.125);
-  box(head, 0.24, 0.055, 0.03, '#111214', 0, 0.14, -0.13);
-  const arm = x => {
-    const a = new THREE.Group(); a.position.set(x, 0.7, 0); g.add(a);
-    box(a, 0.1, 0.42, 0.11, SHIRT, 0, -0.21, 0); box(a, 0.1, 0.1, 0.1, PAL.skin, 0, -0.46, 0);
-    return a;
-  };
-  g.userData = { head, armL: arm(-0.22), armR: arm(0.22) };
-  return g;
-}
-
 // ------------------------------------------------------------ cars
 const car = makeF1({ helmet: false });
-const seated = makeSeated(); seated.position.set(0, 0, COCKPIT.z); car.add(seated);
+const seated = makePerson('male-d', { height: 1.25, shades: true }); seatDriver(car, seated, { cockpitZ: COCKPIT.z });
 scene.add(car);
 car.rotation.order = 'YXZ';
 const wingProp = makeF1({ helmet: false });                       // cost scene: only the nose + front wing is drawn
@@ -773,16 +771,17 @@ const SCENES = {
     bike.visible = true; bike.position.set(cx, 0, -3.7); bike.rotation.set(0, -Math.PI / 2, 0);
     for (const w of bikeWheels) w.rotation.x = -cx / 0.34;
     cyclist.visible = true;
-    cyclist.position.set(cx + 0.12, 0.15, -3.7);
-    cyclist.rotation.set(0, Math.PI / 2, 0);
+    if (cyclist.parent !== bike) bike.add(cyclist);
+    cyclist.position.set(0, 0.3, 0.1);
+    cyclist.rotation.set(0, Math.PI, 0);
     const u = cyclist.userData, ph = lt * 9;
-    u.legL.rotation.x = -1.2 + 0.5 * Math.sin(ph); u.legR.rotation.x = -1.2 - 0.5 * Math.sin(ph);
-    u.armL.rotation.x = -1.1; u.armR.rotation.x = -1.1;
+    u.clip = 'drive'; u.clipT = 0.3;
+    u.legL.rotation.x = 0.35 * Math.sin(ph); u.legR.rotation.x = -0.35 * Math.sin(ph);
     // looks back at the driver and waves after passing
     if (lt > tb + 0.45) {
       const f = smooth(tb + 0.45, tb + 0.7, lt);
       u.head.rotation.y = -1.1 * f;
-      u.armL.rotation.x = lerp(-1.1, 0, f); u.armL.rotation.z = -2.5 * f + 0.25 * Math.sin(lt * 14) * f;
+      u.armL.rotation.z = -2.3 * f + 0.25 * Math.sin(lt * 14) * f;
     }
     driverLook(V(cx, 1.2, -3.7));
     setCam(V(JAM_X - 7.6, 1.7, -5.6), V(JAM_X + 1.2, 0.7, -2.6), 50);
@@ -889,7 +888,7 @@ const SCENES = {
       const drop = lt - (tD * 0.55 + 0.1);
       bags.forEach((b, i) => {
         b.visible = true;
-        const held = owner.localToWorld(V([-0.28, 0.28, 0][i], 0.62, 0.42 + (i === 2 ? 0.05 : 0)));
+        const held = owner.localToWorld(V([-0.26, 0.26, 0][i], 0.5, 0.34 + (i === 2 ? 0.05 : 0)));
         const ground = V(held.x + [0.05, -0.1, 0.25][i], 0, held.z + [-0.25, 0.25, 0.05][i]);
         if (drop <= 0) { b.position.copy(held); b.rotation.set(0, 0, 0); }
         else { const q = clamp(drop / 0.3); b.position.copy(vlerp(held, ground, q)); b.position.y = Math.max(0, held.y * (1 - q * q)); b.rotation.z = (i - 1) * 0.6 * q; }
@@ -905,10 +904,12 @@ const SCENES = {
     worker.position.set(DT_X, 0.5, DT_FACE + 0.12);
     worker.rotation.y = 0;
     const wu = worker.userData;
-    wu.armR.rotation.x = -1.45; wu.head.rotation.x = 0.25;
+    wu.clip = 'holding-right'; wu.clipT = 0.3;
+    wu.armL.rotation.x = -0.9; wu.head.rotation.x = 0.25;
+    applyPose(worker);
     worker.updateMatrixWorld(true);
     const bag = bags[0]; bag.visible = true;
-    bag.position.copy(worker.localToWorld(V(0.33, 0.91, 0.64))); bag.rotation.set(0, 0, 0);
+    bag.position.copy(wu.bones['arm-right'].localToWorld(V(-0.02, -0.12, 0.08))).add(V(0, -0.18, 0)); bag.rotation.set(0, 0, 0);
     const reach = smooth(tD + 0.75, tD + 1.05, lt);
     seated.userData.armL.rotation.z = -2.75 * reach + 0.08 * Math.sin(lt * 12) * reach;
     seated.userData.head.rotation.x = -0.45 * reach;
@@ -964,6 +965,7 @@ window.setup = (timings) => {
 
 window.renderFrame = (i) => {
   const t = i / T.fps;
+  TT = t;
   let k = scenes.findIndex(s => t < s.end);
   if (k < 0) k = scenes.length - 1;
   const sc = scenes[k];
@@ -971,6 +973,8 @@ window.renderFrame = (i) => {
   const ev = name => E[name] - sc.start;
   resetWorld();
   const res = SCENES[sc.id](lt, d, ev);
+  for (const p of people) if (p.visible) applyPose(p);
+  if (seated.visible) applySeated(seated);
   const f = res.focus;
   sun.target.position.copy(f);
   if (res.sunPos) sun.position.copy(res.sunPos); else sun.position.set(f.x - 12, f.y + 20, f.z - 9);

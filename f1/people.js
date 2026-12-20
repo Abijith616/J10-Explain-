@@ -50,6 +50,8 @@ export function pose(ch, clip, t = 0, tweak = {}) {
     u.mixer.clipAction(u.clips[clip]).play();
     u.cur = clip;
   }
+  // back to rest first so tweaks never pile up on bones the clip doesn't animate
+  for (const [k, b] of Object.entries(u.bones)) b.quaternion.copy(u.rest[k]);
   u.mixer.setTime(t);
   for (const [k, r] of Object.entries(tweak)) {
     const b = u.bones[k]; if (!b) continue;

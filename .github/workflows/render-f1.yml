@@ -3,7 +3,7 @@ name: Render F1 episode
 on:
   push:
     branches: [main]
-    paths: ['f1/scene.*', 'f1/tts.py', 'f1/audio.py', 'f1/script.json', 'f1/render.mjs', 'f1/encode.sh', '.github/workflows/render-f1.yml']
+    paths: ['f1/scene.*', 'f1/people.js', 'f1/chars/**', 'f1/tts.py', 'f1/audio.py', 'f1/script.json', 'f1/render.mjs', 'f1/encode.sh', '.github/workflows/render-f1.yml']
   workflow_dispatch:
 
 permissions:
