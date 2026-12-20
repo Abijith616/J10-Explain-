@@ -128,8 +128,8 @@ def main():
 
     nb = SC["neighbour"]
     nbd = nb["end"] - nb["start"]
-    nb_v = 26.0 / nbd
-    nb_front = nb["start"] + (14 - 1.15) / nb_v
+    nb_v = 11.0 / nbd                     # scene.js: hatch drives from x = 5.5 to -5.5
+    nb_front = nb["start"] + (5.5 - 1.15) / nb_v
     E = {
         "bought": w("hook", r"^bought", 0.1), "problem": w("hook", r"^problem", 0.4), "six": w("hook", r"^six", 0.8),
         "bumpStop": SC["bump"]["start"] + 1.15, "wall": w("bump", r"^wall", 0.8),

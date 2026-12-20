@@ -253,7 +253,6 @@ const wetRoad = new THREE.MeshStandardMaterial({ color: '#2b2f36', roughness: 0.
     sbox(260, 1.1, 1.2, '#3f7a3c', 0, 0.55, RZ + s * 6.2);
     for (let x = -120; x < 120; x += 7 + R() * 6) tree(x, RZ + s * (9 + R() * 8), 1.1 + R() * 0.3);
   }
-  for (let i = 0; i < 14; i++) sbox(0.18, 1.1, 0.18, '#8a6a4a', -60 + i * 9, 0.55, RZ - 5.4);
 }
 flushStatics();
 
@@ -442,7 +441,7 @@ const bow = new THREE.Group(); scene.add(bow);
 const COINS = 80;
 const coinMesh = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.3, 0.3, 0.062, 12),
   new THREE.MeshStandardMaterial({ color: '#f2c14e', metalness: 0.45, roughness: 0.35, flatShading: true }), COINS);
-coinMesh.castShadow = coinMesh.receiveShadow = true; scene.add(coinMesh);
+coinMesh.castShadow = coinMesh.receiveShadow = true; coinMesh.frustumCulled = false; scene.add(coinMesh);
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(1, 1, 1);
 
 // sidepod glow + airflow streaks (children of the car)
@@ -637,7 +636,7 @@ const SCENES = {
     driverLook(V(0, 0.4, -2));
     if (lt > wall + 0.3) seated.userData.head.rotation.x = -0.25 * smooth(wall + 0.3, wall + 0.6, lt);
     const k = inOut((lt - wall) / 0.5);
-    setCam(vlerp(V(-1.7, 0.2, -6.6), V(-0.9, 0.55, -7.7), k), vlerp(V(-2.8, 0.22, -2.0), V(-1.6, 0.55, -2.0), k), 46);
+    setCam(vlerp(V(2.6, 0.28, -4.0), V(3.4, 0.75, -4.6), k), vlerp(V(-1.6, 0.3, -1.7), V(-1.2, 0.55, -1.8), k), 48);
     return { focus: V(-2, 0, -2) };
   },
 
@@ -691,10 +690,10 @@ const SCENES = {
 
   cost(lt, d, ev) {
     seated.visible = false;
-    placeCar(famCar, -2.6, 59.2, 0);
-    placeCar(wingProp, 2.45, 61.4, 0);
-    setClip(true, 61.4 - 2.26);
-    owner.visible = true; owner.position.set(0.05, 0, 60.4);
+    placeCar(famCar, 1.95, 59.6, -0.25);
+    placeCar(wingProp, -1.9, 61.0, 0.2);
+    setClip(true, 61.0 - 2.32);
+    owner.visible = true; owner.position.set(0.0, 0, 60.6);
     const a0 = ev('coinA0'), a1 = ev('coinA1'), b0 = ev('coinB0'), b1 = ev('coinB1');
     const nA = Math.floor(18 * clamp((lt - a0) / (a1 - a0))), nB = Math.floor(46 * clamp((lt - b0) / (b1 - b0)));
     coinMesh.visible = true;
@@ -707,16 +706,16 @@ const SCENES = {
         coinMesh.setMatrixAt(i, _m);
       }
     };
-    stack(-0.95, nA, a0, a1, 18); stack(0.95, nB, b0, b1, 46);
+    stack(0.6, nA, a0, a1, 18); stack(-0.6, nB, b0, b1, 46);
     coinMesh.count = i; coinMesh.instanceMatrix.needsUpdate = true;
     const u = owner.userData;
-    const lookAt = lt < b1 - 0.4 ? V(-0.95, 0.6 + nA * 0.064, 57.8) : V(0.95, 0.6 + nB * 0.064, 57.8);
+    const lookAt = lt < b1 - 0.4 ? V(0.6, 0.6 + nA * 0.064, 57.8) : V(-0.6, 0.6 + nB * 0.064, 57.8);
     owner.rotation.y = 0;
     u.head.rotation.y = clamp(faceYaw(owner.position, lookAt), -1, 1) * 0.6;
     u.head.rotation.x = -0.35 * smooth(b0, b1, lt);
     if (lt > b1) { const f = smooth(b1, b1 + 0.25, lt); u.armR.rotation.x = -2.5 * f; u.armR.rotation.z = 0.35 * f; u.armL.rotation.x = -2.5 * f; u.armL.rotation.z = -0.35 * f; }
     const k = ease(lt / (d + 0.3));
-    setCam(V(0, lerp(1.7, 2.2, k), lerp(44.6, 45.8, k)), V(0, lerp(1.3, 1.75, k), 58.5), 50);
+    setCam(V(0, lerp(1.6, 2.0, k), lerp(49.2, 50.0, k)), V(0, lerp(1.15, 1.6, k), 58.6), 55);
     return { focus: V(0, 0, 58.5) };
   },
 
@@ -770,7 +769,7 @@ const SCENES = {
     glowMat.opacity = 0.7;
     steam(lt + 3, [V(0.5, 0.78, -0.3), V(-0.5, 0.78, -0.3), V(0, 1.05, 0.9)], 7, 0.55);
     const tb = ev('bell');
-    const cx = lerp(JAM_X - 7.5, JAM_X + 9, lt / d);
+    const cx = lerp(JAM_X - 6.5, JAM_X + 7, lt / d);
     bike.visible = true; bike.position.set(cx, 0, -3.7); bike.rotation.set(0, -Math.PI / 2, 0);
     for (const w of bikeWheels) w.rotation.x = -cx / 0.34;
     cyclist.visible = true;
@@ -786,7 +785,7 @@ const SCENES = {
       u.armL.rotation.x = lerp(-1.1, 0, f); u.armL.rotation.z = -2.5 * f + 0.25 * Math.sin(lt * 14) * f;
     }
     driverLook(V(cx, 1.2, -3.7));
-    setCam(V(JAM_X - 5.6, 1.25, -6.0), V(JAM_X + 3.5, 0.8, -2.8), 50);
+    setCam(V(JAM_X - 7.6, 1.7, -5.6), V(JAM_X + 1.2, 0.7, -2.6), 50);
     return { focus: V(JAM_X, 0, -2.5) };
   },
 
@@ -822,13 +821,13 @@ const SCENES = {
       seated.userData.armL.rotation.z = -2.6; seated.userData.armR.rotation.z = 2.6;
     }
     let pos, look, fov = 50;
-    if (lt < tH) { pos = V(x - 7, 2.2, RZ - 7.5); look = V(x + 1.5, 0.5, RZ - 2); }
+    if (lt < tH) { pos = V(x - 7, 2.2, RZ - 5.0); look = V(x + 1.5, 0.5, RZ - 2); }
     else if (lt < tP) {
       const k = smooth(tC, tP, lt);
-      pos = V(x - lerp(0.9, 0.4, k), lerp(0.55, 1.1, k), lerp(RZ - 4.9, RZ - 6.6, k)); look = V(x - lerp(1.7, 0.6, k), 0.4, RZ - 2.8); fov = 46;
+      pos = V(x - lerp(0.9, 0.4, k), lerp(0.55, 1.1, k), lerp(RZ - 4.9, RZ - 5.3, k)); look = V(x - lerp(1.7, 0.6, k), 0.4, RZ - 2.8); fov = 46;
     } else {
       const xp = X0 + v * tP;
-      pos = V(xp + 4, 7.5, RZ - 14); look = V(xp + 5.5, 0.3, RZ - 1.5); fov = 50;
+      pos = V(xp + 3, 7.0, RZ - 4.8); look = V(xp + 5.5, 0.3, RZ - 1.2); fov = 50;
     }
     setCam(pos, look, fov);
     rainMesh.visible = true; rainAt(camera.position.clone().add(V(0, 0, 0)).lerp(V(x, 0, z), 0.5), lt);
@@ -900,7 +899,7 @@ const SCENES = {
     }
     // drive-through: the window is way up there
     const xs = DT_X - 0.47;
-    const x = lerp(xs - 11, xs, ease((lt - tD) / 0.7));
+    const x = lerp(xs - 9, xs, ease((lt - tD) / 0.5));
     placeCar(car, x, -3.3, -Math.PI / 2, x);
     worker.visible = true;
     worker.position.set(DT_X, 0.5, DT_FACE + 0.12);
@@ -914,7 +913,7 @@ const SCENES = {
     seated.userData.armL.rotation.z = -2.75 * reach + 0.08 * Math.sin(lt * 12) * reach;
     seated.userData.head.rotation.x = -0.45 * reach;
     seated.userData.head.rotation.y = -0.3 * reach;
-    setCam(V(DT_X + 1.6, 0.8, 2.3), V(DT_X - 0.1, 1.3, -4.2), 50);
+    setCam(V(DT_X + 3.2, 0.65, 3.6), V(DT_X - 0.3, 1.2, -3.9), 50);
     return { focus: V(DT_X, 0, -3.5) };
   },
 
@@ -930,7 +929,7 @@ const SCENES = {
     dog.rotation.z = 0.15 * Math.sin(lt * 6);
     driverLook(V(hx, 1, 2));
     car.updateMatrixWorld(true);
-    setCam(V(5.6, 1.45, -7.7), V(0.0, 0.75, 0.6), 50);
+    setCam(V(7.6, 1.9, -4.9), V(-1.4, 0.7, 0.4), 50);
     return { focus: V(0, 0, 0) };
   },
 
@@ -939,7 +938,7 @@ const SCENES = {
     seated.visible = false;
     homeBump.visible = true;
     owner.visible = true;
-    owner.position.set(-13.2, 0, -4.05);
+    owner.position.set(-13.2, 0.12, -4.75);
     const a = lerp(-0.75, -0.3, ease(lt / (d + 0.4)));
     const C = V(-14, 0.65, -2.4), Rr = 6.4;
     const pos = V(C.x + Math.sin(a) * Rr, 1.75, C.z - Math.cos(a) * Rr);
