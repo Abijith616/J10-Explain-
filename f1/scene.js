@@ -939,7 +939,7 @@ const SCENES = {
     seated.visible = false;
     homeBump.visible = true;
     owner.visible = true;
-    owner.position.set(-12.6, 0, -3.75);
+    owner.position.set(-14.6, 0, -4.05);
     const a = lerp(-0.75, -0.3, ease(lt / (d + 0.4)));
     const C = V(-14, 0.65, -2.4), Rr = 6.4;
     const pos = V(C.x + Math.sin(a) * Rr, 1.75, C.z - Math.cos(a) * Rr);
