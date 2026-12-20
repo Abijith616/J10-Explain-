@@ -9,17 +9,17 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
-export const F1_PAINT = '#d4140b', F1_CARBON = '#17181b';
+export const F1_PAINT = '#c00d06', F1_CARBON = '#17181b';
 const phys = (color, o = {}) => new THREE.MeshPhysicalMaterial({ color, roughness: 0.5, metalness: 0, ...o });
 const MAT = {
   paint: phys(F1_PAINT, { roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.08 }),
-  carbon: phys(F1_CARBON, { roughness: 0.45, clearcoat: 0.6, clearcoatRoughness: 0.25 }),
+  carbon: phys(F1_CARBON, { roughness: 0.6, clearcoat: 0.15, clearcoatRoughness: 0.5, envMapIntensity: 0.35 }),
   dark: phys('#070708', { roughness: 0.85 }),
-  rubber: phys('#1f2023', { roughness: 0.88 }),
+  rubber: phys('#1f2023', { roughness: 0.88, envMapIntensity: 0.4 }),
   rim: phys('#2a2c30', { roughness: 0.35, metalness: 0.6 }),
   steel: phys('#b9bec4', { roughness: 0.25, metalness: 0.9 }),
   white: phys('#f1f1ee', { roughness: 0.3, clearcoat: 0.8 }),
-  yellow: phys('#f3c300', { roughness: 0.45 }),
+  yellow: phys('#f3c300', { roughness: 0.45, side: THREE.DoubleSide }),
   visor: phys('#141c24', { roughness: 0.05, metalness: 0.4, clearcoat: 1 }),
   red: phys('#ff2a1f', { roughness: 0.3, emissive: '#ff1a10', emissiveIntensity: 1.2 }),
 };
@@ -225,6 +225,15 @@ function buildBody() {
   ];
   k.add('paint', loft(MAIN, 80, 36));
   k.add('carbon', loft(lower(MAIN.slice(0, 9)), 50, 36));
+  k.add('paint', loft([
+    K(-0.72, 0, 0.56, 0.42, 0.09, 0.1, 4.5, 3),
+    K(-0.3, 0, 0.55, 0.6, 0.14, 0.12, 4.5, 3),
+    K(0.3, 0, 0.5, 0.66, 0.17, 0.14, 4.2, 3),
+    K(0.85, 0, 0.42, 0.56, 0.16, 0.14, 4.0, 3),
+    K(1.3, 0, 0.34, 0.4, 0.12, 0.12, 3.6, 3),
+    K(1.7, 0, 0.28, 0.2, 0.08, 0.1, 3.0, 3),
+    K(1.85, 0, 0.27, 0.06, 0.03, 0.04, 2.4, 2.4),
+  ], 48, 36));
 
   // --- airbox pod above the driver's head: dark inlet, camera pod on a post, side ears
   k.add('paint', loft([
@@ -233,7 +242,8 @@ function buildBody() {
     K(0.4, 0, 0.84, 0.11, 0.08, 0.12, 2.8, 2.8),
     K(0.8, 0, 0.76, 0.08, 0.05, 0.1, 2.6, 2.6),
   ], 16, 32, { capStart: false }));
-  k.add('dark', loft([K(-0.135, 0, 0.92, 0.112, 0.085, 0.085, 2.8, 2.8), K(-0.06, 0, 0.92, 0.1, 0.075, 0.075, 2.8, 2.8)], 2, 32));
+  k.add('dark', loft([K(-0.15, 0, 0.92, 0.118, 0.09, 0.09, 2.8, 2.8), K(-0.06, 0, 0.92, 0.1, 0.075, 0.075, 2.8, 2.8)], 2, 32));
+  k.add('paint', loft([K(-0.17, 0, 0.92, 0.135, 0.105, 0.105, 2.8, 2.8), K(-0.13, 0, 0.92, 0.135, 0.105, 0.105, 2.8, 2.8)], 2, 32));
   k.add('carbon', sidePlate(rounded([[-0.02, 1.0], [0.22, 1.0], [0.24, 1.08], [0.08, 1.08]], 0.02), 0.03));
   k.add('carbon', loft([K(-0.04, 0, 1.095, 0.02, 0.015, 0.015, 2, 2), K(0.0, 0, 1.095, 0.17, 0.016, 0.016, 2.6, 2.6),
     K(0.12, 0, 1.095, 0.17, 0.016, 0.016, 2.6, 2.6), K(0.16, 0, 1.095, 0.02, 0.01, 0.01, 2, 2)], 8, 16));
@@ -304,9 +314,9 @@ function buildBody() {
   // --- front wing: carbon mainplane + 3 flaps (top flap red), red sail endplates, footplates
   const S = 0.92;
   k.addSym('carbon', wing(0, S, x => { const u = x / S; return { z: -2.99 + 0.14 * u ** 1.5, y: 0.075 + 0.03 * u * u, c: 0.29 - 0.07 * u, p: 0.1 + 0.12 * u, t: 0.1 }; }, 24));
-  k.addSym('carbon', wing(0.15, S - 0.01, x => { const u = (x - 0.15) / (S - 0.16); return { z: -2.74 + 0.1 * u, y: 0.12 + 0.07 * u * u, c: 0.17, p: 0.45 + 0.25 * u, t: 0.09 }; }, 20));
-  k.addSym('carbon', wing(0.16, S - 0.01, x => { const u = (x - 0.16) / (S - 0.17); return { z: -2.62 + 0.09 * u, y: 0.18 + 0.12 * u * u, c: 0.14, p: 0.8 + 0.2 * u, t: 0.09 }; }, 20));
-  k.addSym('paint', wing(0.17, S - 0.01, x => { const u = (x - 0.17) / (S - 0.18); return { z: -2.52 + 0.08 * u, y: 0.25 + 0.16 * u * u, c: 0.11, p: 1.05 + 0.15 * u, t: 0.09 }; }, 20));
+  k.addSym('carbon', wing(0.15, S - 0.03, x => { const u = (x - 0.15) / (S - 0.18); return { z: -2.74 + 0.1 * u, y: 0.12 + 0.07 * u * u, c: 0.17, p: 0.45 + 0.25 * u, t: 0.09 }; }, 20));
+  k.addSym('carbon', wing(0.16, S - 0.03, x => { const u = (x - 0.16) / (S - 0.19); return { z: -2.62 + 0.09 * u, y: 0.18 + 0.12 * u * u, c: 0.14, p: 0.8 + 0.2 * u, t: 0.09 }; }, 20));
+  k.addSym('paint', wing(0.17, S - 0.03, x => { const u = (x - 0.17) / (S - 0.2); return { z: -2.52 + 0.08 * u, y: 0.25 + 0.16 * u * u, c: 0.11, p: 1.05 + 0.15 * u, t: 0.09 }; }, 20));
   const sail = sidePlate(rounded([[-3.0, 0.04], [-2.32, 0.04], [-2.27, 0.12], [-2.31, 0.47], [-2.46, 0.46], [-2.97, 0.13]], 0.05), 0.014);
   for (const s of [1, -1]) {
     k.add('paint', sail, { p: [s * S, 0, 0], r: [0, s * 0.03, 0] });
