@@ -4,17 +4,17 @@
   WeightNorm.apply(module, name, dim)
 Collecting en-core-web-sm==3.8.0
   Downloading en_core_web_sm-3.8.0-py3-none-any.whl (12.8 MB)
-     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 12.8/12.8 MB 67.0 MB/s  0:00:00
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 12.8/12.8 MB 30.5 MB/s  0:00:00
 Installing collected packages: en-core-web-sm
 Successfully installed en-core-web-sm-3.8.0
 [38;5;2m✔ Download and installation successful[0m
 You can now load the package via spacy.load('en_core_web_sm')
-== length 49.13s (speed x1.000, pauses x1.00)
+== length 49.14s (speed x1.000, pauses x1.00)
 == length 43.52s (speed x1.150, pauses x0.80)
 == length 42.24s (speed x1.150, pauses x0.64)
-== length 41.50s (speed x1.150, pauses x0.55)
-== final length 41.51s (speed x1.150, pauses x0.55)
-Video duration 41.51s
+== length 41.51s (speed x1.150, pauses x0.55)
+== final length 41.43s (speed x1.150, pauses x0.55)
+Video duration 41.43s
   hook         0.00 ->   4.81
   bump         4.81 ->   7.22
   pothole      7.22 ->  13.28
@@ -24,34 +24,34 @@ Video duration 41.51s
   rain        23.37 ->  28.72
   mate        28.72 ->  31.81
   shop        31.81 ->  35.11
-  neighbour   35.11 ->  39.32
-  outro       39.32 ->  41.51
-events: {'bought': np.float64(0.5422), 'problem': np.float64(2.5228), 'six': np.float64(4.0709), 'bumpStop': 5.9628, 'wall': np.float64(6.7998), 'but': 9.1252, 'pot1': np.float64(9.5632), 'pot2': np.float64(10.1382), 'kerb': np.float64(12.2382), 'coinA0': 13.4809, 'coinA1': 14.3809, 'coinB0': 13.8309, 'coinB1': np.float64(15.6366), 'air': 17.2395, 'jam': 19.5552, 'overheat': np.float64(20.6441), 'bell': 22.1077, 'hot': 24.3085, 'cold': 26.4971, 'puck': 27.462, 'seat': 29.7835, 'walk': 30.8144, 'drive': 32.6585, 'nbFront': 36.7725, 'nbRear': 37.6526}
-mix written: 41.51s
+  neighbour   35.11 ->  39.24
+  outro       39.24 ->  41.43
+events: {'bought': np.float64(0.542), 'problem': np.float64(2.5225), 'six': np.float64(4.071), 'bumpStop': 5.9629, 'wall': np.float64(6.8), 'but': 9.1246, 'pot1': np.float64(9.5626), 'pot2': np.float64(10.1376), 'kerb': np.float64(12.2376), 'coinA0': 13.4793, 'coinA1': 14.3793, 'coinB0': 13.8293, 'coinB1': np.float64(15.6353), 'air': 17.2383, 'jam': 19.5557, 'overheat': np.float64(20.6455), 'bell': 22.1089, 'hot': 24.31, 'cold': 26.4993, 'puck': 27.4642, 'seat': 29.7856, 'walk': 30.817, 'drive': 32.659, 'nbFront': 36.7407, 'nbRear': 37.6037}
+mix written: 41.43s
 [page] Failed to load resource: the server responded with a status of 404 (Not Found)
 [page] GL renderer: ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)
-frame 0/1245  (2s)
-frame 60/1245  (59s)
-frame 120/1245  (116s)
-frame 180/1245  (172s)
-frame 240/1245  (222s)
-frame 300/1245  (279s)
-frame 360/1245  (357s)
-frame 420/1245  (417s)
-frame 480/1245  (440s)
-frame 540/1245  (493s)
-frame 600/1245  (566s)
-frame 660/1245  (646s)
-frame 720/1245  (708s)
-frame 780/1245  (793s)
-frame 840/1245  (873s)
-frame 900/1245  (929s)
-frame 960/1245  (993s)
-frame 1020/1245  (1046s)
-frame 1080/1245  (1091s)
-frame 1140/1245  (1126s)
-frame 1200/1245  (1171s)
-rendered 1245 frames in 1219s
+frame 0/1243  (2s)
+frame 60/1243  (79s)
+frame 120/1243  (156s)
+frame 180/1243  (234s)
+frame 240/1243  (295s)
+frame 300/1243  (368s)
+frame 360/1243  (467s)
+frame 420/1243  (544s)
+frame 480/1243  (573s)
+frame 540/1243  (638s)
+frame 600/1243  (728s)
+frame 660/1243  (831s)
+frame 720/1243  (909s)
+frame 780/1243  (1012s)
+frame 840/1243  (1110s)
+frame 900/1243  (1186s)
+frame 960/1243  (1274s)
+frame 1020/1243  (1342s)
+frame 1080/1243  (1399s)
+frame 1140/1243  (1440s)
+frame 1200/1243  (1496s)
+rendered 1243 frames in 1550s
 stream|codec_name=h264|width=1080|height=1920|r_frame_rate=30/1|
 stream|codec_name=aac|r_frame_rate=0/0
-format|duration=41.500000
+format|duration=41.433333
