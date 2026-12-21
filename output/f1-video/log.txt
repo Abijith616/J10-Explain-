@@ -1,57 +1,10 @@
-/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/torch/nn/modules/rnn.py:123: UserWarning: dropout option adds dropout after all but last recurrent layer, so non-zero dropout expects num_layers greater than 1, but got dropout=0.2 and num_layers=1
-  warnings.warn(
-/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/torch/nn/utils/weight_norm.py:143: FutureWarning: `torch.nn.utils.weight_norm` is deprecated in favor of `torch.nn.utils.parametrizations.weight_norm`.
-  WeightNorm.apply(module, name, dim)
-Collecting en-core-web-sm==3.8.0
-  Downloading en_core_web_sm-3.8.0-py3-none-any.whl (12.8 MB)
-     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 12.8/12.8 MB 36.8 MB/s  0:00:00
-Installing collected packages: en-core-web-sm
-Successfully installed en-core-web-sm-3.8.0
-[38;5;2m✔ Download and installation successful[0m
-You can now load the package via spacy.load('en_core_web_sm')
-== length 49.13s (speed x1.000, pauses x1.00)
-== length 43.52s (speed x1.150, pauses x0.80)
-== length 42.23s (speed x1.150, pauses x0.64)
-== length 41.50s (speed x1.150, pauses x0.55)
-== final length 41.51s (speed x1.150, pauses x0.55)
-Video duration 41.51s
-  hook         0.00 ->   4.81
-  bump         4.81 ->   7.22
-  pothole      7.22 ->  13.28
-  cost        13.28 ->  16.32
-  traffic     16.32 ->  21.36
-  cyclist     21.36 ->  23.37
-  rain        23.37 ->  28.72
-  mate        28.72 ->  31.82
-  shop        31.82 ->  35.11
-  neighbour   35.11 ->  39.32
-  outro       39.32 ->  41.51
-events: {'bought': np.float64(0.542), 'problem': np.float64(2.5225), 'six': np.float64(4.0708), 'bumpStop': 5.9633, 'wall': np.float64(6.8002), 'but': 9.1241, 'pot1': np.float64(9.5622), 'pot2': np.float64(10.1372), 'kerb': np.float64(12.2373), 'coinA0': 13.4802, 'coinA1': 14.3802, 'coinB0': 13.8302, 'coinB1': np.float64(15.636), 'air': 17.24, 'jam': 19.5561, 'overheat': np.float64(20.6458), 'bell': 22.1092, 'hot': 24.3111, 'cold': 26.5001, 'puck': 27.4653, 'seat': 29.7872, 'walk': 30.8184, 'drive': 32.6612, 'nbFront': 36.7747, 'nbRear': 37.6548}
-mix written: 41.51s
-[page] Failed to load resource: the server responded with a status of 404 (Not Found)
-[page] GL renderer: ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)
-frame 0/1245  (2s)
-frame 60/1245  (68s)
-frame 120/1245  (136s)
-frame 180/1245  (203s)
-frame 240/1245  (256s)
-frame 300/1245  (319s)
-frame 360/1245  (404s)
-frame 420/1245  (471s)
-frame 480/1245  (497s)
-frame 540/1245  (554s)
-frame 600/1245  (632s)
-frame 660/1245  (720s)
-frame 720/1245  (787s)
-frame 780/1245  (876s)
-frame 840/1245  (960s)
-frame 900/1245  (1026s)
-frame 960/1245  (1102s)
-frame 1020/1245  (1159s)
-frame 1080/1245  (1210s)
-frame 1140/1245  (1245s)
-frame 1200/1245  (1297s)
-rendered 1245 frames in 1353s
-stream|codec_name=h264|width=1080|height=1920|r_frame_rate=30/1|
-stream|codec_name=aac|r_frame_rate=0/0
-format|duration=41.500000
+Traceback (most recent call last):
+  File "/home/runner/work/J10-Explain-/J10-Explain-/f1/align.py", line 14, in <module>
+    from faster_whisper import WhisperModel
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/faster_whisper/__init__.py", line 2, in <module>
+    from faster_whisper.transcribe import BatchedInferencePipeline, WhisperModel
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/faster_whisper/transcribe.py", line 22, in <module>
+    from faster_whisper.utils import download_model, format_timestamp, get_end, get_logger
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/faster_whisper/utils.py", line 8, in <module>
+    import requests
+ModuleNotFoundError: No module named 'requests'

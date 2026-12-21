@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/home/runner/work/J10-Explain-/J10-Explain-/f1/align.py", line 14, in <module>
+    from faster_whisper import WhisperModel
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/faster_whisper/__init__.py", line 2, in <module>
+    from faster_whisper.transcribe import BatchedInferencePipeline, WhisperModel
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/faster_whisper/transcribe.py", line 22, in <module>
+    from faster_whisper.utils import download_model, format_timestamp, get_end, get_logger
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/faster_whisper/utils.py", line 8, in <module>
+    import requests
+ModuleNotFoundError: No module named 'requests'
