@@ -1,9 +1,11 @@
 {
   "title": "What if F1 cars were legal to drive on the road?",
   "voice": "am_fenrir",
+  "voice_file": "voice-v2.mp3",
+  "output_name": "what-if-f1-cars-were-road-legal-v2",
   "pitch": 0.93,
   "max_video_seconds": 40.0,
-  "tail_seconds": 0.9,
+  "tail_seconds": 1.6,
   "segments": [
     {"id": "hook", "lines": [
       ["You just bought a Formula One car.", 1.08, 250],

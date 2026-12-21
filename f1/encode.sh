@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 OUT=../output/f1-video
 mkdir -p "$OUT/stills"
-NAME=what-if-f1-cars-were-road-legal
+NAME=$(python3 -c 'import json;print(json.load(open("script.json")).get("output_name","what-if-f1-cars-were-road-legal"))')
 ffmpeg -y -loglevel error -framerate 30 -i build/frames/f%05d.jpg -i build/mix.wav \
   -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -profile:v high -r 30 \
   -af "loudnorm=I=-14:TP=-1.5:LRA=11" -c:a aac -b:a 192k -ar 48000 \

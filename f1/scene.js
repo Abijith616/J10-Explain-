@@ -596,9 +596,11 @@ const SCENES = {
     owner.visible = true;
     owner.position.set(-13.4, 0, -4.0);
     const cam0 = V(-8.0, 1.5, -7.7);
-    owner.rotation.y = faceYaw(owner.position, cam0) - 0.25;
     const u = owner.userData;
     const tP = ev('problem'), tS = ev('six');
+    const wide = lt < tP - 0.05;
+    const camW = vlerp(V(-6.2, 3.1, 8.2), V(-7.4, 2.7, 6.6), ease(lt / Math.max(0.5, tP)));
+    owner.rotation.y = faceYaw(owner.position, wide ? camW : cam0) - (wide ? 0 : 0.25);
     // proud: arms up with a bounce, then they drop, then a facepalm
     const up = lt < tP ? 1 : 1 - smooth(tP, tP + 0.3, lt);
     const bounce = Math.abs(Math.sin(lt * 7)) * 0.12 * up;
@@ -611,6 +613,7 @@ const SCENES = {
       u.head.rotation.x = lerp(0.25, 0.45, f);
     }
     const look0 = V(-14.4, 0.75, -2.4);
+    if (wide) { setCam(camW, V(-13.7, 0.75, -2.7), 50); return { focus: V(-14, 0, -3) }; }
     let pos = vlerp(cam0, V(-9.4, 1.35, -7.4), ease(lt / Math.max(0.5, tS))), look = look0, fov = 50;
     if (lt > tS) {
       const k = inOut((lt - tS) / 0.3);
@@ -732,11 +735,12 @@ const SCENES = {
         let px = P.x, py = P.y;
         if (P.toX !== undefined) { const q = smooth(-3.5, P.end, z); px = lerp(P.x, P.toX, q); py = lerp(P.y, P.toY, q); }
         const len = 0.9;
-        _m.compose(V(px, py, z), _q.identity(), V(1, 1, P.toX !== undefined && z > P.end - 0.2 ? 0.01 : len));
+        _m.compose(V(px, py, z), _q.identity(), V(2.2, 2.2, P.toX !== undefined && z > P.end - 0.2 ? 0.01 : len));
         streakMesh.setMatrixAt(i, _m);
       }
       streakMesh.instanceMatrix.needsUpdate = true;
-      setCam(V(x + 3.4, 1.05, -6.3), V(x - 0.3, 0.55, -2), 48);
+      const kf = ease((lt - tA) / Math.max(0.4, tJ - tA));
+      setCam(V(x + lerp(7.6, 6.6, kf), lerp(2.6, 2.1, kf), lerp(-10.6, -9.6, kf)), V(x + 0.3, 0.5, -2), 54);
       return { focus: V(x, 0, -2) };
     }
     showJam(lt, 1);
@@ -858,7 +862,8 @@ const SCENES = {
       const f = smooth(tS + 0.25, tS + 0.5, lt);
       u.armL.rotation.z = -0.9 * f; u.armR.rotation.z = 0.9 * f; u.armL.rotation.x = -0.5 * f; u.armR.rotation.x = -0.5 * f;
       seated.userData.head.rotation.y = -0.9; seated.userData.head.rotation.x = -0.2;
-      setCam(V(MX + 1.2, 3.4, -6.3), V(MX + 0.45, 0.55, -2.9), 48);
+      const kf = ease((lt - tS) / Math.max(0.4, tW - tS));
+      setCam(V(MX + lerp(6.6, 6.0, kf), lerp(5.2, 4.8, kf), lerp(-13.4, -12.6, kf)), V(MX + 0.25, 0.55, -3.5), 50);
     } else {
       const wt = lt - tW;
       mate.position.set(MX + 0.45 + 0.9 * wt, 0.12, -5.3);
@@ -877,7 +882,7 @@ const SCENES = {
       seated.visible = false;
       owner.visible = true;
       owner.position.set(SHOP_X - 4.1, 0.0, -2.9);
-      owner.rotation.y = Math.PI / 2;
+      owner.rotation.y = 0.75;
       const u = owner.userData;
       const shrug = smooth(tD * 0.55, tD * 0.55 + 0.25, lt);
       u.armL.rotation.x = -0.75 * (1 - shrug); u.armR.rotation.x = -0.75 * (1 - shrug);
@@ -893,7 +898,7 @@ const SCENES = {
         if (drop <= 0) { b.position.copy(held); b.rotation.set(0, 0, 0); }
         else { const q = clamp(drop / 0.3); b.position.copy(vlerp(held, ground, q)); b.position.y = Math.max(0, held.y * (1 - q * q)); b.rotation.z = (i - 1) * 0.6 * q; }
       });
-      setCam(V(SHOP_X - 5.4, 1.45, -7.9), V(SHOP_X - 2.2, 0.75, -2.9), 48);
+      setCam(vlerp(V(SHOP_X - 7.6, 2.7, 6.6), V(SHOP_X - 7.0, 2.5, 5.9), ease(lt / Math.max(0.5, tD))), V(SHOP_X - 0.6, 0.65, -2.9), 54);
       return { focus: V(SHOP_X - 2, 0, -3) };
     }
     // drive-through: the window is way up there
@@ -934,7 +939,7 @@ const SCENES = {
     return { focus: V(0, 0, 0) };
   },
 
-  outro(lt, d) {
+  outro(lt, d, ev) {
     placeCar(car, -14, -2, -Math.PI / 2);
     seated.visible = false;
     homeBump.visible = true;
@@ -947,6 +952,13 @@ const SCENES = {
     const u = owner.userData, f = smooth(0.3, 0.6, lt);
     u.armL.rotation.z = -0.8 * f; u.armR.rotation.z = 0.8 * f; u.armL.rotation.x = -0.6 * f; u.armR.rotation.x = -0.6 * f;
     u.head.rotation.z = 0.2 * f;
+    if (lt > ev('outroWide')) {
+      const q = lt - ev('outroWide');
+      const camW = vlerp(V(-7.4, 2.7, 6.6), V(-6.0, 3.3, 8.6), ease(q / Math.max(0.6, d - ev('outroWide'))));
+      owner.rotation.y = faceYaw(owner.position, camW);
+      setCam(camW, V(-13.7, 0.75, -2.7), 50);
+      return { focus: V(-14, 0, -3) };
+    }
     setCam(pos, C, 48);
     return { focus: V(-14, 0, -3) };
   },

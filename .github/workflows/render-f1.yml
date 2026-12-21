@@ -3,7 +3,7 @@ name: Render F1 episode
 on:
   push:
     branches: [main]
-    paths: ['f1/scene.*', 'f1/people.js', 'f1/chars/**', 'f1/tts.py', 'f1/audio.py', 'f1/script.json', 'f1/render.mjs', 'f1/encode.sh', '.github/workflows/render-f1.yml']
+    paths: ['f1/scene.*', 'f1/people.js', 'f1/chars/**', 'f1/tts.py', 'f1/audio.py', 'f1/script.json', 'f1/align.py', 'f1/voice-*.mp3', 'f1/render.mjs', 'f1/encode.sh', '.github/workflows/render-f1.yml']
   workflow_dispatch:
 
 permissions:
@@ -30,16 +30,22 @@ jobs:
           node-version: '20'
       - name: System packages
         run: sudo apt-get update && sudo apt-get install -y ffmpeg espeak-ng
-      - name: Python packages (pinned, same as the voice samples)
+      - name: Python packages
         run: |
-          pip install "torch==2.6.0" --index-url https://download.pytorch.org/whl/cpu
-          printf 'torch==2.6.0\ntransformers==4.48.3\n' > /tmp/constraints.txt
-          pip install -c /tmp/constraints.txt "kokoro==0.9.4" "transformers==4.48.3" soundfile "numpy<2.3"
+          if grep -q '"voice_file"' f1/script.json; then
+            pip install "faster-whisper==1.1.1" "numpy<2.3"
+          else
+            pip install "torch==2.6.0" --index-url https://download.pytorch.org/whl/cpu
+            printf 'torch==2.6.0\ntransformers==4.48.3\n' > /tmp/constraints.txt
+            pip install -c /tmp/constraints.txt "kokoro==0.9.4" "transformers==4.48.3" soundfile "numpy<2.3"
+          fi
       - name: Node packages
         working-directory: f1
         run: npm install --no-audit --no-fund
-      - name: Voice-over (Kokoro am_fenrir, deep)
-        run: mkdir -p output/f1-video && python f1/tts.py 2>&1 | tee output/f1-video/log.txt
+      - name: Voice-over (recorded voice file aligned to the script, else Kokoro)
+        run: |
+          mkdir -p output/f1-video
+          if grep -q '"voice_file"' f1/script.json; then python f1/align.py; else python f1/tts.py; fi 2>&1 | tee output/f1-video/log.txt
       - name: Music + SFX mix
         run: python f1/audio.py 2>&1 | tee -a output/f1-video/log.txt
       - name: Render frames (three.js, headless Chrome, 1080x1920)
