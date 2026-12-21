@@ -163,5 +163,32 @@
    ]
   }
  ],
- "note_v2": "segments follow the v2 recording (voice-v2.mp3), which rewords the v1 script; v1 text is in git history"
+ "note_v2": "segments follow the v2 recording (voice-v2.mp3), which rewords the v1 script; v1 text is in git history",
+ "line_times": {
+  "There's one seat.": [
+   28.16,
+   29.2
+  ],
+  "Need groceries?": [
+   29.52,
+   30.08
+  ],
+  "No boot.": [
+   30.47,
+   31.26
+  ],
+  "And the drive-through window? Way above your head.": [
+   31.5,
+   34.95
+  ],
+  "Meanwhile, your neighbour's hatchback handles everything.": [
+   35.45,
+   38.23
+  ],
+  "Would you still drive an F1 car every day?": [
+   38.74,
+   41.04
+  ]
+ },
+ "line_times_note": "measured from the pauses in voice-v2.mp3 (whisper mishears 28-35 s); these override the aligner"
 }

@@ -166,6 +166,15 @@ def main():
         if starts:
             e = min(starts, key=lambda v: abs(v - e))
         l["start"], l["end"] = max(0.0, s - 0.03), min(audio_len, e)
+        fixed = SCRIPT.get("line_times", {}).get(l["text"])
+        if fixed:                       # measured by hand: spread the words over it by length
+            l["start"], l["end"] = fixed
+            tot = sum(len(swords[k]["w"]) + 1 for k in ws)
+            acc = 0
+            for k in ws:
+                t0[k] = fixed[0] + (fixed[1] - fixed[0]) * acc / tot
+                acc += len(swords[k]["w"]) + 1
+                t1[k] = fixed[0] + (fixed[1] - fixed[0]) * acc / tot
         l["words"] = [{"w": swords[k]["w"], "t0": round(t0[k], 4), "t1": round(t1[k], 4)} for k in ws]
         print(f"  {l['start']:6.2f}-{l['end']:6.2f}  {l['text']}")
 
