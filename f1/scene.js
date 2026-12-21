@@ -613,7 +613,7 @@ const SCENES = {
       u.head.rotation.x = lerp(0.25, 0.45, f);
     }
     const look0 = V(-14.4, 0.75, -2.4);
-    if (wide) { setCam(camW, V(-13.7, 0.75, -2.7), 50); return { focus: V(-14, 0, -3) }; }
+    if (wide) { setCam(camW, V(-14.1, 0.7, -2.7), 52); return { focus: V(-14, 0, -3) }; }
     let pos = vlerp(cam0, V(-9.4, 1.35, -7.4), ease(lt / Math.max(0.5, tS))), look = look0, fov = 50;
     if (lt > tS) {
       const k = inOut((lt - tS) / 0.3);
@@ -863,7 +863,7 @@ const SCENES = {
       u.armL.rotation.z = -0.9 * f; u.armR.rotation.z = 0.9 * f; u.armL.rotation.x = -0.5 * f; u.armR.rotation.x = -0.5 * f;
       seated.userData.head.rotation.y = -0.9; seated.userData.head.rotation.x = -0.2;
       const kf = ease((lt - tS) / Math.max(0.4, tW - tS));
-      setCam(V(MX + lerp(6.6, 6.0, kf), lerp(5.2, 4.8, kf), lerp(-13.4, -12.6, kf)), V(MX + 0.25, 0.55, -3.5), 50);
+      setCam(V(MX + lerp(5.6, 5.0, kf), lerp(5.0, 4.6, kf), lerp(7.2, 6.6, kf)), V(MX + 0.25, 0.6, -3.4), 52);
     } else {
       const wt = lt - tW;
       mate.position.set(MX + 0.45 + 0.9 * wt, 0.12, -5.3);
@@ -898,7 +898,7 @@ const SCENES = {
         if (drop <= 0) { b.position.copy(held); b.rotation.set(0, 0, 0); }
         else { const q = clamp(drop / 0.3); b.position.copy(vlerp(held, ground, q)); b.position.y = Math.max(0, held.y * (1 - q * q)); b.rotation.z = (i - 1) * 0.6 * q; }
       });
-      setCam(vlerp(V(SHOP_X - 7.6, 2.7, 6.6), V(SHOP_X - 7.0, 2.5, 5.9), ease(lt / Math.max(0.5, tD))), V(SHOP_X - 0.6, 0.65, -2.9), 54);
+      setCam(vlerp(V(SHOP_X - 7.6, 2.7, 6.6), V(SHOP_X - 7.0, 2.5, 5.9), ease(lt / Math.max(0.5, tD))), V(SHOP_X - 1.3, 0.65, -2.9), 62);
       return { focus: V(SHOP_X - 2, 0, -3) };
     }
     // drive-through: the window is way up there

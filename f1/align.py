@@ -9,6 +9,7 @@ import json
 import os
 import re
 import subprocess
+from types import SimpleNamespace
 
 import numpy as np
 from faster_whisper import WhisperModel
@@ -89,7 +90,24 @@ def main():
     model = WhisperModel(SCRIPT.get("align_model", "small.en"), device="cpu", compute_type="int8")
     segs, _ = model.transcribe(SRC, language="en", word_timestamps=True, initial_prompt=prompt,
                                beam_size=5, vad_filter=False, condition_on_previous_text=True)
-    heard = [wd for s in segs for wd in s.words]
+    heard = [SimpleNamespace(word=wd.word, start=wd.start, end=wd.end) for s in segs for wd in s.words]
+    # Whisper sometimes stops early in the second 30 s window: transcribe what is left on its own
+    for _ in range(3):
+        last = heard[-1].end if heard else 0.0
+        if last > audio_len - 1.0:
+            break
+        cut = max(0.0, last - 0.05)
+        tail = os.path.join(BUILD, "tail.wav")
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", f"{cut:.3f}", "-i", SRC, "-ac", "1", "-ar", str(SR), tail], check=True)
+        done = len(heard)
+        rest = " ".join(prompt.split()[max(0, done - 3):])
+        more, _ = model.transcribe(tail, language="en", word_timestamps=True, initial_prompt=rest, beam_size=5,
+                                   vad_filter=False, condition_on_previous_text=False)
+        more = [SimpleNamespace(word=wd.word, start=wd.start + cut, end=wd.end + cut) for s in more for wd in s.words]
+        print(f"tail pass from {cut:.2f}s: {len(more)} more words")
+        if not more:
+            break
+        heard += more
     print("heard:", " ".join(f"{w.word.strip()}@{w.start:.2f}" for w in heard))
 
     # flatten to tokens and match
