@@ -1,8 +1,8 @@
 Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
 source voice-v2.mp3: 41.25s
-tail pass from 29.93s: 17 more words
-heard: You@0.00 just@0.16 bought@0.32 a@0.54 Formula@0.70 One@0.94 car.@1.30 But@2.18 there's@2.26 one@2.50 problem.@2.70 Actually,@3.62 six.@4.14 First,@5.02 speed@5.72 bumps.@5.98 Your@6.78 car@6.90 sits@7.12 so@7.38 low,@7.74 they're@8.12 basically@8.28 walls.@8.64 Potholes@9.86 scrape@10.12 the@10.50 floor,@10.76 and@11.34 one@11.52 wrong@11.80 turn@12.04 can@12.40 destroy@12.64 your@13.06 front@13.30 wing.@13.50 Then@14.32 comes@14.50 traffic.@14.76 Without@15.70 enough@15.90 airflow,@16.16 your@16.86 engine@17.00 overheats.@17.36 And@18.40 somehow,@18.52 a@19.18 cyclist@19.36 overtakes@19.78 you.@20.34 Now@20.98 it's@21.20 raining.@21.44 Cold@22.56 race@22.56 tyres@22.82 have@23.14 barely@23.36 any@23.72 grip.@23.98 It's@24.60 like@24.76 driving@24.90 on@25.22 hockey@25.48 pucks.@25.80 You@26.66 want@26.80 to@26.90 pick@27.00 up@27.12 your@27.24 friend?@27.40 There's@29.46 No@29.93 bathroom?@30.61 No!@33.67 No@34.57 bathroom?@34.57 Nope!@35.03 Nope!@35.03 Nope!@35.89 Nope!@38.55 You@38.91 still@39.03 drive@39.17 an@39.45 F1@39.61 car@40.01 every@40.35 day?@40.65
-matched 86/107 script tokens
+tail pass from 29.93s: 16 more words
+heard: You@0.00 just@0.16 bought@0.32 a@0.54 Formula@0.70 One@0.94 car.@1.30 But@2.18 there's@2.26 one@2.52 problem.@2.70 Actually,@3.62 six.@4.12 First,@5.04 speed@5.72 bumps.@5.98 Your@6.78 car@6.90 sits@7.12 so@7.38 low,@7.74 they're@8.16 basically@8.28 walls.@8.64 Potholes@9.86 scrape@10.12 the@10.50 floor,@10.76 and@11.34 one@11.50 wrong@11.80 turn@12.04 can@12.40 destroy@12.64 your@13.06 front@13.30 wing.@13.50 Then@14.32 comes@14.50 traffic.@14.76 Without@15.70 enough@15.90 airflow,@16.16 your@16.86 engine@17.00 overheats.@17.36 And@18.40 somehow,@18.52 a@19.18 cyclist@19.36 overtakes@19.78 you.@20.34 Now@20.98 it's@21.20 raining.@21.44 Cold@22.56 race@22.56 tyres@22.82 have@23.14 barely@23.36 any@23.72 grip.@23.98 It's@24.60 like@24.76 driving@24.90 on@25.22 hockey@25.48 pucks.@25.80 You@26.66 want@26.80 to@26.90 pick@27.02 up@27.12 your@27.24 friend?@27.40 There's@29.46 I@29.93 don't@31.65 know.@31.73 I@38.63 don't@40.03 know.@40.03 I@41.01 don't@41.01 know.@41.01 I@41.01 don't@41.01 know.@41.01 See@41.01 you@41.01 next@41.19 time.@41.19
+matched 77/107 script tokens
     0.00-  1.79  You just bought a Formula One car.
     2.15-  3.22  But there's one problem.
     3.56-  4.59  Actually, six.
@@ -18,50 +18,50 @@ matched 86/107 script tokens
    22.22- 24.34  Cold race tyres have barely any grip.
    24.60- 26.26  It's like driving on hockey pucks.
    26.68- 27.80  You want to pick up your friend?
-   29.48- 30.08  There's one seat.
-   29.93- 30.08  Need groceries?
-   29.90- 31.27  No boot.
-   30.91- 34.34  And the drive-through window? Way above your head.
-   34.31- 38.49  Meanwhile, your neighbour's hatchback handles everything.
-   38.46- 41.05  Would you still drive an F1 car every day?
-Video duration 42.65s
+   28.16- 29.20  There's one seat.
+   29.52- 30.08  Need groceries?
+   30.47- 31.26  No boot.
+   31.50- 34.95  And the drive-through window? Way above your head.
+   35.45- 38.23  Meanwhile, your neighbour's hatchback handles everything.
+   38.74- 41.04  Would you still drive an F1 car every day?
+Video duration 42.64s
   hook         0.00 ->   4.90
   bump         4.90 ->   9.56
   pothole      9.56 ->  14.18
   traffic     14.18 ->  18.26
   cyclist     18.26 ->  20.88
   rain        20.88 ->  26.56
-  mate        26.56 ->  29.81
-  shop        29.81 ->  34.20
-  neighbour   34.20 ->  38.34
-  outro       38.34 ->  42.65
-events: {'bought': np.float64(0.32), 'problem': np.float64(2.7), 'six': np.float64(4.14), 'bumpStop': 6.05, 'wall': np.float64(8.64), 'but': 10.26, 'pot1': np.float64(10.16), 'pot2': np.float64(10.81), 'kerb': np.float64(12.59), 'air': 15.58, 'jam': 16.75, 'overheat': np.float64(17.36), 'bell': 19.01, 'hot': 22.12, 'cold': 22.12, 'puck': 24.5, 'seat': 29.38, 'walk': 30.23, 'drive': np.float64(30.812), 'nbFront': np.float64(35.8361), 'nbRear': np.float64(36.7039), 'outroWide': np.float64(40.01)}
-mix written: 42.65s
+  mate        26.56 ->  29.40
+  shop        29.40 ->  35.33
+  neighbour   35.33 ->  38.62
+  outro       38.62 ->  42.64
+events: {'bought': np.float64(0.32), 'problem': np.float64(2.7), 'six': np.float64(4.12), 'bumpStop': 6.05, 'wall': np.float64(8.64), 'but': 10.26, 'pot1': np.float64(10.16), 'pot2': np.float64(10.81), 'kerb': np.float64(12.59), 'air': 15.58, 'jam': 16.75, 'overheat': np.float64(17.36), 'bell': 19.01, 'hot': 22.12, 'cold': 22.12, 'puck': 24.5, 'seat': 28.06, 'walk': 29.35, 'drive': 31.4, 'nbFront': 36.631, 'nbRear': 37.319, 'outroWide': 40.2733}
+mix written: 42.64s
 [page] Failed to load resource: the server responded with a status of 404 (Not Found)
 [page] GL renderer: ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)
-frame 0/1280  (2s)
-frame 60/1280  (47s)
-frame 120/1280  (103s)
-frame 180/1280  (162s)
-frame 240/1280  (220s)
-frame 300/1280  (272s)
-frame 360/1280  (351s)
-frame 420/1280  (422s)
-frame 480/1280  (469s)
-frame 540/1280  (539s)
-frame 600/1280  (607s)
-frame 660/1280  (663s)
-frame 720/1280  (748s)
-frame 780/1280  (807s)
-frame 840/1280  (843s)
-frame 900/1280  (894s)
-frame 960/1280  (940s)
-frame 1020/1280  (995s)
-frame 1080/1280  (1028s)
-frame 1140/1280  (1060s)
-frame 1200/1280  (1125s)
-frame 1260/1280  (1168s)
-rendered 1280 frames in 1182s
+frame 0/1279  (1s)
+frame 60/1279  (38s)
+frame 120/1279  (81s)
+frame 180/1279  (127s)
+frame 240/1279  (172s)
+frame 300/1279  (212s)
+frame 360/1279  (272s)
+frame 420/1279  (326s)
+frame 480/1279  (362s)
+frame 540/1279  (414s)
+frame 600/1279  (465s)
+frame 660/1279  (508s)
+frame 720/1279  (572s)
+frame 780/1279  (617s)
+frame 840/1279  (649s)
+frame 900/1279  (684s)
+frame 960/1279  (716s)
+frame 1020/1279  (758s)
+frame 1080/1279  (794s)
+frame 1140/1279  (818s)
+frame 1200/1279  (864s)
+frame 1260/1279  (900s)
+rendered 1279 frames in 910s
 stream|codec_name=h264|width=1080|height=1920|r_frame_rate=30/1|
 stream|codec_name=aac|r_frame_rate=0/0
-format|duration=42.666667
+format|duration=42.633333
