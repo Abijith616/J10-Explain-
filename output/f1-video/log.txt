@@ -1,10 +1,5 @@
-Traceback (most recent call last):
-  File "/home/runner/work/J10-Explain-/J10-Explain-/f1/align.py", line 14, in <module>
-    from faster_whisper import WhisperModel
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/faster_whisper/__init__.py", line 2, in <module>
-    from faster_whisper.transcribe import BatchedInferencePipeline, WhisperModel
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/faster_whisper/transcribe.py", line 22, in <module>
-    from faster_whisper.utils import download_model, format_timestamp, get_end, get_logger
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/faster_whisper/utils.py", line 8, in <module>
-    import requests
-ModuleNotFoundError: No module named 'requests'
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+source voice-v2.mp3: 41.25s
+heard: You just bought a Formula One car. But there's one problem. Actually, six. First, speed bumps. Your car sits so low, they're basically walls. Potholes scrape the floor, and one wrong turn can destroy your front wing. Then comes traffic. Without enough airflow, your engine overheats. And somehow, a cyclist overtakes you. Now it's raining. Cold race tyres have barely any grip. It's like driving on hockey pucks. You want to pick up your friend? There's need groceries no boot and the drive -through window way above your head meanwhile your neighbor's hatchback handles everything would you still drive an f1 car every day
+matched 63/145 script tokens
+voice file does not match the script well enough
