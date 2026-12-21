@@ -1,5 +1,66 @@
 Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
 source voice-v2.mp3: 41.25s
-heard: You just bought a Formula One car. But there's one problem. Actually, six. First, speed bumps. Your car sits so low, they're basically walls. Potholes scrape the floor, and one wrong turn can destroy your front wing. Then comes traffic. Without enough airflow, your engine overheats. And somehow, a cyclist overtakes you. Now it's raining. Cold race tyres have barely any grip. It's like driving on hockey pucks. You want to pick up your friend? There's need groceries no boot and the drive -through window way above your head meanwhile your neighbor's hatchback handles everything would you still drive an f1 car every day
-matched 63/145 script tokens
-voice file does not match the script well enough
+heard: You@0.00 just@0.16 bought@0.32 a@0.54 Formula@0.70 One@0.94 car.@1.30 But@2.18 there's@2.26 one@2.52 problem.@2.70 Actually,@3.62 six.@4.12 First,@5.04 speed@5.72 bumps.@5.98 Your@6.78 car@6.90 sits@7.12 so@7.38 low,@7.74 they're@8.16 basically@8.28 walls.@8.64 Potholes@9.86 scrape@10.12 the@10.50 floor,@10.76 and@11.34 one@11.50 wrong@11.80 turn@12.04 can@12.40 destroy@12.64 your@13.06 front@13.30 wing.@13.50 Then@14.32 comes@14.50 traffic.@14.76 Without@15.70 enough@15.90 airflow,@16.16 your@16.86 engine@17.00 overheats.@17.36 And@18.40 somehow,@18.52 a@19.18 cyclist@19.36 overtakes@19.78 you.@20.34 Now@20.98 it's@21.20 raining.@21.44 Cold@22.56 race@22.56 tyres@22.82 have@23.14 barely@23.36 any@23.72 grip.@23.98 It's@24.60 like@24.76 driving@24.90 on@25.22 hockey@25.48 pucks.@25.80 You@26.66 want@26.80 to@26.90 pick@27.02 up@27.12 your@27.24 friend?@27.40 There's@29.46
+matched 76/107 script tokens
+    0.00-  1.79  You just bought a Formula One car.
+    2.15-  3.22  But there's one problem.
+    3.56-  4.59  Actually, six.
+    5.02-  6.45  First, speed bumps.
+    6.76-  9.37  Your car sits so low, they're basically walls.
+    9.68- 11.29  Potholes scrape the floor,
+   11.38- 13.90  and one wrong turn can destroy your front wing.
+   14.30- 15.32  Then comes traffic.
+   15.68- 16.73  Without enough airflow,
+   16.85- 18.11  your engine overheats.
+   18.38- 20.57  And somehow, a cyclist overtakes you.
+   21.00- 21.88  Now it's raining.
+   22.22- 24.34  Cold race tyres have barely any grip.
+   24.60- 26.26  It's like driving on hockey pucks.
+   26.68- 27.80  You want to pick up your friend?
+   29.48- 30.51  There's one seat.
+   30.44- 31.48  Need groceries?
+   31.47- 32.09  No boot.
+   31.90- 34.96  And the drive-through window? Way above your head.
+   34.98- 38.77  Meanwhile, your neighbour's hatchback handles everything.
+   38.70- 41.25  Would you still drive an F1 car every day?
+Video duration 42.85s
+  hook         0.00 ->   4.90
+  bump         4.90 ->   9.56
+  pothole      9.56 ->  14.18
+  traffic     14.18 ->  18.26
+  cyclist     18.26 ->  20.88
+  rain        20.88 ->  26.56
+  mate        26.56 ->  30.32
+  shop        30.32 ->  34.86
+  neighbour   34.86 ->  38.58
+  outro       38.58 ->  42.85
+events: {'bought': np.float64(0.32), 'problem': np.float64(2.7), 'six': np.float64(4.12), 'bumpStop': 6.05, 'wall': np.float64(8.64), 'but': 10.26, 'pot1': np.float64(10.16), 'pot2': np.float64(10.81), 'kerb': np.float64(12.59), 'air': 15.58, 'jam': 16.75, 'overheat': np.float64(17.36), 'bell': 19.01, 'hot': 22.12, 'cold': 22.12, 'puck': 24.5, 'seat': 29.38, 'walk': np.float64(30.6558), 'drive': np.float64(31.803), 'nbFront': np.float64(36.3328), 'nbRear': np.float64(37.11), 'outroWide': np.float64(40.4211)}
+mix written: 42.85s
+[page] Failed to load resource: the server responded with a status of 404 (Not Found)
+[page] GL renderer: ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)
+frame 0/1285  (1s)
+frame 60/1285  (38s)
+frame 120/1285  (81s)
+frame 180/1285  (126s)
+frame 240/1285  (169s)
+frame 300/1285  (208s)
+frame 360/1285  (268s)
+frame 420/1285  (321s)
+frame 480/1285  (357s)
+frame 540/1285  (408s)
+frame 600/1285  (458s)
+frame 660/1285  (500s)
+frame 720/1285  (564s)
+frame 780/1285  (608s)
+frame 840/1285  (636s)
+frame 900/1285  (675s)
+frame 960/1285  (708s)
+frame 1020/1285  (750s)
+frame 1080/1285  (781s)
+frame 1140/1285  (805s)
+frame 1200/1285  (850s)
+frame 1260/1285  (888s)
+rendered 1285 frames in 901s
+stream|codec_name=h264|width=1080|height=1920|r_frame_rate=30/1|
+stream|codec_name=aac|r_frame_rate=0/0
+format|duration=42.833333
