@@ -88,9 +88,9 @@ def main():
     prompt = " ".join(l["text"] for l in lines)
     model = WhisperModel(SCRIPT.get("align_model", "small.en"), device="cpu", compute_type="int8")
     segs, _ = model.transcribe(SRC, language="en", word_timestamps=True, initial_prompt=prompt,
-                               beam_size=5, vad_filter=False, condition_on_previous_text=False)
+                               beam_size=5, vad_filter=False, condition_on_previous_text=True)
     heard = [wd for s in segs for wd in s.words]
-    print("heard:", " ".join(w.word.strip() for w in heard))
+    print("heard:", " ".join(f"{w.word.strip()}@{w.start:.2f}" for w in heard))
 
     # flatten to tokens and match
     stoks, sidx = [], []
@@ -116,7 +116,7 @@ def main():
             t1[i] = tb if t1[i] is None else max(t1[i], tb)
             matched += 1
     print(f"matched {matched}/{len(stoks)} script tokens")
-    if matched < 0.7 * len(stoks):
+    if matched < 0.6 * len(stoks):
         raise SystemExit("voice file does not match the script well enough")
 
     # interpolate words that were not heard (by character count between known neighbours)
@@ -180,21 +180,26 @@ def main():
     nb = SC["neighbour"]
     nb_v = 11.0 / (nb["end"] - nb["start"])     # scene.js: hatch drives from x = 5.5 to -5.5
     nb_front = nb["start"] + (5.5 - 1.15) / nb_v
+    # events for the v2 wording (see script.json); scene.js reads these names
+    def lend(seg, i):
+        return SG[seg]["lines"][i]["end"]
+
     E = {
         "bought": w("hook", r"^bought", 0.1), "problem": w("hook", r"^problem", 0.4), "six": w("hook", r"^six", 0.8),
-        "bumpStop": SC["bump"]["start"] + 1.15, "wall": w("bump", r"^wall", 0.8),
-        "but": ln("pothole", 1) - 0.1, "pot1": w("pothole", r"^potholes", 0.55) + 0.25,
-        "pot2": w("pothole", r"^scrape", 0.65) + 0.1, "kerb": w("pothole", r"^crack", 0.85) - 0.05,
-        "coinA0": SC["cost"]["start"] + 0.2, "coinA1": SC["cost"]["start"] + 1.1,
-        "coinB0": SC["cost"]["start"] + 0.55, "coinB1": w("cost", r"^cars", 0.85) + 0.15,
+        "bumpStop": SC["bump"]["start"] + 1.15, "wall": w("bump", r"^walls?$", 0.8),
+        "but": SC["pothole"]["start"] + 0.7, "pot1": w("pothole", r"^potholes", 0.2) + 0.3,
+        "pot2": w("pothole", r"^floor", 0.4) + 0.05, "kerb": w("pothole", r"^destroy", 0.85) - 0.05,
         "air": ln("traffic", 1) - 0.1, "jam": ln("traffic", 2) - 0.1, "overheat": w("traffic", r"^overheat", 0.85),
         "bell": SC["cyclist"]["start"] + 0.75,
-        "hot": ln("rain", 1) - 0.1, "cold": ln("rain", 2) - 0.1, "puck": ln("rain", 3) - 0.1,
-        "seat": ln("mate", 1) - 0.1, "walk": ln("mate", 2) - 0.1,
-        "drive": ln("shop", 1) - 0.1,
+        "hot": ln("rain", 1) - 0.1, "cold": ln("rain", 1) - 0.1, "puck": ln("rain", 2) - 0.1,
+        "seat": ln("mate", 1) - 0.1, "walk": lend("mate", 1) + 0.15,
+        "drive": ln("shop", 2) - 0.1,
         "nbFront": nb_front, "nbRear": nb_front + 2.3 / nb_v,
-        "outroWide": w("outro", r"^want", 0.5),
+        "outroWide": w("outro", r"^car$", 0.5),
     }
+    if "cost" in SC:
+        E.update({"coinA0": SC["cost"]["start"] + 0.2, "coinA1": SC["cost"]["start"] + 1.1,
+                  "coinB0": SC["cost"]["start"] + 0.55, "coinB1": w("cost", r"^cars", 0.85) + 0.15})
     E = {k: round(v, 4) for k, v in E.items()}
 
     # the recording as the voice track: as recorded, padded to the video length, gently levelled

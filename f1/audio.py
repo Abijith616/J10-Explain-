@@ -307,10 +307,11 @@ def sfx_track():
     add(s, tinkle(), E["kerb"] + 0.05, 0.18)
 
     # cost: coins stack up, then a cha-ching
-    for (a, b, n, f0) in ((E["coinA0"], E["coinA1"], 18, 2400), (E["coinB0"], E["coinB1"], 46, 2600)):
-        for i in range(n):
-            add(s, coin(f0 + 900 * i / n + 120 * ((i * 7) % 3)), a + (b - a) * i / n, 0.05)
-    add(s, cha_ching(), E["coinB1"] + 0.02, 0.2)
+    if "coinA0" in E:
+        for (a, b, n, f0) in ((E["coinA0"], E["coinA1"], 18, 2400), (E["coinB0"], E["coinB1"], 46, 2600)):
+            for i in range(n):
+                add(s, coin(f0 + 900 * i / n + 120 * ((i * 7) % 3)), a + (b - a) * i / n, 0.05)
+        add(s, cha_ching(), E["coinB1"] + 0.02, 0.2)
 
     # traffic
     tr = SC["traffic"]
@@ -328,7 +329,8 @@ def sfx_track():
     # rain
     ra = SC["rain"]
     add(amb, rain(ra["end"] - ra["start"] + 0.2), ra["start"] - 0.1, 0.09)
-    add(s, warm(), E["hot"] + 0.15, 0.2)
+    if E["cold"] - E["hot"] > 0.3:
+        add(s, warm(), E["hot"] + 0.15, 0.2)
     add(s, ice(), E["cold"] + 0.1, 0.1)
     add(s, clack(), E["puck"] + 0.05, 0.4)
     add(s, slide(ra["end"] - E["puck"]), E["puck"] + 0.08, 0.12)
