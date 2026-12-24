@@ -1,13 +1,13 @@
 0.0 You wake up in Germany and every speed limit sign is gone.
 4.2 Finally, you can drive as fast as you want.
-7.2 Except you're still stuck behind a tractor.
-11.0 Traffic lights, junctions, and traffic jams
-13.3 haven't disappeared.
+7.2 Except, you're still stuck behind a tractor.
+11.0 Traffic lights, junctions,
+12.5 and traffic jams haven't disappeared.
 14.9 Your top speed increases,
 16.5 but your average speed barely changes.
 19.1 So let's try a test track.
-21.3 Double your speed and your braking distance
-23.5 roughly quadruples.
+21.3 Double your speed
+22.4 and your braking distance roughly quadruples.
 25.2 Your reaction distance doubles.
 27.3 And crash energy?
 28.6 It rises with the square of your speed.
