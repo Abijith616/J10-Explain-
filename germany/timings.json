@@ -1,0 +1,19 @@
+{
+ "fps": 30, "duration": 48.3,
+ "scenes": [
+  {"id": "wake", "start": 0, "end": 2.2},
+  {"id": "map", "start": 2.2, "end": 4.2},
+  {"id": "go", "start": 4.2, "end": 7.05},
+  {"id": "tractor", "start": 7.05, "end": 10.95},
+  {"id": "town", "start": 10.95, "end": 14.75},
+  {"id": "average", "start": 14.75, "end": 18.95},
+  {"id": "hand", "start": 18.95, "end": 21.3},
+  {"id": "brake", "start": 21.3, "end": 25.05},
+  {"id": "react", "start": 25.05, "end": 27.15},
+  {"id": "energy", "start": 27.15, "end": 31.2},
+  {"id": "air", "start": 31.2, "end": 35.5},
+  {"id": "autobahn", "start": 35.5, "end": 41.1},
+  {"id": "physics", "start": 41.1, "end": 44.45},
+  {"id": "ending", "start": 44.45, "end": 48.3}
+ ]
+}

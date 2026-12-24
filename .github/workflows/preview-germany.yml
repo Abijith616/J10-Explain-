@@ -1,0 +1,30 @@
+name: Preview Germany stills
+on:
+  push:
+    branches: [main]
+    paths: ['germany/kit.js', 'germany/scene.js', '.github/workflows/preview-germany.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: preview-germany, cancel-in-progress: true }
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - working-directory: germany
+        run: |
+          npm install --no-audit --no-fund
+          rm -rf ../output/germany/stills; mkdir -p ../output/germany/stills
+          (node render.mjs stills 0 2 > a.log 2>&1 & p=$!; node render.mjs stills 1 2 > b.log 2>&1; wait $p) || true
+          cat a.log b.log | tee ../output/germany/stills/log.txt
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A output/germany/stills
+          git commit -m "Germany stills [skip ci]" || exit 0
+          git pull --rebase
+          git push
