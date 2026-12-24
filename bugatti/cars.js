@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { V, clamp, lerp, smooth, M, mesh, box, bake } from './kit.js';
 
-export const COL = { blue: '#8ccbe6', cream: '#efe6d2', dark: '#2b2f36', carbon: '#30343c', chrome: '#dde3e8', silver: '#b9c1c9', orange: '#f07a26', tyre: '#202226' };
+export const COL = { blue: '#9ad8ee', cream: '#efe6d2', dark: '#2b2f36', carbon: '#3b414b', chrome: '#dde3e8', silver: '#b9c1c9', orange: '#f07a26', tyre: '#202226' };
 export const GLASS = new THREE.MeshStandardMaterial({ color: '#b9dcea', transparent: true, opacity: 0.34, roughness: 0.12, flatShading: true, depthWrite: false, side: THREE.DoubleSide });
 const DS = (c, o = {}) => M(c, { side: THREE.DoubleSide, roughness: 0.55, ...o });
 const LIT = () => M('#fff7dc', { emissive: '#fff0b8', emissiveIntensity: 0.45, roughness: 0.3 });
@@ -13,24 +13,24 @@ const RED = () => M('#c22a22', { emissive: '#ff2a1a', emissiveIntensity: 0.25, r
 // ------------------------------------------------------------ specs (all plain numbers: lerpSpec works on everything)
 export const FIAT = {
   fx: 1.07, rx: -1.2, ar: 0.35, ay: 0.29, wr: 0.29, ww: 0.17, wz: 0.70,           // axles, arch radius / centre, wheel radius / width / track
-  xf: [1.68, 1.76, 1.77, 1.75, 1.70, 1.60], xr: [-1.66, -1.75, -1.77, -1.74, -1.71, -1.66],
-  bf: [0.2, 0.2, 0.2, 0.18, 0.16, 0.13], br: [0.12, 0.14, 0.14, 0.13, 0.1, 0.07],
-  wp: [0.93, 0.98, 1, 1, 0.985, 0.93], w: 0.8, taper: 0.1, flare: 0.035,
-  sill: 0.22, topX: [1.62, 1.3, 0.7, -0.45, -1.75], topY: [0.80, 0.88, 0.99, 1.0, 1.02],
-  hood: 0.075, cowl: 0.13, df: 0.6, dm: 0.1, dr: -0.42, bp: -0.52,
-  rf: 0.02, rr: -1.24, ry: [1.415, 1.36], rh: 0.05, rw: 0.55, rwr: 0.5, bulge: 0.045, crown: 0.045,
-  duo: 0, wing: 0, open: 0, light: 0.135,
+  xf: [1.66, 1.75, 1.78, 1.78, 1.74, 1.63], xr: [-1.64, -1.75, -1.78, -1.77, -1.74, -1.69],
+  bf: [0.24, 0.26, 0.27, 0.27, 0.24, 0.17], br: [0.14, 0.17, 0.18, 0.17, 0.14, 0.1],
+  wp: [0.92, 0.98, 1, 1, 0.98, 0.91], w: 0.8, taper: 0.11, flare: 0.04,
+  sill: 0.21, topX: [1.62, 1.35, 0.7, -0.45, -1.75], topY: [0.83, 0.90, 0.965, 0.965, 1.0],
+  hood: 0.09, cowl: 0.15, df: 0.6, dm: 0.1, dr: -0.42, bp: -0.52,
+  rf: 0.17, rr: -1.36, ry: [1.43, 1.41], rh: 0.05, rw: 0.56, rwr: 0.52, bulge: 0.07, crown: 0.05,
+  duo: 0, wing: 0, open: 0, light: 0.115,
 };
 // the finished car: longer, wider, much lower, fat tyres, engine out in the open, still the same face
 export const MONSTER = {
-  fx: 1.42, rx: -1.45, ar: 0.42, ay: 0.36, wr: 0.36, ww: 0.36, wz: 0.86,
+  fx: 1.42, rx: -1.45, ar: 0.40, ay: 0.35, wr: 0.36, ww: 0.36, wz: 0.86,
   xf: [2.24, 2.28, 2.24, 2.2, 2.12, 2.0], xr: [-2.18, -2.26, -2.3, -2.3, -2.26, -2.16],
   bf: [0.26, 0.26, 0.24, 0.2, 0.18, 0.12], br: [0.2, 0.2, 0.2, 0.18, 0.14, 0.1],
   wp: [0.96, 1, 1, 0.99, 0.95, 0.86], w: 1.0, taper: 0.1, flare: 0.09,
-  sill: 0.13, topX: [2.1, 1.5, 0.95, -0.45, -2.25], topY: [0.64, 0.74, 0.76, 0.82, 0.88],
-  hood: 0.07, cowl: 0.16, df: 0.72, dm: 0.12, dr: -0.5, bp: -0.62,
-  rf: 0.0, rr: -1.7, ry: [1.13, 0.98], rh: 0.03, rw: 0.56, rwr: 0.5, bulge: 0.05, crown: 0.04,
-  duo: 1, wing: 1, open: 1, light: 0.135,
+  sill: 0.13, topX: [2.1, 1.5, 0.95, -0.45, -2.25], topY: [0.70, 0.86, 0.84, 0.84, 0.90],
+  hood: 0.05, cowl: 0.16, df: 0.72, dm: 0.12, dr: -0.5, bp: -0.62,
+  rf: 0.06, rr: -1.75, ry: [1.18, 1.02], rh: 0.03, rw: 0.56, rwr: 0.5, bulge: 0.05, crown: 0.04,
+  duo: 1, wing: 1, open: 1, light: 0.13,
 };
 export function lerpSpec(a, b, k) {
   const o = {};
@@ -191,8 +191,8 @@ export function buildCar(s = FIAT, { paint = COL.blue, engine = null } = {}) {
   const pan = n => raw[n] ||= new Panel(), fm = c => c >= 13 && duo ? rear : body;
   // lower body
   for (let j = 0; j < NJ - 1; j++) for (let c = 0; c < NC - 1; c++) {
-    const q = [P[j][c], P[j][c + 1], P[j + 1][c + 1], P[j + 1][c]];
-    if (c >= 11 && c < 13 && j >= 0) { for (const d of [1, -1]) pan(d > 0 ? 'doorR' : 'doorL').side(body, d, ...q); continue; }
+    const q = [P[j][c], P[j + 1][c], P[j + 1][c + 1], P[j][c + 1]];
+    if (c >= 11 && c < 13 && j >= 1) { for (const d of [1, -1]) pan(d > 0 ? 'doorR' : 'doorL').side(body, d, ...q); continue; }
     if (c < 4 && j < 3) { pan('bumperF').quad(j === 0 || (j === 1 && c < 2) ? dark : body, ...q); continue; }
     if (c >= 21 && j < 3) { pan('bumperR').quad(j === 0 || (duo && j < 2) ? dark : rear, ...q); continue; }
     if (c >= 22 && j >= 3) { pan('hatch').quad(duo && j === 3 ? dark : rear, ...q); continue; }
@@ -201,7 +201,7 @@ export function buildCar(s = FIAT, { paint = COL.blue, engine = null } = {}) {
   for (let i = 0; i < H.length - 1; i++) for (let m = 0; m < 3; m++) pan('bonnet').quad(duo && m === 2 ? DS(COL.carbon) : body, H[i][m], H[i][m + 1], H[i + 1][m + 1], H[i + 1][m]);
   // cabin
   for (let k = 0; k < G.length - 1; k++) for (let i = 0; i < NG - 1; i++) {
-    const q = [G[k][i], G[k][i + 1], G[k + 1][i + 1], G[k + 1][i]], mid = k === 1 || k === 2;
+    const q = [G[k][i], G[k + 1][i], G[k + 1][i + 1], G[k][i + 1]], mid = k === 1 || k === 2;
     if (i < 3) { pan('windscreen').quad(k === 3 || k === 0 ? dark : GLASS, ...q); continue; }
     if (i === 3) { pan('shell').quad(body, ...q); continue; }
     if (i === 4 || i === 5) { for (const d of [1, -1]) pan(d > 0 ? 'doorR' : 'doorL').side(mid ? GLASS : k === 0 ? body : dark, d, ...q); continue; }
@@ -220,25 +220,25 @@ export function buildCar(s = FIAT, { paint = COL.blue, engine = null } = {}) {
     const n = b.clone().sub(a).cross(P[j0][c0 + 1].clone().sub(P[j0][c0])).normalize(); if (n.dot(p.clone().setY(0)) < 0) n.negate();
     p.z *= sg; n.z *= sg; return { p, n };
   };
-  const stick = (g, geo, mat, { p, n }, out = 0) => { const o = mesh(g, geo, mat); o.quaternion.setFromUnitVectors(V(1, 0, 0), n); o.position.copy(p).addScaledVector(n, out); return o; };
+  const stick = (g, geo, mat, { p, n }, out = 0) => { const o = mesh(g, geo, mat); { const zz = n.clone().cross(V(0, 1, 0)).normalize(); o.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(n, zz.clone().cross(n), zz)); } o.position.copy(p).addScaledVector(n, out); return o; };
   const seam = (g, pts, r = 0.0075, c = '#3f5966') => tube(g, pts, r, c, pts.length * 2, 4, 0.1);
   // ---- face: round lights, whiskers, little chrome bumper
   const L = s.light;
   for (const q of [-1, 1]) {
     const a = at(4.05, 2.35, q), g = part('lights');
-    a.n.y *= 0.5; a.n.normalize();
-    stick(g, discX(L * 1.12, 0.07, 14), COL.chrome, a, 0); stick(g, discX(L * 0.92, 0.09, 14), LIT(), a, 0.006); stick(g, discX(L * 0.4, 0.1, 8), '#cfd6da', a, 0.008);
+    a.n.y *= 0.4; a.n.normalize();
+    stick(g, discX(L * 1.12, 0.07, 14), COL.chrome, a, -0.014); stick(g, discX(L * 0.92, 0.09, 14), LIT(), a, -0.012); stick(g, discX(L * 0.4, 0.1, 8), '#cfd6da', a, -0.012);
     const b = at(2.6, 2.4, q); stick(g, discX(L * 0.62, 0.05, 12), COL.chrome, b, 0); stick(g, discX(L * 0.46, 0.07, 12), LIT(), b, 0.004);
-    const w1 = at(3.55, 0.35, q), w2 = at(3.6, 1.25, q); tube(part('bumperF'), [w1.p.addScaledVector(w1.n, 0.012), w2.p.addScaledVector(w2.n, 0.012)], 0.017, COL.chrome, 2, 5);
+    const ws = [0.25, 0.7, 1, 1.35].map(c => { const o = at(3.45, c, q); return o.p.addScaledVector(o.n, 0.01); }); tube(part('bumperF'), ws, 0.017, COL.chrome, 6, 5);
     const m = at(4.95, 10.7, q), mg = part('mirrors'), mp = m.p.clone().add(V(-0.03, 0.07, q * 0.11));
     const cap = mesh(mg, new THREE.IcosahedronGeometry(0.095, 1).scale(0.8, 0.72, 1.05), duo ? COL.carbon : paint); cap.position.copy(mp); tube(mg, [m.p, mp], 0.02, COL.dark, 1, 5); box(mg, 0.012, 0.09, 0.13, '#cfe3ec', mp.x - 0.068, mp.y, mp.z);
     const d = parts[q > 0 ? 'doorR' : 'doorL'], h = at(4.15, 12.6, q); stick(d, new THREE.BoxGeometry(0.03, 0.03, 0.15), COL.chrome, h, 0.018);
     // door seams
     const e = o => o.p.addScaledVector(o.n, 0.004);
-    seam(d, [0.9, 2, 3, 4, 5].map(j => e(at(j, 11, q)))); seam(d, [0.9, 2, 3, 4, 5].map(j => e(at(j, 12.98, q)))); seam(d, [11, 12, 12.98].map(c => e(at(1, c, q))));
+    seam(d, [1, 2, 3, 4, 5].map(j => e(at(j, 11, q)))); seam(d, [1, 2, 3, 4, 5].map(j => e(at(j, 12.98, q)))); seam(d, [11, 12, 12.98].map(c => e(at(1, c, q))));
     if (!duo) { const t = at(4.0, 21.75, q); t.n.x -= 0.3; t.n.normalize(); stick(g, new THREE.BoxGeometry(0.05, 0.26, 0.15), COL.chrome, t, 0); stick(g, new THREE.BoxGeometry(0.06, 0.22, 0.115), RED(), t, 0.004); }
     // chrome bumper blades
-    tube(part('bumperF'), [2.6, 3.2, 4].map(c => { const o = at(1.85, c, q); return o.p.addScaledVector(o.n, 0.012); }), 0.02, COL.chrome, 4, 5);
+    tube(part('bumperF'), [1.7, 2.2, 3, 3.5, 4].map(c => { const o = at(1.85, c, q); return o.p.addScaledVector(o.n, 0.012); }), 0.02, COL.chrome, 8, 5);
     if (!duo) tube(part('bumperR'), [21.4, 22.3, 23.2, 24, 25].map(c => { const o = at(1.9, c, q); return o.p.addScaledVector(o.n, 0.01); }), 0.02, COL.chrome, 8, 5);
     // bonnet shut line
     const bl = H.map(r => r[0].clone().lerp(r[1], 0.12)); bl.forEach(p => { p.z *= q; p.y += 0.006; }); seam(parts.bonnet, bl);
@@ -249,7 +249,7 @@ export function buildCar(s = FIAT, { paint = COL.blue, engine = null } = {}) {
   if (duo) {
     const g = part('tail');
     // sweeping side line in body colour
-    for (const q of [-1, 1]) { const o = (v, d = 0.012) => v.clone().setZ((v.z + d) * q), c = [o(G[3][3]), o(G[4][4]), o(G[4][5]), o(G[3][6]), o(G[2][6].clone().lerp(G[2][7], 0.35), 0.02), o(G[0][7]), o(P[4][14]), o(P[3][14]), o(P[2][13].clone().lerp(P[2][14], 0.7)), o(P[1][13]), o(P[1][12])];
+    for (const q of [-1, 1]) { const o = (v, d = 0.012) => v.clone().setZ((v.z + d) * q), c = [o(G[2][3]), o(G[3][4]), o(G[3][5]), o(G[3][6]), o(G[1][6].clone().lerp(G[1][7], 0.8), 0.015), o(P[4][14], 0.015), o(P[2][13].clone().lerp(P[2][14], 0.75), 0.015), o(P[1][13]), o(P[1][12]), o(P[1][11])];
       tube(g, c, 0.026, paint, 34, 5); }
     const bar = [-1, -0.6, 0, 0.6, 1].map(f => { const o = at(3.55, 25 - Math.abs(f) * 2.6, Math.sign(f) || 1); return o.p.addScaledVector(o.n, 0.015); }); tube(g, bar, 0.024, RED(), 12, 5);
     const ex = at(1.3, 25).p; for (const q of [-0.21, -0.07, 0.07, 0.21]) { mesh(g, discX(0.062, 0.16, 8), COL.chrome, ex.x - 0.04, ex.y, q); mesh(g, discX(0.045, 0.165, 8), '#101114', ex.x - 0.042, ex.y, q); }
@@ -259,7 +259,7 @@ export function buildCar(s = FIAT, { paint = COL.blue, engine = null } = {}) {
     mesh(g, new THREE.ExtrudeGeometry(sp, { depth: 0.03, bevelEnabled: false }).rotateX(Math.PI / 2), COL.dark, 0, s.sill + 0.01, 0);
     for (const q of [-1, 1]) box(g, s.fx - s.rx - s.ar * 2.1, 0.04, 0.12, COL.dark, (s.fx + s.rx) / 2, s.sill, q * s.w * 0.98);
   }
-  if (s.wing > 0.02) {
+  if (s.wing > 0.5) {
     const g = part('wing'), k = s.wing, y = lerp(0.9, 1.3, k), x = s.xr[5] + 0.12, sh = [[0.2, 0.0], [-0.14, 0.045], [-0.2, 0.085], [-0.12, 0.075], [0.2, 0.035]];
     const S = new THREE.Shape(); sh.forEach(([a, b], i) => i ? S.lineTo(a, b) : S.moveTo(a, b)); S.closePath();
     mesh(g, new THREE.ExtrudeGeometry(S, { depth: s.w * 1.8, bevelEnabled: false }).translate(0, 0, -s.w * 0.9), COL.carbon, x, y, 0);
