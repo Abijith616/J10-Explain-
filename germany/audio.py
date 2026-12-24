@@ -204,7 +204,16 @@ def sfx_track():
     add(s, thud(75, 0.25), r + 1.05, 0.25)
     add(amb, putt(ends["tractor"] - r), r, 0.24)
     add(s, honk(370), r + 2.6, 0.045); add(s, honk(330), r + 3.1, 0.04)
+    x = tt(0.75)                                   # truck horn: the overtake that nearly happened
+    horn = sum(np.sin(2 * np.pi * f * k * x) / k for f in (185, 233) for k in range(1, 6))
+    add(s, fade(horn, 0.03, 0.2), r + 1.7, 0.05)
+    add(s, passby(0.8, 61), r + 2.05, 0.2)
+    add(s, squeal(0.3), r + 1.86, 0.07)
+    for i in range(5):
+        add(s, passby(0.6, 70 + i), r + 0.2 + i * 0.75, 0.08)
     c = SC["town"]
+    for i in range(6):
+        add(s, squeal(0.4), c + 0.4 + i * 0.45, 0.035)
     add(amb, putt(ends["town"] - c, 6), c, 0.09)
     for i, (at, f) in enumerate(((0.9, 370), (1.7, 310), (2.1, 415), (2.8, 350), (3.1, 294))):
         add(s, honk(f), c + at, 0.045)

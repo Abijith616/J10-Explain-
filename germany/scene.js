@@ -63,6 +63,8 @@ const ST = {};
   clouds(S, r, 12, 120, 480, 620);
   S.flush();
 }
+// solid centre line (no overtaking), shown only behind the tractor
+const solid = mesh(scene, new THREE.BoxGeometry(1000, 0.012, 0.2), M(LINE), 0, 0.008, 0);
 // ---- Germany
 const mapSigns = []; let mapPieces = [];
 {
@@ -283,7 +285,7 @@ function popSign(s, age, k = 1, seed = 1) { if (age <= 0) return; const q = clam
 
 function reset() {
   for (const k in ST) ST[k].g.visible = false;
-  for (const o of [hatch, blue, second, third, tractor, hand, you, board, beacon, air, ...plinths, ...signs, ...traffic, ...redT, ...cyT, ...cubes.map(c => c.m)]) o.visible = false;
+  for (const o of [hatch, blue, second, third, tractor, hand, you, board, beacon, air, solid, ...plinths, ...signs, ...traffic, ...redT, ...cyT, ...cubes.map(c => c.m)]) o.visible = false;
   for (const p of pool) p.visible = false; pi = 0;
   petrol.g.visible = batt.g.visible = false;
   for (const c of [hatch, blue]) c.userData.brake(0);
@@ -295,6 +297,8 @@ const show = k => { ST[k].g.visible = true; };
 const nose = 1.95;
 function brakeX(t, tb, v, D) { const u = t - tb; if (u < 0) return v * u; const ts = 2 * D / v, a = v / ts, q = Math.min(u, ts); return v * q - a * q * q / 2; }
 
+// distance still to go for a car that arrives fast and brakes to a stop; u = seconds since it hit the brakes
+const arrive = (u, D, dur) => u < 0 ? D - 2 * D / dur * u : D * Math.pow(1 - clamp(u / dur), 2);
 // ============================================================ scenes (lt = local time, t = global time)
 const SC = {
   wake(lt, d, t) {
@@ -336,12 +340,16 @@ const SC = {
     // hatch comes in fast, stands on the brakes, then crawls
     const gap = 6.6 + 46 * Math.pow(1 - clamp(lt / 1.0), 2);
     const br = lt < 1.25 ? smooth(0.1, 0.3, lt) : 0, dip = -0.05 * smooth(0.1, 0.4, lt) * (1 - smooth(1.0, 1.25, lt)) + 0.03 * Math.exp(-Math.max(0, lt - 1.05) * 6) * Math.sin(Math.max(0, lt - 1.05) * 18);
-    place(hatch, tx - gap, 2, 0, tx - gap, 0, dip); hatch.userData.brake(br);
+    const peek = smooth(1.3, 1.68, lt) - smooth(1.9, 2.16, lt), yaw = 0.2 * (smooth(1.25, 1.45, lt) - smooth(1.5, 1.7, lt)) - 0.3 * (smooth(1.85, 1.98, lt) - smooth(2.04, 2.2, lt));
+    place(hatch, tx - gap, 2 - 1.95 * peek, yaw, tx - gap, 0, dip); hatch.userData.brake(Math.max(br, smooth(1.84, 1.9, lt) - smooth(2.4, 2.6, lt)));
+    solid.visible = true;
+    [-43, -30, -17, -3.5, 10, 23.4, 65, 78, 91, 104, 117, 130].forEach((x0, i) => { const x = x0 - 16 * lt; place(small[14 + i], x, -2.25, Math.PI, -x); });
+    { const x = 49.4 - 16 * lt; place(trucks[0], x, -2.25, Math.PI, -x); }
     driverHead(lt > 1.3 ? 0.2 * smooth(1.3, 1.7, lt) : 0, 0, lt > 1.4 ? 0.12 * Math.sin((lt - 1.4) * 5) : 0);
     if (lt < 1.1) for (let i = 0; i < 8; i++) { const a = (lt * 3 + i / 8) % 1; part(tx - gap - 1.5 - a * 3, 0.2 + a, 2 + (i % 2 ? .8 : -.8), 0.4 + a * 0.9, '#f3f3f0', 0.6 * (1 - a)); }
-    for (let i = 0; i < 12; i++) { const g = 6.6 + 6.4 * (i + 1) + 60 * Math.pow(1 - clamp((lt - 0.3 - i * 0.17) / 1.0), 2); place(small[i], tx - g, 2, 0, tx - g); }
+    for (let i = 0; i < 12; i++) { const g = 6.6 + 6.4 * (i + 1) + arrive(lt - 0.5 - i * 0.2, 30, 1.0); place(small[i], tx - g, 2, 0, tx - g); }
     const k = inOut((lt - 0.9) / 2.6);
-    setCam(vlerp(V(tx + 14, 5.2, -6.5), V(tx + 19, 13, -10), k), vlerp(V(tx - 3.2, 1.0, 1.1), V(tx - 6.5, 0, 0.8), k), 50);
+    setCam(vlerp(V(tx + 14, 7.6, -7.5), V(tx + 19, 13.5, -10), k), vlerp(V(tx - 3.2, 1.0, 1.1), V(tx - 6.5, 0, 0.8), k), 50);
     return { f: V(tx - 6, 0, 0), e: 34, flip: true };
   },
   town(lt, d, t) {
@@ -350,14 +358,15 @@ const SC = {
     driveTractor(-11.8, 2.1, t, 0); tractor.userData.wheels.forEach(w => { w.rotation.z = 0; });
     place(hatch, -17.6, 2.1); hatch.userData.brake(1); youSeat.visible = true; driverHead(0.15, 0.5 * Math.sin(t * 1.5), 0);
     let n = 0;
-    for (let i = 0; i < 9; i++) place(small[n++], -23.6 - i * 6, 2.1);
-    for (let i = 0; i < 9; i++) place(small[n++], 16 + i * 6 + 0.5 * lt, 2.1);                 // jam beyond the junction
-    for (let i = 0; i < 7; i++) place(small[n++], 13 + i * 6.3, -2.1, Math.PI);
+    const smoke = (x, z, dir, u) => { if (u > 0 && u < 0.9) for (let j = 0; j < 4; j++) { const a = (u * 3 + j / 4) % 1; part(x - dir * (2 + a * 3), 0.2 + a, z + (j % 2 ? .8 : -.8), 0.5 + a, '#f3f3f0', 0.6 * (1 - a)); } };
+    for (let i = 0; i < 9; i++) { const u = lt - 0.35 - i * 0.3, x = -23.6 - i * 6 - arrive(u, 30, 1.1); place(small[n++], x, 2.1); smoke(x, 2.1, 1, u); }
+    // the road beyond the light is clear: the light is the bottleneck
+    for (let i = 0; i < 14; i++) { const u = lt - 0.1 - i * 0.22, x = 13 + i * 6.3 + arrive(u, 30, 1.1); place(small[n++], x, -2.1, Math.PI, -x); smoke(x, -2.1, -1, u); }
     for (let i = 0; i < 7; i++) { const q = -46 + i * 13 + 8.5 * lt; place(small[n++], -2.1, q, -Math.PI / 2, q); }        // cross traffic flows
     for (let i = 0; i < 6; i++) { const q = 40 - i * 14 - 8 * lt; place(small[n++], 2.1, q, Math.PI / 2, -q); }
     const k = inOut((lt - 0.45) / (d - 0.9));
-    setCam(vlerp(V(-32, 8.5, -1.2), V(-45, 37, -2.5), k), vlerp(V(0, 1.6, 1.4), V(-1, 0, 0.8), k), 52);
-    return { f: V(-2, 0, 0), e: 52 };
+    setCam(vlerp(V(-32, 8.5, -1.2), V(-62, 45, -2.5), k), vlerp(V(0, 1.6, 1.4), V(-8, 0, 0.6), k), 52);
+    return { f: V(-6, 0, 0), e: 62 };
   },
   average(lt, d, t) {
     show('blvd');
@@ -480,7 +489,9 @@ const SC = {
   ending(lt, d, t) {
     show('country'); youSeat.visible = true;
     const tx = 24 + 4 * lt; driveTractor(tx, 2, t, 4); place(hatch, tx - 6.8, 2, 0, tx); driverHead(0.25, 0, 0.1 * Math.sin(t * 2));
-    for (let i = 0; i < 26; i++) { const g = 6.8 + 6.5 * (i + 1); place(small[i], tx - g, 2, 0, tx - g); }
+    solid.visible = true;
+    for (let i = 0; i < 20; i++) { const x = -26 + i * 14.5 - 16 * lt, c = i % 5 === 2 ? trucks[(i / 5) | 0] : small[14 + i]; place(c, x, -2.25, Math.PI, -x); }
+    for (let i = 0; i < 14; i++) { const g = 6.8 + 6.5 * (i + 1); place(small[i], tx - g, 2, 0, tx - g); }
     for (let i = 0; i < 9; i++) { const s = signRow(i, 34 + i * 16, 5.6); s.scale.setScalar(1.15); }
     const k = inOut((lt - 0.7) / (d - 0.9));
     setCam(vlerp(V(tx - 23, 6.6, -5.2), V(tx - 48, 25, -15), k), vlerp(V(tx - 3, 1.3, 1.7), V(tx - 6, 0, 3), k), 50);
