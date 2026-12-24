@@ -1,6 +1,6 @@
 [page] Failed to load resource: the server responded with a status of 404 (Not Found)
 0/21 1s
-done 21 in 25s
+done 21 in 22s
 [page] Failed to load resource: the server responded with a status of 404 (Not Found)
 0/21 1s
-done 21 in 25s
+done 21 in 22s
