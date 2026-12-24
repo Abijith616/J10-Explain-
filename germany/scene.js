@@ -240,6 +240,7 @@ box(beacon, 0.4, 7, 0.4, '#8b949c', 0, 3.5, 0); box(beacon, 0.6, 2.8, 2.8, '#242
 // energy cubes: 1, 4 and 9
 const cubes = [];
 [[1, -5], [2, -1.6], [3, 3.6]].forEach(([n, z], c) => { for (let i = 0; i < n * n; i++) cubes.push({ c, i, n, z, m: add(mesh(scene, new THREE.BoxGeometry(1.42, 1.42, 1.42), new THREE.MeshStandardMaterial({ color: ['#ffd23e', '#ff9a2b', '#f2452e'][c], emissive: ['#ffb400', '#ff6a00', '#e01a08'][c], emissiveIntensity: 0.5, flatShading: true }))) }); });
+const plinths = [[1, -5], [2, -1.6], [3, 3.6]].map(([n, z]) => { const g = add(new THREE.Group()); box(g, 1.9, 1.75, n * 1.5 + 0.3, '#e8ecef', 4.4, 0.875, z); box(g, 2.0, 0.16, n * 1.5 + 0.4, '#3f78b5', 4.4, 1.72, z); return bake(g); });
 // roof tanks for the air scene
 function tank(car, color, cells) {
   const g = new THREE.Group(); g.userData.keep = true; car.userData.body.add(g); g.position.set(-0.5, 1.65, 0);
@@ -282,7 +283,7 @@ function popSign(s, age, k = 1, seed = 1) { if (age <= 0) return; const q = clam
 
 function reset() {
   for (const k in ST) ST[k].g.visible = false;
-  for (const o of [hatch, blue, second, third, tractor, hand, you, board, beacon, air, ...signs, ...traffic, ...redT, ...cyT, ...cubes.map(c => c.m)]) o.visible = false;
+  for (const o of [hatch, blue, second, third, tractor, hand, you, board, beacon, air, ...plinths, ...signs, ...traffic, ...redT, ...cyT, ...cubes.map(c => c.m)]) o.visible = false;
   for (const p of pool) p.visible = false; pi = 0;
   petrol.g.visible = batt.g.visible = false;
   for (const c of [hatch, blue]) c.userData.brake(0);
@@ -389,7 +390,7 @@ const SC = {
     place(blue, a - nose, -2.9, 0, a, 0, lt > tb && a < D - 0.05 ? -0.045 : 0); place(hatch, b - nose, 2.9, 0, b, 0, lt > tb && b < 4 * D - 0.05 ? -0.05 : 0);
     if (lt > tb) { blue.userData.brake(1); hatch.userData.brake(1); if (a > 0) strip(redT, 0, 0, -2.9, D, a); if (b > 0) strip(redT, 1, 0, 2.9, D, b); }
     for (const [x, z, on] of [[a, -2.9, lt > tb && a < D - 0.1], [b, 2.9, lt > tb && b < 4 * D - 0.1]]) if (on) for (let i = 0; i < 6; i++) { const q = (lt * 3 + i / 6) % 1; part(x - 4 - q * 3, 0.2 + q, z + (i % 2 ? .9 : -.9), 0.4 + q, '#f3f3f0', 0.6 * (1 - q)); }
-    setCam(vlerp(V(-46, 19, -2.5), V(-17, 31, -2), inOut((lt - 0.35) / 2.2)), vlerp(V(-6, 0, 0), V(19, 0, 0), inOut((lt - 0.5) / 2.2)), 52);
+    setCam(vlerp(V(-46, 19, -2.5), V(-17, 31, -2), inOut((lt - 0.35) / 2.2)).add(V(1.1 * Math.max(0, lt - 1.6), 0.5 * Math.max(0, lt - 1.6), 0)), vlerp(V(-6, 0, 0), V(19, 0, 0), inOut((lt - 0.5) / 2.2)), 52);
     return { f: V(14, 0, 0), e: 38 };
   },
   react(lt, d, t) {
@@ -407,18 +408,18 @@ const SC = {
   },
   energy(lt, d, t) {
     show('track');
-    const cars = [second, third, hatch]; youSeat.visible = true; driverHead(0, 0.25 * Math.sin(t * 2), 0);
+    plinths.forEach(p => { p.visible = true; }); const cars = [second, third, hatch]; youSeat.visible = true; driverHead(0, 0.25 * Math.sin(t * 2), 0);
     [-5, -1.6, 3.6].forEach((z, i) => { const c = cars[i]; place(c, 0, z, Math.PI, 0); const sp = (i + 1) * 9 * lt; c.userData.wheels.forEach(w => { w.rotation.z = -sp / 0.34; }); c.userData.body.position.y = 0.012 * (i + 1) * Math.sin(t * 40 + i);
       // speed streaks: one, two, three car-lengths long
       for (let k = 0; k < 4 * (i + 1); k++) { const a = (t * (1.2 + i * 0.5) + hash(k + i * 9)) % 1; part(2.4 + a * 1.3, 0.25 + 0.5 * a, z + (k % 2 ? 0.8 : -0.8), 0.25 + 0.35 * a, '#ffffff', 0.55 * (1 - a)); } });
     const st = [0.35, 1.35, 2.15], dt = [0, 0.11, 0.085];
     for (const q of cubes) {
       const a = lt - st[q.c] - q.i * dt[q.c]; if (a < 0) continue;
-      const col = q.i % q.n, row = Math.floor(q.i / q.n), y = 0.75 + row * 1.5; q.m.visible = true;
+      const col = q.i % q.n, row = Math.floor(q.i / q.n), y = 2.55 + row * 1.5; q.m.visible = true;
       q.m.position.set(4.4, y + 5 * Math.pow(1 - clamp(a / 0.22), 2), q.z + (col - (q.n - 1) / 2) * 1.5); q.m.scale.setScalar(backOut(a / 0.3)); q.m.material.emissiveIntensity = 0.45 + 0.8 * Math.exp(-a * 5);
     }
     const k = inOut((lt - 0.8) / 2.4);
-    setCam(vlerp(V(-21.5, 3.2, -2.5), V(-24, 5.4, 1.5), k), vlerp(V(2, 2.6, 0), V(2, 2.4, 0), k), 54);
+    setCam(vlerp(V(-21.5, 4.2, -2.5), V(-23.5, 6.8, 1.2), k), vlerp(V(2, 2.6, 0), V(2, 2.7, 0), k), 53);
     return { f: V(2, 0, 0), e: 22 };
   },
   air(lt, d, t) {

@@ -270,7 +270,7 @@ def main():
     duck = smooth_env(1 - 0.6 * np.clip(env / 0.04, 0, 1), int(0.25 * SR))
     sfx, amb = sfx_track()
     mix = v + music() * 0.2 * duck + sfx * (0.55 + 0.45 * duck) + amb * (0.5 + 0.5 * duck)
-    mix /= max(1.0, np.max(np.abs(mix)) / 0.95)
+    mix = np.tanh(mix * 1.5) * 0.92                 # gentle limiting so the master can sit near -14 LUFS
     write_wav(os.path.join(BUILD, "mix.wav"), mix)
     print(f"mix written: {DUR:.2f}s")
 
