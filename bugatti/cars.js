@@ -207,7 +207,7 @@ export function buildCar(s = FIAT, { paint = COL.blue, engine = null } = {}) {
     if (i === 4 || i === 5) { for (const d of [1, -1]) pan(d > 0 ? 'doorR' : 'doorL').side(mid ? GLASS : k === 0 ? body : dark, d, ...q); continue; }
     if (i >= 16) { if (s.open > 0.5) continue; pan('hatch').quad(k === 2 ? GLASS : rear, ...q); continue; }
     if (s.open > 0.5 && i >= 11) { if (k === 0) pan('shell').quad(rear, ...q); continue; }
-    pan('shell').quad(mid && i === 7 ? GLASS : i === 6 && mid ? dark : rear, ...q);
+    pan('shell').quad(mid && i === 7 ? GLASS : (i === 6 && mid) || (k === 3 && (i === 6 || i === 7)) ? dark : rear, ...q);
   }
   for (let i = 0; i < R.length - 1; i++) for (let m = 0; m < 3; m++) { if (s.open > 0.5 && i >= 8) continue; pan('roof').quad(duo ? rear : i >= 9 ? DS(COL.cream) : body, R[i][m], R[i][m + 1], R[i + 1][m + 1], R[i + 1][m]); }
 
@@ -249,7 +249,7 @@ export function buildCar(s = FIAT, { paint = COL.blue, engine = null } = {}) {
   if (duo) {
     const g = part('tail');
     // sweeping side line in body colour
-    for (const q of [-1, 1]) { const o = (v, d = 0.012) => v.clone().setZ((v.z + d) * q), c = [o(G[2][3]), o(G[3][4]), o(G[3][5]), o(G[3][6]), o(G[1][6].clone().lerp(G[1][7], 0.8), 0.015), o(P[4][14], 0.015), o(P[2][13].clone().lerp(P[2][14], 0.75), 0.015), o(P[1][13]), o(P[1][12]), o(P[1][11])];
+    for (const q of [-1, 1]) { const o = (v, d = 0.012) => v.clone().setZ((v.z + d) * q), c = [o(G[3][3], 0), o(G[3][4]), o(G[3][5]), o(G[3][6]), o(G[1][6].clone().lerp(G[1][7], 0.8), 0.015), o(P[4][14], 0.015), o(P[2][13].clone().lerp(P[2][14], 0.75), 0.015), o(P[1][13]), o(P[1][12]), o(P[1][11])];
       tube(g, c, 0.026, paint, 34, 5); }
     const bar = [-1, -0.6, 0, 0.6, 1].map(f => { const o = at(3.55, 25 - Math.abs(f) * 2.6, Math.sign(f) || 1); return o.p.addScaledVector(o.n, 0.015); }); tube(g, bar, 0.024, RED(), 12, 5);
     const ex = at(1.3, 25).p; for (const q of [-0.21, -0.07, 0.07, 0.21]) { mesh(g, discX(0.062, 0.16, 8), COL.chrome, ex.x - 0.04, ex.y, q); mesh(g, discX(0.045, 0.165, 8), '#101114', ex.x - 0.042, ex.y, q); }
@@ -270,8 +270,8 @@ export function buildCar(s = FIAT, { paint = COL.blue, engine = null } = {}) {
   box(fl, (s.fx - s.ar) - (s.rx + s.ar), 0.05, fw * 2, COL.dark, (s.fx + s.rx) / 2, fy, 0);
   box(fl, x1 - x0, 0.05, inz * 2, COL.dark, (x0 + x1) / 2, fy, 0); box(fl, s.fx - s.rx - s.ar * 1.6, 0.09, 0.2, '#3a4048', (s.fx + s.rx) / 2, fy + 0.06, 0);
   for (const x of [s.dm + 0.1, s.dr]) box(fl, 0.09, 0.05, fw * 1.9, '#3a4048', x, fy + 0.04, 0);
-  for (const a of [s.fx, s.rx]) for (const q of [-1, 1]) { const r = s.ar * 0.98, W = new THREE.Shape(); W.absarc(0, 0, r, 0, Math.PI, false); W.lineTo(-r, 0); mesh(fl, new THREE.ExtrudeGeometry(W, { depth: 0.03, bevelEnabled: false, curveSegments: 8 }), COL.dark, a, s.ay, q * inz - 0.015);
-    for (let i = 0; i < 7; i++) { const u = (i + 0.5) / 7 * Math.PI, o = box(fl, r * 0.47, 0.02, s.w * 0.97 - inz, COL.dark, a + Math.cos(u) * r, s.ay + Math.sin(u) * r, q * (s.w * 0.97 + inz) / 2); o.rotation.z = u + Math.PI / 2; } }
+  for (const a of [s.fx, s.rx]) for (const q of [-1, 1]) { const r = s.ar * 0.93, W = new THREE.Shape(); W.absarc(0, 0, r, 0, Math.PI, false); W.lineTo(-r, 0); mesh(fl, new THREE.ExtrudeGeometry(W, { depth: 0.03, bevelEnabled: false, curveSegments: 8 }), COL.dark, a, s.ay, q * inz - 0.015);
+    for (let i = 0; i < 7; i++) { const u = (i + 0.5) / 7 * Math.PI, o = box(fl, r * 0.47, 0.02, s.w * 0.92 - inz, COL.dark, a + Math.cos(u) * r, s.ay + Math.sin(u) * r, q * (s.w * 0.92 + inz) / 2); o.rotation.z = u + Math.PI / 2; } }
   const sy = fy - 0.0, sc = duo ? '#3a3f47' : COL.cream, squash = clamp((s.ry[0] - fy - 0.1) / 1.08, 0.7, 1);
   for (const [n, q] of [['seatL', -1], ['seatR', 1]]) { const g = part(n, s.dr + 0.28, sy, q * 0.34); const o = makeSeat(sc); o.scale.y = squash; g.add(o); }
   if (!duo) { const g = part('bench', s.rx + 0.38, sy + 0.1, 0); g.add(makeBench(COL.cream)); }
