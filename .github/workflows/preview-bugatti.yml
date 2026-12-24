@@ -19,8 +19,8 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           rm -rf ../output/bugatti/assets; mkdir -p ../output/bugatti/assets
-          (node preview.mjs 0 2 > a.log 2>&1 & p=$!; node preview.mjs 1 2 > b.log 2>&1; wait $p) || true
-          cat a.log b.log | tee ../output/bugatti/assets/log.txt
+          for k in 0 1 2 3; do node preview.mjs $k 4 > $k.log 2>&1 & done; wait
+          cat ?.log | tee ../output/bugatti/assets/log.txt
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
