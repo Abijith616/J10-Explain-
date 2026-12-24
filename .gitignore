@@ -4,3 +4,5 @@ video/fonts/
 __pycache__/
 germany/node_modules/
 germany/build/
+bugatti/node_modules/
+bugatti/build/
