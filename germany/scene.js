@@ -398,7 +398,7 @@ const SC = {
     const R = 8, v1 = 8.4, tf = 0.45, tr = R / v1, D = 6;
     const pos = (v, L, DD) => { const u = lt - tf; return u < tr ? v * u : L + brakeX(lt, tf + tr, v, DD); };
     const a = pos(v1, R, D), b = pos(2 * v1, 2 * R, 4 * D);
-    beacon.visible = true; beacon.position.set(31, 0, -9.5); beaconMat.emissiveIntensity = lt > tf ? 1.4 + 1.2 * Math.abs(Math.sin((lt - tf) * 11)) : 0;
+    beacon.visible = true; beacon.position.set(31, 0, 9.8); beaconMat.emissiveIntensity = lt > tf ? 1.4 + 1.2 * Math.abs(Math.sin((lt - tf) * 11)) : 0;
     place(blue, a - nose, -2.9, 0, a); place(hatch, b - nose, 2.9, 0, b);
     if (lt > tf) { strip(cyT, 0, 0, -2.9, R, Math.min(a, R)); strip(cyT, 1, 0, 2.9, R, Math.min(b, 2 * R)); }
     if (lt > tf + tr) { blue.userData.brake(1); hatch.userData.brake(1); strip(redT, 0, R, -2.9, 99, a - R); strip(redT, 1, 2 * R, 2.9, 99, b - 2 * R); }
@@ -418,7 +418,7 @@ const SC = {
       q.m.position.set(4.4, y + 5 * Math.pow(1 - clamp(a / 0.22), 2), q.z + (col - (q.n - 1) / 2) * 1.5); q.m.scale.setScalar(backOut(a / 0.3)); q.m.material.emissiveIntensity = 0.45 + 0.8 * Math.exp(-a * 5);
     }
     const k = inOut((lt - 0.8) / 2.4);
-    setCam(vlerp(V(-22, 5.2, -2.5), V(-24.5, 8.4, 1.5), k), vlerp(V(2, 2.6, 0), V(2, 2.4, 0), k), 54);
+    setCam(vlerp(V(-21.5, 3.2, -2.5), V(-24, 5.4, 1.5), k), vlerp(V(2, 2.6, 0), V(2, 2.4, 0), k), 54);
     return { f: V(2, 0, 0), e: 22 };
   },
   air(lt, d, t) {
