@@ -123,16 +123,17 @@ export function makeSign(k = 1) {
   const g = new THREE.Group();
   mesh(g, new THREE.CylinderGeometry(0.06, 0.06, 2.9, 6), '#9aa1a8', 0, 1.45, 0);
   mesh(g, new THREE.CylinderGeometry(0.62, 0.62, 0.08, 20), '#d9291f', -0.08, 2.75, 0).rotation.z = Math.PI / 2;
-  mesh(g, new THREE.CylinderGeometry(0.43, 0.43, 0.1, 20), '#ffffff', -0.09, 2.75, 0).rotation.z = Math.PI / 2;
+  mesh(g, new THREE.CylinderGeometry(0.43, 0.43, 0.1, 20), M('#ffffff', { emissive: '#ffffff', emissiveIntensity: 0.3 }), -0.09, 2.75, 0).rotation.z = Math.PI / 2;
   bake(g); g.scale.setScalar(k); return g;
 }
-export function makeLight() {                      // faces -x; three lamps
+export function makeLight(arm = true) {                      // faces -x; three lamps
   const g = new THREE.Group();
   mesh(g, new THREE.CylinderGeometry(0.09, 0.11, 5.4, 6), '#4a5058', 0, 2.7, 0);
-  box(g, 0.12, 0.12, 3.6, '#4a5058', 0, 5.4, -1.8); 
-  for (const [y, z] of [[4.9, -3.4], [3, 0]]) box(g, 0.42, 1.7, 0.62, '#24282d', -0.05, y, z);
+  if (arm) box(g, 0.12, 0.12, 3.6, '#4a5058', 0, 5.4, -1.8);
+  const heads = arm ? [[4.9, -3.4], [3, 0]] : [[4.6, 0]];
+  for (const [y, z] of heads) box(g, 0.42, 1.7, 0.62, '#24282d', -0.05, y, z);
   bake(g); const lamps = [];
-  for (const [y0, z] of [[4.9, -3.4], [3, 0]]) ['#ff3426', '#ffb52e', '#38d26a'].forEach((c, i) => {
+  for (const [y0, z] of heads) ['#ff3426', '#ffb52e', '#38d26a'].forEach((c, i) => {
     const m = mesh(g, new THREE.CylinderGeometry(0.2, 0.2, 0.08, 12), new THREE.MeshStandardMaterial({ color: '#2f3338' }), -0.29, y0 + 0.52 - i * 0.52, z);
     m.rotation.z = Math.PI / 2; m.userData = { c, i }; lamps.push(m);
   });
@@ -157,7 +158,7 @@ function extrude(pts, w, bevel = 0) {
   const d = w - 2 * bevel;
   return new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: bevel > 0, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 1 }).translate(0, 0, -d / 2);
 }
-export const GLASS = new THREE.MeshStandardMaterial({ color: '#a8d4e6', transparent: true, opacity: 0.38, roughness: 0.15, flatShading: true, depthWrite: false });
+export const GLASS = new THREE.MeshStandardMaterial({ color: '#a8d4e6', transparent: true, opacity: 0.24, roughness: 0.15, flatShading: true, depthWrite: false });
 // open = see-through cabin with room for a driver
 export function makeHatch(color, { open = false } = {}) {
   const g = new THREE.Group(), b = new THREE.Group(); b.userData.keep = true; g.add(b);

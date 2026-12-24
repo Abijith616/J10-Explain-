@@ -31,7 +31,7 @@ const FIELDS = ['#e9cf4a', '#a9d468', '#7fbd5b', '#c9d977', '#d9bb6a', '#94cc63'
 const rotors = [];
 const addTurbine = (S, x, z, s, ry) => rotors.push(turbine(S.g, x, z, s, ry).userData.rotor);
 function clouds(S, r, n, x0, x1, zr, y0 = 55) {
-  const m = new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#dfeaf2', emissiveIntensity: 0.35, flatShading: true, fog: false }), g = new THREE.Group(); S.g.add(g);
+  const m = new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#dfeaf2', emissiveIntensity: 0.6, flatShading: true, fog: false }), g = new THREE.Group(); S.g.add(g);
   for (let i = 0; i < n; i++) { const x = lerp(x0, x1, r()), y = y0 + r() * 45, z = (r() - 0.5) * zr; for (let k = 0; k < 4; k++) { const s = 6 + r() * 7; mesh(g, new THREE.IcosahedronGeometry(s, 1).scale(1.3, 0.6, 1), m, x + (k - 1.5) * 8, y + r() * 3, z + (k - 1.5) * 7); } }
   bake(g); g.children.forEach(c => { c.castShadow = c.receiveShadow = false; });
 }
@@ -106,7 +106,7 @@ const mapSigns = []; let mapPieces = [];
   S.flush();
   for (let i = 0; i < 4000 && mapSigns.length < 44; i++) {
     const x = (r() - 0.5) * 18, z = (r() - 0.5) * 25;
-    if (clear(x, z, 0.35) && mapSigns.every(s => Math.hypot(s.position.x - x, s.position.z - z) > 1.75)) { const s = makeSign(0.62); s.position.set(x, height(x, z), z); s.rotation.y = Math.PI / 2 + 0.1; S.g.add(s); mapSigns.push(s); }
+    if (clear(x, z, 0.35) && mapSigns.every(s => Math.hypot(s.position.x - x, s.position.z - z) > 1.75)) { const s = makeSign(0.62); s.position.set(x, height(x, z), z); s.rotation.set(-0.45, Math.PI / 2 + 0.1, 0, 'XYZ'); S.g.add(s); mapSigns.push(s); }
   }
 }
 // ---- town junction
@@ -118,7 +118,7 @@ let townLights = [];
   for (const s of [-1, 1]) for (const q of [-1, 1]) { S.box(200, 0.14, 3, '#cfc8b8', q * 106, 0, s * 6); S.box(3, 0.14, 200, '#cfc8b8', s * 6, 0.001, q * 106); }
   for (const q of [-1, 1]) { for (let x = 13; x < 200; x += 7) { S.box(3, 0.012, 0.15, LINE, q * x, 0.004, 0); S.box(0.15, 0.012, 3, LINE, 0, 0.004, q * x); }
     for (let k = -3; k <= 3; k++) { S.box(2.4, 0.012, 0.6, LINE, q * 7.2, 0.004, k * 1.2); S.box(0.6, 0.012, 2.4, LINE, k * 1.2, 0.004, q * 7.2); }
-    S.box(0.4, 0.012, 4, LINE, q * 9.2, 0.004, -q * 2.1 * -1 * -1); }
+    S.box(0.4, 0.012, 4, LINE, q * 9.2, 0.004, -q * 2.1); }
   for (const s of [-1, 1]) for (const q of [-1, 1]) for (let i = 0; i < 16; i++) {
     const x = q * (13.5 + i * 8.6);
     timber(S, x, s * 12.5, s > 0 ? Math.PI : 0, r); if (i) timber(S, s * 12.5, q * (13.5 + i * 8.6), s > 0 ? -Math.PI / 2 : Math.PI / 2, r);
@@ -142,7 +142,7 @@ const BL = 16, blvLights = [];
   for (let x = -100; x < 260; x += 5) S.box(2, 0.012, 0.15, LINE, x, 0.004, 0);
   for (let i = -12; i < 34; i++) { for (const s of [-1, 1]) { timber(S, i * 8.7, s * 13.4, s > 0 ? Math.PI : 0, r); if (i % 2) tree(S, i * 8.7 + 4.3, s * 7.4, 0.6, r); if (r() > .4) timber(S, i * 8.7, s * 27, 0, r); } }
   church(S, 120, -38, 0.3, 1.4);
-  for (let k = 0; k < 8; k++) { S.box(0.4, 0.012, 8.6, LINE, k * BL, 0.005, 0); const l = makeLight(); l.position.set(k * BL + 0.6, 0, 5.1); S.g.add(l); blvLights.push(l); }
+  for (let k = 0; k < 8; k++) { S.box(0.4, 0.012, 8.6, LINE, k * BL, 0.005, 0); const l = makeLight(false); l.position.set(k * BL + 0.6, 0, 5.1); S.g.add(l); blvLights.push(l); }
   for (let i = 0; i < 8; i++) hill(S, 300, -200 + i * 55, 60, 30, 50, '#83bf62');
   S.flush();
 }
@@ -206,15 +206,16 @@ const COLS = ['#d9503f', '#3f86c9', '#f4f1ea', '#57a773', '#8b6fc0', '#ef8b3a', 
 const traffic = Array.from({ length: 46 }, (_, i) => add(i % 11 === 5 ? makeTruck(COLS[(i * 3) % 10], '#f1efe8') : i % 6 === 3 ? makeVan(COLS[(i * 7) % 10]) : makeHatch(COLS[(i * 3 + (i / 10 | 0)) % 10])));
 const small = traffic.filter((_, i) => i % 11 !== 5), trucks = traffic.filter((_, i) => i % 11 === 5);
 
-await loadChars(['male-c', 'male-f', 'female-c']);
-const you = add(makeChar('male-c', { height: 1.75 }));
+await loadChars(['male-a', 'male-f', 'female-c']);
+const you = add(makeChar('male-a', { height: 1.75 }));
 function seat(car, name, { height, x, z, chin, head }) {
   const c = makeChar(name, { height }), u = c.userData;
   u.bones.head.scale.setScalar(head); c.rotation.y = Math.PI / 2; c.position.set(x, 0, z); car.userData.body.add(c);
+  if (car !== tractor) for (const k of ['arm-left', 'arm-right']) u.bones[k].scale.setScalar(0.001);
   pose(c, 'drive', 0.3); car.updateMatrixWorld(true);
   const p = u.bones.head.getWorldPosition(V(0, 0, 0)); car.worldToLocal(p); c.position.y += chin - p.y; c.position.x += x - p.x; return c;
 }
-const youSeat = seat(hatch, 'male-c', { height: 1.3, x: -0.25, z: -0.34, chin: 0.98, head: 0.68 });
+const youSeat = seat(hatch, 'male-a', { height: 1.3, x: -0.25, z: -0.34, chin: 0.98, head: 0.68 });
 const evSeat = seat(blue, 'female-c', { height: 1.3, x: -0.25, z: -0.34, chin: 0.98, head: 0.68 });
 const farmer = seat(tractor, 'male-f', { height: 1.75, x: -0.75, z: 0, chin: 2.1, head: 0.72 });
 
@@ -248,7 +249,7 @@ function tank(car, color, cells) {
   else { f.push(box(g, 1.6, 1, 1.0, mat, 0, 0.6, 0)); mesh(g, new THREE.CylinderGeometry(0.16, 0.16, 0.22, 8), '#d8392d', 0.5, 1.85, 0); }
   return { g, set(k) { if (cells) f.forEach((m, i) => { m.visible = k * 5 > i + 0.02; m.scale.y = clamp(k * 5 - i, 0.05, 1); m.position.y = 0.22 + 0.65 * m.scale.y; }); else { f[0].scale.y = Math.max(0.02, 1.36 * k); f[0].position.y = 0.16 + 0.68 * k; } } };
 }
-const petrol = tank(hatch, '#f58a1f', false), batt = tank(blue, '#46d07a', true);
+const petrol = tank(hatch, '#e8452c', false), batt = tank(blue, '#46d07a', true);
 // airflow
 const NS = 90, air = add(new THREE.InstancedMesh(new THREE.BoxGeometry(1, 0.05, 0.05), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.8 }), NS)); air.frustumCulled = false;
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler();
@@ -256,7 +257,7 @@ const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Eule
 // particles
 const pool = Array.from({ length: 260 }, () => { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(0.5, 0), new THREE.MeshStandardMaterial({ transparent: true, flatShading: true, depthWrite: false })); scene.add(m); return m; });
 let pi = 0;
-function part(x, y, z, s, c, o = 1) { if (pi >= pool.length || s <= 0 || o <= 0.01) return; const m = pool[pi++]; m.visible = true; m.castShadow = o > 0.9; m.position.set(x, y, z); m.scale.setScalar(s); m.material.color.set(c); m.material.opacity = o; m.rotation.set(x, y * 2, z); }
+function part(x, y, z, s, c, o = 1) { if (pi >= pool.length || s <= 0 || o <= 0.01) return; const m = pool[pi++]; m.visible = true; m.castShadow = o > 0.9; m.position.set(x, y, z); m.scale.setScalar(s); m.material.color.set(c); m.material.opacity = o; m.material.emissive.set(o < 1 ? c : '#000000'); m.material.emissiveIntensity = 0.4; m.rotation.set(x, y * 2, z); }
 function dust(x, y, z, age, n = 10, R = 2, s = 0.8, life = 0.7, c = '#efe7d3') { if (age < 0 || age > life) return; const k = age / life; for (let j = 0; j < n; j++) { const a = j / n * 6.283 + x; part(x + Math.cos(a) * R * ease(k), y + 0.2 + k * 0.6 * s, z + Math.sin(a) * R * ease(k), s * lerp(0.6, 1.5, k), c, 0.85 * (1 - k)); } }
 function shards(x, y, z, age, k = 1, n = 9, seed = 1) { const life = 0.75; if (age < 0 || age > life) return; for (let j = 0; j < n; j++) { const a = hash(seed * 13 + j) * 6.283, v = (1.2 + hash(seed + j * 7) * 2.6) * k; part(x + Math.cos(a) * v * age * 1.6, y + (2.2 + 2 * hash(j + seed * 3)) * k * age - 6 * k * age * age, z + Math.sin(a) * v * age * 1.6, 0.32 * k * (1 - age / life * 0.7), ['#e0342a', '#ffffff', '#e0342a', '#b9c0c6'][j % 4], 1); } }
 
@@ -308,9 +309,9 @@ const SC = {
   },
   map(lt, d, t) {
     show('map');
-    const p = smooth(0, d, lt), c = vlerp(V(-7, 30, 25), V(4, 35, 21), p);
+    const p = smooth(0, d, lt), c = vlerp(V(-6, 36, 27), V(4, 41, 23), p);
     mapSigns.forEach((s, i) => { s.visible = true; s.scale.setScalar(0.62); s.userData.base = 0.62; popSign(s, lt - 0.3 - (s.position.x + 9 + (12 - s.position.z) * 0.6) * 0.038, 0.62, i); });
-    setCam(c, V(-0.2, 0, 0.7), 46);
+    setCam(c, V(-0.1, 0, 0.2), 47);
     return { f: V(0, 0, 0), e: 17 };
   },
   go(lt, d, t) {
@@ -320,7 +321,7 @@ const SC = {
     hatch.userData.body.position.y = 0.012 * Math.sin(t * 40);
     if (lt < cut) {                                     // the only driver close-up
       driverHead(-0.12, -0.1, 0.1 * Math.sin(t * 9));
-      setCam(V(x + 5.0, 1.85, 0.1), V(x - 0.2, 1.25, 1.75), 40);
+      setCam(V(x + 5.4, 2.1, 0.9), V(x, 1.1, 1.85), 40);
       return { f: V(x, 0, 2), e: 14, flip: true };
     }
     const q = (lt - cut) / (d - cut);
@@ -339,7 +340,7 @@ const SC = {
     if (lt < 1.1) for (let i = 0; i < 8; i++) { const a = (lt * 3 + i / 8) % 1; part(tx - gap - 1.5 - a * 3, 0.2 + a, 2 + (i % 2 ? .8 : -.8), 0.4 + a * 0.9, '#f3f3f0', 0.6 * (1 - a)); }
     for (let i = 0; i < 12; i++) { const g = 6.6 + 6.4 * (i + 1) + 60 * Math.pow(1 - clamp((lt - 0.3 - i * 0.17) / 1.0), 2); place(small[i], tx - g, 2, 0, tx - g); }
     const k = inOut((lt - 0.9) / 2.6);
-    setCam(vlerp(V(tx + 9.5, 4.2, -5.2), V(tx + 15, 11.5, -9.5), k), vlerp(V(tx - 5, 1.2, 1.6), V(tx - 11, 0, 1.6), k), 50);
+    setCam(vlerp(V(tx + 14, 5.2, -6.5), V(tx + 19, 13, -10), k), vlerp(V(tx - 3.2, 1.0, 1.1), V(tx - 6.5, 0, 0.8), k), 50);
     return { f: V(tx - 6, 0, 0), e: 34, flip: true };
   },
   town(lt, d, t) {
@@ -354,7 +355,7 @@ const SC = {
     for (let i = 0; i < 7; i++) { const q = -46 + i * 13 + 8.5 * lt; place(small[n++], -2.1, q, -Math.PI / 2, q); }        // cross traffic flows
     for (let i = 0; i < 6; i++) { const q = 40 - i * 14 - 8 * lt; place(small[n++], 2.1, q, Math.PI / 2, -q); }
     const k = inOut((lt - 0.45) / (d - 0.9));
-    setCam(vlerp(V(-27, 6.4, -1.8), V(-39, 35, -9), k), vlerp(V(4, 2.8, 1.2), V(3, 0, 0.5), k), 52);
+    setCam(vlerp(V(-32, 8.5, -1.2), V(-45, 37, -2.5), k), vlerp(V(0, 1.6, 1.4), V(-1, 0, 0.8), k), 52);
     return { f: V(-2, 0, 0), e: 52 };
   },
   average(lt, d, t) {
@@ -372,7 +373,7 @@ const SC = {
   },
   hand(lt, d, t) {
     show('track'); youSeat.visible = true;
-    const y0 = 13, land = 1.35, y = lt < land ? y0 * (1 - inOut(lt / land)) : 0, rel = smooth(land + 0.05, land + 0.3, lt), up = inOut((lt - land - 0.25) / 0.8);
+    const y0 = 7.5, land = 1.35, y = lt < land ? y0 * (1 - inOut(lt / land)) : 0, rel = smooth(land + 0.05, land + 0.3, lt), up = inOut((lt - land - 0.25) / 0.8);
     const sw = lt < land ? Math.sin(lt * 5) * 0.12 * (1 - lt / land) : 0;
     place(hatch, 0, 0, 0, 0, y); hatch.rotation.x = sw;
     if (lt > land) { const a = lt - land; hatch.userData.body.position.y = -0.11 * Math.exp(-a * 7) * Math.sin(a * 24); }
@@ -388,7 +389,7 @@ const SC = {
     place(blue, a - nose, -2.9, 0, a, 0, lt > tb && a < D - 0.05 ? -0.045 : 0); place(hatch, b - nose, 2.9, 0, b, 0, lt > tb && b < 4 * D - 0.05 ? -0.05 : 0);
     if (lt > tb) { blue.userData.brake(1); hatch.userData.brake(1); if (a > 0) strip(redT, 0, 0, -2.9, D, a); if (b > 0) strip(redT, 1, 0, 2.9, D, b); }
     for (const [x, z, on] of [[a, -2.9, lt > tb && a < D - 0.1], [b, 2.9, lt > tb && b < 4 * D - 0.1]]) if (on) for (let i = 0; i < 6; i++) { const q = (lt * 3 + i / 6) % 1; part(x - 4 - q * 3, 0.2 + q, z + (i % 2 ? .9 : -.9), 0.4 + q, '#f3f3f0', 0.6 * (1 - q)); }
-    setCam(vlerp(V(-27, 17, -3.5), V(-17, 31, -2), inOut((lt - 0.5) / 2.2)), vlerp(V(6, 0, 0), V(19, 0, 0), inOut((lt - 0.5) / 2.2)), 52);
+    setCam(vlerp(V(-46, 19, -2.5), V(-17, 31, -2), inOut((lt - 0.35) / 2.2)), vlerp(V(-6, 0, 0), V(19, 0, 0), inOut((lt - 0.5) / 2.2)), 52);
     return { f: V(14, 0, 0), e: 38 };
   },
   react(lt, d, t) {
@@ -401,7 +402,7 @@ const SC = {
     place(blue, a - nose, -2.9, 0, a); place(hatch, b - nose, 2.9, 0, b);
     if (lt > tf) { strip(cyT, 0, 0, -2.9, R, Math.min(a, R)); strip(cyT, 1, 0, 2.9, R, Math.min(b, 2 * R)); }
     if (lt > tf + tr) { blue.userData.brake(1); hatch.userData.brake(1); strip(redT, 0, R, -2.9, 99, a - R); strip(redT, 1, 2 * R, 2.9, 99, b - 2 * R); }
-    setCam(vlerp(V(-21, 15, -9), V(-17, 19, -9), lt / d), V(11, 0.5, -0.3), 52);
+    setCam(vlerp(V(-27, 18, -7), V(-22, 22, -7), lt / d), V(9, 0.5, 0.6), 52);
     return { f: V(8, 0, 0), e: 34 };
   },
   energy(lt, d, t) {
@@ -417,8 +418,8 @@ const SC = {
       q.m.position.set(4.4, y + 5 * Math.pow(1 - clamp(a / 0.22), 2), q.z + (col - (q.n - 1) / 2) * 1.5); q.m.scale.setScalar(backOut(a / 0.3)); q.m.material.emissiveIntensity = 0.45 + 0.8 * Math.exp(-a * 5);
     }
     const k = inOut((lt - 0.8) / 2.4);
-    setCam(vlerp(V(-18, 4.4, -3), V(-21.5, 7.6, 1), k), vlerp(V(2, 1.8, -1.2), V(2, 2.3, -0.3), k), 46);
-    return { f: V(2, 0, 0), e: 20 };
+    setCam(vlerp(V(-22, 5.2, -2.5), V(-24.5, 8.4, 1.5), k), vlerp(V(2, 2.6, 0), V(2, 2.4, 0), k), 54);
+    return { f: V(2, 0, 0), e: 22 };
   },
   air(lt, d, t) {
     show('track'); youSeat.visible = true;
@@ -431,14 +432,14 @@ const SC = {
     for (let i = 0; i < NS; i++) {
       const c = i % 2 ? hatch : blue, r1 = hash(i + 3), r2 = hash(i + 77), r3 = hash(i + 200);
       const u = (t * (1.1 + 1.0 * k) + r1) % 1, rx = lerp(8.5, -7, u);
-      const base = 0.3 + r2 * 3.2, bump = Math.exp(-Math.pow((rx + 0.2) / 2.6, 2)), y = base + bump * Math.max(0, 3.7 - base) * 0.85;
-      const dy = -2 * (rx + 0.2) / (2.6 * 2.6) * bump * Math.max(0, 3.7 - base) * 0.85, side = (r3 - 0.5) * 2.3, L = i < act ? lerp(0.9, 1.9, k) : 0.0001, th = lerp(0.8, 2.6, k);
+      const base = 0.3 + r2 * 3.2, bump = Math.exp(-Math.pow((rx + 0.2) / 4.4, 2)), y = base + bump * Math.max(0, 3.7 - base) * 0.85;
+      const dy = -2 * (rx + 0.2) / (4.4 * 4.4) * bump * Math.max(0, 3.7 - base) * 0.85, side = (r3 - 0.5) * 2.3, L = i < act ? lerp(1.2, 2.6, k) : 0.0001, th = lerp(0.7, 1.7, k);
       _m.compose(V(c.position.x + rx, y, c.position.z + side), _q.setFromEuler(_e.set(0, 0, Math.atan(dy))), V(L, th * (i < act ? 1 : 0.001), th)); air.setMatrixAt(i, _m);
     }
     air.instanceMatrix.needsUpdate = true;
     // compressed air piling up on the nose and windscreen
     for (const c of [hatch, blue]) for (let i = 0; i < 26; i++) { if (i > 26 * k) break; const j = 0.12 * Math.sin(t * 30 + i * 2); part(c.position.x + 2.35 - (i / 26) * 1.6 + hash(i) * 0.7 + j, 0.45 + (i / 26) * 1.5 + hash(i + 5) * 0.4, c.position.z + (hash(i + 9) - 0.5) * 2.1, 0.55 + 0.35 * hash(i + 1), '#eaf8ff', 0.62); }
-    setCam(vlerp(V(x + 13, 5.2, -15.5), V(x + 10, 7.4, -17.5), k), V(x + 0.6, 1.6, 0.4), 47);
+    setCam(vlerp(V(x + 13, 5.2, -15.5), V(x + 10, 7.6, -18.5), k), V(x - 0.5, 1.7, 0.4), 47);
     return { f: V(x, 0, 0), e: 24, flip: true };
   },
   autobahn(lt, d, t) {
@@ -447,7 +448,7 @@ const SC = {
     let n = 0, m = 0;
     for (let i = 0; i < 9; i++) { const x = ((i * 47 + 22 * lt + 60) % 400) - 60; place(trucks[m % trucks.length], trucks.length > m ? x : -900, 12.2, 0, x); m++; if (m >= trucks.length) break; }
     for (let i = 0; i < 13; i++) { const x = ((i * 31 + 36 * lt + 40) % 400) - 60; place(small[n++], x, 8.1, 0, x); }
-    for (let i = 0; i < 5; i++) { const x = ((i * 83 + 64 * lt + 20) % 400) - 60; place(small[n++], x, 4.3, 0, x); }
+    for (let i = 0; i < 5; i++) { const x = ((i * 83 + 46 * lt + 60) % 400) - 60; place(small[n++], x, 4.3, 0, x); }
     for (let i = 0; i < 9; i++) { const x = 340 - ((i * 41 + 38 * lt) % 400); place(small[n++], x, -8.1, Math.PI, -x); }
     for (let i = 0; i < 6; i++) { const x = 340 - ((i * 66 + 27 * lt + 10) % 400); place(small[n++], x, -12.2, Math.PI, -x); }
     const hx = -30 + 46 * lt; place(hatch, hx, 4.3, 0, hx); youSeat.visible = true;
@@ -455,7 +456,7 @@ const SC = {
     [30, 62].forEach((x, i) => { const s = signRow(i, x, 17.4); s.scale.setScalar(2.1); });
     const bs = lt - 3.15; if (bs > 0) { board.visible = true; board.position.set(66, -9 + 9 * backOut(bs / 0.45), 18.6); board.rotation.y = -0.12; dust(66, 0, 18.6, bs - 0.12, 12, 4, 1.4); }
     signs[1].visible = signs[1].visible && bs < 0;
-    setCam(vlerp(V(-34 + cx, 31, -7), V(30, 13, 1.5), p), vlerp(V(48 + cx, 0, 1), V(66, 5.6, 14.5), p), 52);
+    setCam(vlerp(V(-34 + cx, 31, -7), V(30, 13, 1.5), p), vlerp(V(48 + cx, 0, 1), V(66, 5.4, 15.8), p), 52);
     return { f: V(48 + cx * 0.6, 0, 2), e: 72 };
   },
   physics(lt, d, t) {
@@ -481,7 +482,7 @@ const SC = {
     for (let i = 0; i < 26; i++) { const g = 6.8 + 6.5 * (i + 1); place(small[i], tx - g, 2, 0, tx - g); }
     for (let i = 0; i < 9; i++) { const s = signRow(i, 34 + i * 16, 5.6); s.scale.setScalar(1.15); }
     const k = inOut((lt - 0.7) / (d - 0.9));
-    setCam(vlerp(V(tx - 18.5, 5.4, -5.4), V(tx - 48, 25, -15), k), vlerp(V(tx - 1, 1.4, 1.4), V(tx - 6, 0, 3), k), 50);
+    setCam(vlerp(V(tx - 23, 6.6, -5.2), V(tx - 48, 25, -15), k), vlerp(V(tx - 3, 1.3, 1.7), V(tx - 6, 0, 3), k), 50);
     return { f: V(tx - lerp(4, 16, k), 0, 0), e: lerp(26, 52, k) };
   },
 };
