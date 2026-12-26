@@ -25,6 +25,8 @@ function turbo(q) {
   for (let i = 0; i < 7; i++) { const b = box(f, 0.012, 0.062, 0.02, T, 0, Math.cos(i / 7 * 6.2832) * 0.036, Math.sin(i / 7 * 6.2832) * 0.036); b.rotation.set(i / 7 * 6.2832, 0.5, 0); }
   mesh(f, disc(0.018, 0.03, 6), T); bake(f); g.userData.fan = f; return g;
 }
+// one true size for every shot: about a metre long, fills the finished car's bay, hopeless in the little one
+export const W16_SIZE = 0.58;
 export function makeW16() {
   const e = new THREE.Group(), parts = {}, fans = [];
   const part = (n, x, y, z) => { const g = new THREE.Group(); g.userData.ex = V(x, y, z); parts[n] = g; e.add(g); return g; };

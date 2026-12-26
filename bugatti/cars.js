@@ -228,6 +228,7 @@ export function buildCar(s = FIAT, { paint = COL.blue, engine = null } = {}) {
     const sp = new THREE.Shape(); [[1.72, 1.0], [1.95, .92], [2.14, .62], [2.29, .25], [2.29, -.25], [2.14, -.62], [1.95, -.92], [1.72, -1.0]].forEach(([x, z], i) => i ? sp.lineTo(x, z) : sp.moveTo(x, z));
     mesh(g, new THREE.ExtrudeGeometry(sp, { depth: 0.03, bevelEnabled: false }).rotateX(Math.PI / 2), COL.dark, s.xf - 2.24, s.sill + 0.02, 0);
     for (const q of [-1, 1]) box(g, s.fx - s.rx - s.ar * 2.1, 0.04, 0.12, COL.dark, (s.fx + s.rx) / 2, s.sill, q * s.w * 0.98);
+    box(g, 0.04, s.roof - s.sill - 0.24, 1.12, COL.dark, -0.80, (s.roof + s.sill) / 2 - 0.05, 0);   // bulkhead behind the seats
     const wg = part('wing'), y = lerp(0.95, 1.3, k), x = s.xr + 0.16, S = new THREE.Shape(); [[0.2, 0.0], [-0.14, 0.045], [-0.2, 0.085], [-0.12, 0.075], [0.2, 0.035]].forEach(([a, b], i) => i ? S.lineTo(a, b) : S.moveTo(a, b)); S.closePath();
     mesh(wg, new THREE.ExtrudeGeometry(S, { depth: s.w * 1.8, bevelEnabled: false }).translate(0, 0, -s.w * 0.9), COL.carbon, x, y, 0);
     for (const q of [-1, 1]) { const f = at('top', -1.66, .50, q).p; box(wg, 0.44, 0.17, 0.03, COL.carbon, x, y + 0.03, q * s.w * 0.9); tube(wg, [f, [x + 0.02, y + 0.02, f.z]], 0.035, COL.carbon, 2, 4); }
@@ -248,7 +249,7 @@ export function buildCar(s = FIAT, { paint = COL.blue, engine = null } = {}) {
   // ---- mechanical
   const big = duo ? 1 : 0;
   if (!duo) { part('engine', s.fx + 0.06, s.sill + 0.08, 0.08).add(makeSmallEngine()); part('gearbox', s.fx - 0.02, s.sill + 0.2, -0.32).add(makeGearbox(0)); parts.gearbox.children[0].rotation.y = Math.PI / 2; const r = part('radiator', s.xf - 0.24, s.sill + 0.02, 0); r.add(makeRadiator(0.6, 0.34)); }
-  if (engine) { const g = part('w16', s.rx + 0.22, s.sill + 0.09, 0); g.add(engine); }
+  if (engine) { const g = part('w16', s.rx + 0.08, s.sill + 0.06, 0); g.add(engine); }
   for (const [n, x] of [['F', s.fx], ['R', s.rx]]) {
     part('suspension' + n, x, s.wr, 0).add(makeSuspension(big, s.wz - 0.14));
     for (const [m, q] of [['L', -1], ['R', 1]]) {

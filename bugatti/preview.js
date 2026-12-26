@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { V, M, mesh, box, lerp, cone } from './kit.js';
 import { FIAT, MONSTER, lerpSpec, buildCar, makeRadiator, makeGearbox, makeBrake, makeSuspension, makeWheel, makeBench, makeSmallEngine } from './cars.js';
 import { buildChiron } from './chiron.js';
-import { makeW16, makeCrane } from './w16.js';
+import { makeW16, W16_SIZE, makeCrane } from './w16.js';
 import { loadChars, makeChar, pose } from './people.js';
 const W = 1600, H = 1100, cv = document.getElementById('gl');
 const R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true }); R.setSize(W, H, false);
@@ -14,8 +14,8 @@ Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, far: 
 box(scene, 200, 0.1, 200, '#dfe3e6', 0, -0.05, 0);
 const cam = new THREE.PerspectiveCamera(24, W / H, 0.1, 200);
 let g; const at = (o, x, z = 0, ry = 0, y = 0) => { o.position.set(x, y, z); o.rotation.y = ry; g.add(o); return o; };
-const fit = k => { const e = makeW16(); e.scale.setScalar(k); return e; };
-const monster = () => buildCar(MONSTER, { engine: fit(0.72) });
+const fit = () => { const e = makeW16(); e.scale.setScalar(W16_SIZE); return e; };
+const monster = () => buildCar(MONSTER, { engine: fit() });
 const OFF = { doorL: [0.1, 0.1, -1.1], doorR: [0.1, 0.1, 1.1], bonnet: [0.9, 0.9, 0], roof: [0, 1.5, 0], windscreen: [0.7, 1.25, 0], bumperF: [1.2, 0, 0], bumperR: [-1.1, 0, 0], hatch: [-1.0, 0.8, 0], shell: [0, 0.75, 0], lights: [1.5, 0.35, 0], mirrors: [0.4, 0.5, 0], floor: [0, 0, 0], engine: [1.6, 0.1, 1.4], gearbox: [1.6, 0.1, -1.4], radiator: [2.2, 0, 0] };
 const shots = {
   'fiat-1-front': [() => at(buildCar(), 0), [5.4, 2.7, 4.6], [0, 0.62, 0]],
@@ -35,8 +35,8 @@ const shots = {
   'real-2-rear': [() => at(buildChiron(), 0), [-6.2, 3.2, 5.2], [0, 0.6, 0]],
   'real-3-side': [() => at(buildChiron(), 0), [0, 1.1, 9.5], [0, 0.6, 0]],
   'badly': [() => { at(monster(), 0, 1.6); at(buildChiron(), 0, -1.6); }, [12, 4.2, 5.5], [0, 0.5, 0]],
-  'morph': [() => [0, 0.33, 0.66, 1].forEach((k, i) => at(k === 1 ? monster() : buildCar(lerpSpec(FIAT, MONSTER, k), { engine: k > 0.5 ? fit(0.72) : null }), 0, -4.6 + i * 3.0)), [17, 9, 6.5], [0, 0.4, 0]],
-  'scale': [() => { const c = at(makeCrane(4.2, 4.2), 0.4, 0); c.userData.set(2.75); at(fit(1.25), 0.4, 0, 0.5, 1.15); at(buildCar(), -0.2, 4.0, 0.3); const m = at(makeChar('male-a', { height: 1.7 }), 2.6, 1.9, 3.6); pose(m, 'idle', 0.5); }, [17, 4.4, 9], [0, 1.9, 1.6]],
+  'morph': [() => [0, 0.33, 0.66, 1].forEach((k, i) => at(k === 1 ? monster() : buildCar(lerpSpec(FIAT, MONSTER, k), { engine: k > 0.5 ? fit() : null }), 0, -4.6 + i * 3.0)), [17, 9, 6.5], [0, 0.4, 0]],
+  'scale': [() => { const c = at(makeCrane(3.0, 3.0), 0.4, 0); c.userData.set(1.78); at(fit(), 0.4, 0, 0.5, 1.0); at(buildCar(), -0.2, 3.1, 0.3); const m = at(makeChar('male-a', { height: 1.7 }), 0.9, -2.3, 0.5); pose(m, 'idle', 0.5); }, [14, 3.8, 7], [0, 1.4, 0.9]],
   'props': [() => { for (let i = 0; i < 10; i++) at(makeRadiator(), -2, -3.4 + i * 0.75); at(makeGearbox(0), 0, -2.6, 0.5, 0.15); at(makeGearbox(1), 0.1, -1.2, 0.5, 0.32); at(makeBrake(0), 0, 0.1, 1.2, 0.13); at(makeBrake(1), 0, 0.8, 1.2, 0.23); at(makeSuspension(0), 1.4, -2.2, 0, 0.09); at(makeSuspension(1, 0.72), 1.4, -0.3, 0, 0.09); at(makeWheel(0.29, 0.17), 1.4, 1.5, 0.9, 0.29); at(makeWheel(0.36, 0.36, 1), 1.4, 2.5, 0.9, 0.36); at(makeBench(), 0, 1.9, 0.2); at(makeSmallEngine(), 0, 3.1, 0.6); }, [11.5, 6.6, 0.4], [0, 0.2, 0]],
 };
 window.list = Object.keys(shots);
