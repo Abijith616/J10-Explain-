@@ -13,7 +13,6 @@
 42.2 Finally, you step back.
 45.1 Congratulations, you've built a Bugatti.
 49.8 Badly.
-52.3 But the pile of discarded parts,
-54.3 that's your original Fiat,
-56.0 and it still starts first time.
-58.2 Thanks for watching!
+53.1 But the pile of discarded parts,
+55.1 that's your original Fiat,
+56.8 and it still starts first time.
