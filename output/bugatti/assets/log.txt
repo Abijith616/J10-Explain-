@@ -3,18 +3,22 @@ fiat-1-front
 fiat-5-exploded
 w16-4-exploded
 final-4-face
+badly
 [page] Failed to load resource: the server responded with a status of 404 (Not Found)
 fiat-2-rear
 w16-1-front
 final-1-front
+real-1-front
 morph
 [page] Failed to load resource: the server responded with a status of 404 (Not Found)
 fiat-3-side
 w16-2-rear
 final-2-rear
+real-2-rear
 scale
 [page] Failed to load resource: the server responded with a status of 404 (Not Found)
 fiat-4-face
 w16-3-face
 final-3-side
+real-3-side
 props
