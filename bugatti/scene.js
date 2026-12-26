@@ -406,7 +406,7 @@ const SC = {
     return { f: V(0, 0, 0), e: 11 };
   },
   pile(lt, d, t) {
-    show('drive'); pile(t); person(her, 0.6, -2.3, face(0.6, -2.3, -3, -5), 'idle', t % 1.33, { head: [0, 0.2 * Math.sin(lt * 3), 0] });
+    show('drive'); pile(t); person(her, -0.5, -1.7, face(-0.5, -1.7, -3, -5), 'idle', t % 1.33, { head: [0, 0.2 * Math.sin(lt * 3), 0] });
     setCam(vlerp(V(7.0, 3.2, -10.2), V(5.6, 2.8, -11.0), lt / d), V(-2.4, 0.95, -4.5), 48);
     return { f: V(-1, 0, -4), e: 11, flip: 1 };
   },
@@ -420,7 +420,7 @@ const SC = {
       else { p.position.lerpVectors(h.rest.clone().sub(PILE), h.home, e); p.position.y += 0.7 * Math.sin(Math.PI * k); p.quaternion.copy(h.q).slerp(ID, clamp(e)); }
       if (k >= 1 && !/^(wheel|brake|susp)/.test(n)) p.position.y += shake + hop; if (/^wheel/.test(n)) p.children[0].userData.spin.rotation.z = -x / 0.302; });
     if (a > 0) for (let i = 0; i < 9; i++) { const u = (t * 1.7 + i / 9) % 1; part(PILE.x + x - 1.85 - 1.1 * u, 0.28 + 0.7 * u, PILE.z + 0.4, 0.1 + 0.34 * u, '#eef1f2', 0.75 * (1 - u) * Math.min(1, a * 3)); }
-    const cx = PILE.x + x; person(her, 0.6, -2.3, face(0.6, -2.3, cx, -5), a > 0.1 && a < 1.2 ? 'idle' : 'idle', t % 1.33, { head: [0, 0, 0], ...(lt > 4.3 ? { 'arm-right': [0, 0, -0.9 * smooth(4.3, 4.5, lt)], 'arm-left': [0, 0, 0.9 * smooth(4.3, 4.5, lt)] } : {}) });
+    const cx = PILE.x + x; person(her, -0.5, -1.7, face(-0.5, -1.7, cx, -5), a > 0.1 && a < 1.2 ? 'idle' : 'idle', t % 1.33, { head: [0, 0, 0], ...(lt > 4.3 ? { 'arm-right': [0, 0, -0.9 * smooth(4.3, 4.5, lt)], 'arm-left': [0, 0, 0.9 * smooth(4.3, 4.5, lt)] } : {}) });
     const k = inOut((lt - 2.6) / 2.6); setCam(vlerp(vlerp(V(5.6, 2.8, -11.0), V(5.8, 2.7, -11.0), clamp(lt / 2.6)), V(9.4, 3.6, -11.2), k), vlerp(V(-2.4, 0.95, -4.5), V(-0.9, 1.0, -4.1), k), 48);
     return { f: V(0, 0, -3), e: 13, flip: 1 };
   },
