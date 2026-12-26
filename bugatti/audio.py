@@ -334,6 +334,8 @@ def main():
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", os.path.join(ROOT, "voice.mp3"), "-af", "loudnorm=I=-16:TP=-1.5",
                     "-ac", "1", "-ar", str(SR), os.path.join(BUILD, "voice.wav")], check=True)
     v = read_wav(os.path.join(BUILD, "voice.wav")).astype(np.float64)
+    x = np.arange(len(v)) / SR                      # "Badly." is spoken softly; it is the punchline, so lift it
+    v *= np.interp(x, [41.9, 42.0, 42.55, 42.65], [1, 1.9, 1.9, 1])
     out, last = [], 0                               # open up the pauses so the pictures have room
     for at, sec in T["pauses"]:
         c = int(at * SR)
