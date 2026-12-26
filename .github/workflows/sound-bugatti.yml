@@ -1,0 +1,39 @@
+name: Bugatti sound only
+on:
+  push:
+    branches: [main]
+    paths: ['bugatti/audio.py']
+permissions:
+  contents: write
+concurrency: { group: render-bugatti, cancel-in-progress: false }
+jobs:
+  sound:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg && pip install "numpy<2.3" "faster-whisper==1.1.1" requests
+      - run: |
+          set -euo pipefail
+          (cd bugatti && python audio.py)
+          F=output/bugatti/bugatti-engine-in-a-fiat-500.mp4
+          ffmpeg -y -loglevel error -i $F -i bugatti/build/mix.wav -map 0:v -map 1:a -c:v copy -af "loudnorm=I=-14:TP=-1.5:LRA=11" -c:a aac -b:a 192k -ar 48000 -movflags +faststart new.mp4
+          mv new.mp4 $F
+      - name: Check the words are still intelligible in the final mix
+        run: |
+          python - <<'PY'
+          from faster_whisper import WhisperModel
+          import glob
+          m = WhisperModel("medium.en", device="cpu", compute_type="int8")
+          s, _ = m.transcribe(glob.glob("output/bugatti/*.mp4")[0], language="en", condition_on_previous_text=False)
+          open("output/bugatti/heard-in-final-mix.txt", "w").write("\n".join(f"{x.start:.1f} {x.text.strip()}" for x in s))
+          PY
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add output/bugatti
+          git commit -m "Sound: Bugatti episode [skip ci]" || exit 0
+          git pull --rebase
+          git push

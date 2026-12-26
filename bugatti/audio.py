@@ -236,7 +236,7 @@ def sfx_track():
     for at in (0.25, 2.1):
         add(s, clank(1250, 0.25, 8), at, 0.02)   # crane creak
     w = SC["want"]
-    add(s, engine(2.4, 38, 92), w + 0.5, 0.17)
+    add(s, engine(2.4, 38, 92), w + 0.5, 0.1)
     o = SC["order"]
     x = tt(0.95)
     add(s, fade(np.sin(2 * np.pi * (1300 * x - 420 * x * x)), 0.05, 0.04), o + 0.1, 0.035)
@@ -278,7 +278,7 @@ def sfx_track():
     # test hall
     h = SC["launch"]
     add(amb, engine(1.0, 40, 48), h, 0.13)
-    add(s, engine(ends["smoke"] - h - 0.8, 60, 150, 0.45), h + 0.85, 0.17)
+    add(s, engine(ends["smoke"] - h - 0.8, 60, 150, 0.45), h + 0.85, 0.07)
     L = ends["smoke"] - h - 0.95
     y = tt(L)
     sk = 0.45 * np.sin(2 * np.pi * np.cumsum(1050 + 60 * np.sin(2 * np.pi * 6 * y)) / SR) + 0.7 * band_noise(L, 800, 4200, 23)
