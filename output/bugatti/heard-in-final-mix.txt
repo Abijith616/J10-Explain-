@@ -6,7 +6,7 @@
 24.0 But now it needs 10 radiators, a stronger gearbox, better brakes,
 28.2 and a completely new suspension.
 30.3 You replace almost everything.
-32.5 Then you hit the accelerator.
+32.5 Then, you hit the accelerator.
 34.5 The tires spin, but the car barely moves.
 37.6 So you add wider tires, a wider body,
 40.2 and make it longer and lower.
@@ -16,3 +16,4 @@
 52.3 But the pile of discarded parts,
 54.3 that's your original Fiat,
 56.0 and it still starts first time.
+58.2 Thanks for watching!
