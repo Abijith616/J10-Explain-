@@ -1,0 +1,25 @@
+{
+ "fps": 30, "duration": 50.9,
+ "scenes": [
+  {"id": "tiny", "start": 0, "end": 3.35},
+  {"id": "want", "start": 3.35, "end": 5.85},
+  {"id": "order", "start": 5.85, "end": 8.5},
+  {"id": "w16", "start": 8.5, "end": 13.35},
+  {"id": "front", "start": 13.35, "end": 14.95},
+  {"id": "boot", "start": 14.95, "end": 16.65},
+  {"id": "seats", "start": 16.65, "end": 18.7},
+  {"id": "radiators", "start": 18.7, "end": 20.7},
+  {"id": "parts", "start": 20.7, "end": 24.9},
+  {"id": "everything", "start": 24.9, "end": 27.1},
+  {"id": "launch", "start": 27.1, "end": 28.75},
+  {"id": "tyre", "start": 28.75, "end": 30.15},
+  {"id": "smoke", "start": 30.15, "end": 32.3},
+  {"id": "wider", "start": 32.3, "end": 34.85},
+  {"id": "tunnel", "start": 34.85, "end": 36.95},
+  {"id": "stepback", "start": 36.95, "end": 38.95},
+  {"id": "proud", "start": 38.95, "end": 41.75},
+  {"id": "badly", "start": 41.75, "end": 42.8},
+  {"id": "pile", "start": 42.8, "end": 44.7},
+  {"id": "ending", "start": 44.7, "end": 50.9}
+ ]
+}

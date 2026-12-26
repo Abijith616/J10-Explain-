@@ -13,8 +13,14 @@ const RED = () => M('#c22a22', { emissive: '#ff2a1a', emissiveIntensity: 0.25, r
 
 // ------------------------------------------------------------ specs (all plain numbers: lerpSpec works on everything)
 // The body is modelled once, as the little car; `k` warps it into the finished one (longer, wider, much lower), so the change can happen live.
-export const FIAT = { k: 0, fx: 1.07, rx: -1.23, ar: 0.352, wr: 0.302, ww: 0.185, wz: 0.715, w: 0.80, sill: 0.2, xf: 1.76, xr: -1.74, dash: 0.60, dashY: 0.92, seat: -0.12, roof: 1.5, duo: 0, light: 0.108 };
-export const MONSTER = { k: 1, fx: 1.42, rx: -1.45, ar: 0.415, wr: 0.36, ww: 0.34, wz: 0.87, w: 0.99, sill: 0.13, xf: 2.24, xr: -2.22, dash: 0.80, dashY: 0.76, seat: -0.12, roof: 1.18, duo: 1, light: 0.116 };
+export const FIAT = { kl: 0, kw: 0, kh: 0, fx: 1.07, rx: -1.23, ar: 0.352, wr: 0.302, ww: 0.185, wz: 0.715, w: 0.80, sill: 0.2, xf: 1.76, xr: -1.74, dash: 0.60, dashY: 0.92, seat: -0.12, roof: 1.5, duo: 0, light: 0.108 };
+export const MONSTER = { kl: 1, kw: 1, kh: 1, fx: 1.42, rx: -1.45, ar: 0.415, wr: 0.36, ww: 0.34, wz: 0.87, w: 0.99, sill: 0.13, xf: 2.24, xr: -2.22, dash: 0.80, dashY: 0.76, seat: -0.12, roof: 1.18, duo: 1, light: 0.116 };
+// change one thing at a time: t = fat tyres, w = wide body, l = longer, h = lower (each 0..1)
+export function mixSpec({ t = 0, w = 0, l = 0, h = 0 }) {
+  const o = {}, by = { kl: l, fx: l, rx: l, xf: l, xr: l, dash: l, seat: l, kh: h, sill: h, dashY: h, roof: h, kw: w, w, ar: w, wr: w, light: w, ww: t, wz: t };
+  for (const q in FIAT) o[q] = lerp(FIAT[q], MONSTER[q], by[q] || 0);
+  return o;
+}
 export function lerpSpec(a, b, k) {
   const o = {};
   for (const q of Object.keys(a)) o[q] = Array.isArray(a[q]) ? a[q].map((v, i) => lerp(v, b[q][i], k)) : lerp(a[q], b[q], k);
@@ -41,12 +47,12 @@ const ST = [1.76, 1.66, 1.54, 1.4, 1.24, 1.07, .9, .76, .63, .5, .36, .22, .08, 
 const bend = (x, y, z) => { const f = Math.max(0, (x - .95) / .81), r = Math.max(0, (-1.25 - x) / .49); return x - .62 * f * f * Math.pow(Math.abs(z), 2) - .32 * f ** 3 * Math.max(0, y - .46) ** 1.6 - .1 * f ** 3 * Math.max(0, .36 - y) + .28 * r * r * z * z + .1 * r ** 3 * Math.max(0, y - .5); };
 const pl = (X, Y, x) => { let i = 1; while (i < X.length - 1 && x > X[i]) i++; return Y[i - 1] + (x - X[i - 1]) * (Y[i] - Y[i - 1]) / (X[i] - X[i - 1]); };
 export function warp(p, s) {
-  const { x, y, z } = p, k = s.k; if (!k) return p.clone();
+  const { x, y, z } = p; if (!s.kl && !s.kw && !s.kh) return p.clone();
   const up = smooth(0.92, 1.5, y), g = a => Math.exp(-(((x - a) / 0.42) ** 2)), side = smooth(0.4, 0.75, Math.abs(z));
   const X = pl([-1.8, -1.23, -0.55, 0.45, 1.07, 1.8], [-2.3, -1.45, -0.64, 0.62, 1.42, 2.28], x);
   const Y = pl([0, 0.2, 0.6, 0.95, 1.52], [0, 0.13, 0.5, 0.79, 1.17], y) - 0.1 * up * smooth(-0.6, -1.4, x) + 0.05 * side * (1 - up) * (g(1.07) * 0.8 + g(-1.23)) * smooth(0.5, 0.85, y);
   const Z = z * lerp(1.2, 1.06, up) + Math.sign(z) * 0.05 * side * (1 - up) * (g(1.07) + g(-1.23));
-  return V(lerp(x, X, k), lerp(y, Y, k), lerp(z, Z, k));
+  return V(lerp(x, X, s.kl), lerp(y, Y, s.kh), lerp(z, Z, s.kw));
 }
 // side curve of the finished car, borrowed from something much more expensive
 const SWEEP = curve([[.50, .975], [.24, 1.225], [-.10, 1.385], [-.45, 1.39], [-.72, 1.24], [-.83, .98], [-.78, .70], [-.60, .46], [-.30, .30], [.12, .245]], 26);
@@ -177,7 +183,7 @@ export function makeRadiator(w = 0.62, h = 0.46) {
 // ------------------------------------------------------------ the car
 // opts.engine: a Group to sit behind the cabin (finished car only)
 export function buildCar(s = FIAT, { paint = COL.blue, engine = null } = {}) {
-  const car = new THREE.Group(), parts = {}, duo = s.duo > 0.5, k = s.k;
+  const car = new THREE.Group(), parts = {}, duo = s.duo > 0.5, k = s.kl;
   const mats = { body: DS(paint), rear: duo ? DS(COL.carbon) : DS(paint), dark: DS(COL.dark, { roughness: 0.8 }), cream: DS(COL.cream), glass: GLASS };
   const part = (n, x = 0, y = 0, z = 0) => { if (!parts[n]) { const g = new THREE.Group(); g.position.set(x, y, z); parts[n] = g; car.add(g); } return parts[n]; };
   let T = shell(duo).map(t => ({ ...t, p: t.p.map(p => warp(p, s)) }));
