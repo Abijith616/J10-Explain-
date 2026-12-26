@@ -2,7 +2,7 @@ name: Bugatti sound only
 on:
   push:
     branches: [main]
-    paths: ['bugatti/audio.py']
+    paths: ['bugatti/SOUND']
 permissions:
   contents: write
 concurrency: { group: render-bugatti, cancel-in-progress: false }

@@ -1,7 +1,7 @@
 // "What if you put a Bugatti engine in a Fiat 500?" Low-poly, mostly wide shots, no on-screen text anywhere.
 // Deterministic: renderFrame(i) depends only on i. World: the car stands at the origin facing +x, metres, y up.
 import * as THREE from 'three';
-import { V, clamp, lerp, vlerp, ease, inOut, smooth, backOut, hash, rng, M, mesh, box, bake, Stage, pine, tree, hill } from './kit.js';
+import { V, clamp, lerp, vlerp, ease, inOut, smooth, backOut, hash, rng, M, mesh, box, bake, Stage, pine, tree, hill, makeLight } from './kit.js';
 import { FIAT, MONSTER, COL, mixSpec, buildCar, makeRadiator, makeGearbox, makeBrake, makeSuspension, makeWheel } from './cars.js';
 import { makeW16, W16_SIZE, makeCrane } from './w16.js';
 import { buildChiron } from './chiron.js';
@@ -92,6 +92,20 @@ let fan;
   fan = new THREE.Group(); g.add(fan); for (let i = 0; i < 6; i++) { const b = new THREE.Group(); b.rotation.x = i * Math.PI / 3; fan.add(b); const q = box(b, 0.12, 2.0, 0.7, '#f2b632', 0, 1.25, 0); q.rotation.y = 0.5; } mesh(fan, new THREE.IcosahedronGeometry(0.5, 1), '#d8453a');
 }
 
+{ // ---- the road into town: two lanes each heading +x, stop line and lights
+  const S = ST.road = new Stage(scene), r = rng(11);
+  S.box(900, 0.1, 900, '#93c86c', 0, -0.14, 0); S.box(420, 0.1, 7.6, '#585d66', 0, -0.05, 0); for (const q of [-1, 1]) { S.box(420, 0.22, 2.4, '#d2cfc6', 0, -0.03, q * 5.0); S.box(420, 0.012, 0.13, '#f1f0ea', 0, 0.004, q * 3.5); }
+  for (let i = -36; i < 36; i++) { const x = i * 5.5; if (x < 0 || x > 9) S.box(2.6, 0.012, 0.15, '#f1f0ea', x, 0.004, 0); }
+  S.box(0.45, 0.014, 7.0, '#f1f0ea', 3.4, 0.004, 0); for (let i = 0; i < 6; i++) S.box(2.0, 0.014, 0.62, '#f1f0ea', 5.4, 0.004, -2.9 + i * 1.16);
+  const WC = ['#f6e7c8', '#f3cdb0', '#eef0ea', '#f2d79a', '#dfe7d8'];
+  for (let i = 0; i < 26; i++) for (const q of [-1, 1]) { const x = -170 + i * 12.5 + r() * 2; if (q > 0 && x > -14) continue; const h = 5 + r() * 3; gable(S, x, q * (12.6 + r() * 1.5), 9, h, 9.5, WC[(i + (q > 0 ? 2 : 0)) % 5], ['#b9573f', '#c4634a', '#a94f3c'][i % 3], Math.PI / 2 * (i % 2)); for (const dx of [-2.4, 0, 2.4]) for (const y of [1.6, 3.9]) S.box(1.0, 1.15, 0.12, '#8fbcd0', x + dx, y, q * 7.75); }
+  for (let i = 0; i < 40; i++) { const x = -172 + i * 8.6; for (const q of [-1, 1]) { if (q > 0 && x > -78) continue; if (i % 2) cypress(S, x, q * 6.9, 0.8 + r() * 0.3, r); else tree(S, x, q * 7.0, 0.8 + r() * 0.3, r); } }
+  for (let i = 0; i < 28; i++) { const a = i / 28 * 6.283; hill(S, Math.cos(a) * (190 + r() * 40), Math.sin(a) * (150 + r() * 40), 52 + r() * 22, 18 + r() * 24, 46, ['#86bd66', '#77ae62', '#9cc873', '#c3cf7c'][i % 4]); }
+  S.flush();
+}
+const lights = [0, 1].map(a => { const g = makeLight(); g.position.set(a ? 3.75 : 3.7, 0, -4.4); if (a) g.rotation.y = Math.PI; else g.scale.z = -1; ST.road.g.add(g); return g; });   // back to back: one for the drivers, one for us
+const lamp = n => lights.forEach(g => g.userData.set(n));
+
 // ============================================================ actors
 const add = o => { scene.add(o); return o; };
 const fiat = add(buildCar()), monster = add(buildCar(MONSTER, { engine: (() => { const e = makeW16(); e.scale.setScalar(W16_SIZE); return e; })() })), chiron = add(buildChiron());
@@ -105,6 +119,29 @@ const fatWheels = [0, 1, 2, 3].map(() => add(makeWheel(0.33, MONSTER.ww, 1)));
 await loadChars(['male-a', 'female-c']);
 const you = add(makeChar('male-a', { height: 1.75 })), her = add(makeChar('female-c', { height: 1.72 }));
 const driver = (() => { const c = makeChar('male-a', { height: 1.25 }), u = c.userData; u.bones.head.scale.setScalar(0.62); for (const k of ['arm-left', 'arm-right']) u.bones[k].scale.setScalar(0.001); c.rotation.y = Math.PI / 2; fiat.add(c); pose(c, 'drive', 0.3); fiat.updateMatrixWorld(true); const p = u.bones.head.getWorldPosition(V(0, 0, 0)); c.position.set(-0.12 - p.x, 0.93 - p.y, -0.35 - p.z); return c; })();
+// in the finished car the roof is so low that your head has to go through it
+const boss = (() => {
+  const c = makeChar('male-a', { height: 1.5 }), u = c.userData; u.bones.head.scale.setScalar(0.72); for (const k of ['arm-left', 'arm-right', 'leg-left', 'leg-right']) u.bones[k].scale.setScalar(0.001);
+  const g = new THREE.Group(); c.rotation.y = Math.PI / 2; g.add(c); pose(c, 'static', 0); g.updateMatrixWorld(true); const p = u.bones.head.getWorldPosition(V(0, 0, 0)); c.position.set(-p.x, -p.y, -p.z);
+  // the unhappy face, in the head's own units (it looks along +z; glasses sit at y 0.085)
+  const f = new THREE.Group(), dark = '#2a1410'; u.bones.head.add(f); g.userData = { c, f };
+  mesh(f, new THREE.BoxGeometry(0.108, 0.046, 0.012), '#a04a1b', 0, 0.068, 0.161);
+  mesh(f, new THREE.TorusGeometry(0.031, 0.0075, 5, 10, Math.PI), dark, 0, 0.052, 0.169);
+  for (const q of [-1, 1]) { const e = box(f, 0.085, 0.02, 0.014, dark, q * 0.066, 0.16, 0.168); e.rotation.z = -q * 0.38; }
+  mesh(g, new THREE.TorusGeometry(0.27, 0.035, 5, 9), '#23272c', 0, 0.02, 0).rotation.x = Math.PI / 2; g.position.set(-0.14, 1.1, -0.36); monster.add(g); return g;
+})();
+// phone (screen faces -z of its group) and the delivery truck (faces +x, rear axle at the origin)
+const phone = add(new THREE.Group()), toy = makeW16(); let buy;
+{ box(phone, 0.36, 0.68, 0.045, '#23272c', 0, 0, 0); box(phone, 0.32, 0.6, 0.01, M('#dff1f8', { emissive: '#cfeaf5', emissiveIntensity: 0.55 }), 0, 0, -0.024); box(phone, 0.32, 0.09, 0.012, '#2f6fd6', 0, 0.255, -0.025); buy = mesh(phone, new THREE.CylinderGeometry(0.062, 0.062, 0.03, 16), M('#35c46a', { emissive: '#35c46a', emissiveIntensity: 0.4 }), 0, -0.2, -0.035); buy.rotation.x = Math.PI / 2; toy.scale.setScalar(0.125); phone.add(toy); }
+const truck = add(new THREE.Group()), tw = [];
+{ const RD = '#d8453a', W2 = '#f3f1ea'; box(truck, 7.4, 0.22, 1.0, '#33383d', 2.0, 0.72, 0); box(truck, 5.1, 0.12, 2.3, '#8b9197', 0.9, 0.9, 0);
+  box(truck, 5.1, 2.3, 0.08, W2, 0.9, 2.1, 1.14); box(truck, 5.1, 2.3, 0.08, W2, 0.9, 2.1, -1.14); box(truck, 5.1, 0.08, 2.36, W2, 0.9, 3.26, 0); box(truck, 0.08, 2.3, 2.3, W2, 3.42, 2.1, 0); for (const q of [-1, 1]) box(truck, 5.12, 0.3, 0.1, RD, 0.9, 1.35, q * 1.15);
+  const c = new THREE.Shape(); c.moveTo(0, 0); c.lineTo(1.75, 0); c.lineTo(1.75, 1.0); c.lineTo(1.35, 1.95); c.lineTo(0, 1.95); mesh(truck, new THREE.ExtrudeGeometry(c, { depth: 2.16, bevelEnabled: false }).translate(0, 0, -1.08), RD, 3.65, 0.6, 0); for (const q of [-1, 1]) box(truck, 0.75, 0.62, 0.04, '#26333d', 4.4, 2.0, q * 1.085); const ws = box(truck, 0.04, 0.85, 1.85, '#26333d', 5.23, 2.05, 0); ws.rotation.z = 0.4; box(truck, 0.12, 0.3, 2.2, '#33383d', 5.42, 0.62, 0);
+  for (const q of [-1, 1]) { box(truck, 0.06, 0.2, 0.32, '#fff3cf', 5.43, 0.95, q * 0.78); box(truck, 0.06, 0.2, 0.3, '#ff3426', -1.68, 0.72, q * 0.9); }
+  bake(truck); for (const x of [0, 4.3]) for (const q of [-1, 1]) { const w = makeWheel(0.47, 0.32, 1); w.position.set(x, 0.47, q * 0.98); if (q < 0) w.rotation.y = Math.PI; truck.add(w); tw.push(w); } }
+const ramp = add(new THREE.Group()); box(ramp, 2.5, 0.07, 1.7, '#8b9197', 0, 0, 0); for (const q of [-1, 1]) box(ramp, 2.5, 0.1, 0.08, '#f2b632', 0, 0.04, q * 0.82); bake(ramp);
+// reversing round from the street (k = 0) to the drop-off point (k = 1)
+function backIn(k) { const R = 6, X1 = 8.6, arc = R * Math.PI / 2, str = 22.5 - R - X1, d = k * (arc + str), a = Math.min(1, d / arc) * Math.PI / 2; truck.visible = true; truck.rotation.set(0, a - Math.PI / 2, 0); truck.position.set(22.5 - R + R * Math.cos(a) - Math.max(0, d - arc), 0, CZ + R - R * Math.sin(a)); for (const w of tw) w.userData.spin && (w.userData.spin.rotation.z = d / 0.47); }
 const mug = add(new THREE.Group()); mesh(mug, new THREE.CylinderGeometry(0.085, 0.075, 0.19, 10), '#f4f1ea', 0, 0.095, 0); mesh(mug, new THREE.CylinderGeometry(0.07, 0.07, 0.01, 10), '#7a4a2a', 0, 0.187, 0); mesh(mug, new THREE.TorusGeometry(0.055, 0.016, 5, 10), '#f4f1ea', 0, 0.1, 0.1).rotation.y = Math.PI / 2; bake(mug);
 // delivery crate: base, four hinged sides, lid
 const crate = add(new THREE.Group()), sides = [], CW = 1.5, CH = 1.15; let lid;
@@ -168,9 +205,9 @@ const cheer = k => ({ 'arm-right': [0, 0, -2.1 * k], 'arm-left': [0, 0, 2.1 * k]
 const puff = (x, y, z, t, rate, n, v, s, c, o = 0.6) => { for (let i = 0; i < n; i++) { const a = (t * rate + i / n) % 1; part(x - v * a, y + 0.5 * a, z + 0.12 * Math.sin(i * 5), s * (0.4 + a), c, o * (1 - a)); } };
 function reset() {
   for (const k in ST) ST[k].g.visible = false;
-  for (const o of [fiat, monster, chiron, heap, eng, crane, bigBox, bigFloor, you, her, driver, mug, crate, air, ...rads, ...bigBrakes, ...bigSusp, ...fatWheels]) { o.visible = false; }
+  for (const o of [fiat, monster, chiron, heap, eng, crane, bigBox, bigFloor, you, her, driver, phone, truck, ramp, mug, crate, air, ...rads, ...bigBrakes, ...bigSusp, ...fatWheels]) { o.visible = false; }
   if (dyn) dyn.visible = false; rest(fiat); for (const p of pool) p.visible = false; pi = 0;
-  eng.userData.spin(0); for (const p of [...rads, bigBox, bigFloor, ...bigBrakes, ...bigSusp, ...fatWheels]) { p.scale.setScalar(1); p.rotation.set(0, 0, 0); } you.scale.setScalar(1);
+  boss.visible = false; boss.userData.f.visible = false; lamp(0); eng.userData.spin(0); for (const p of [...rads, bigBox, bigFloor, ...bigBrakes, ...bigSusp, ...fatWheels]) { p.scale.setScalar(1); p.rotation.set(0, 0, 0); } you.scale.setScalar(1);
 }
 const A = [V(11.6, 4.7, 6.2), V(-1.2, 1.35, -1.0)];                    // the usual view of the drive: car, garage and the lawn behind it
 const CX = 4.35, CZ = 0.2;                                              // where the crate lands
@@ -178,33 +215,44 @@ const CX = 4.35, CZ = 0.2;                                              // where
 // ============================================================ scenes (lt = local time, d = length, t = film time)
 const SC = {
   tiny(lt, d, t) {
-    show('drive'); place(fiat); body(fiat, 0.006 * Math.sin(t * 60)); roll(fiat, 0);
-    hang(3.3, 2.05, 0.05 * Math.sin(t * 1.9));
-    puff(-1.8, 0.25, 0.4, t, 1.1, 4, 0.8, 0.22, '#e9ecee', 0.7);
-    const n = smooth(1.5, 1.9, lt) - smooth(2.6, 3.0, lt);
-    person(you, 2.4, -1.5, lerp(face(2.4, -1.5, 0.5, 0), face(2.4, -1.5, 3.3, 0), n), 'idle', t % 1.33, { head: [-0.25 * n, 0, 0], 'arm-right': [0, 0, 0] });
-    setCam(vlerp(V(11.6, 2.1, 2.7), V(11.1, 2.3, 3.1), lt / d), V(0.4, 1.6, -0.45), 48);
-    return { f: V(1, 0, 0), e: 9 };
+    show('drive'); const k = ease(clamp(lt / 1.7)), x = lerp(-7.2, 0, k), st = lt - 1.7, jolt = st > 0 ? 0.045 * Math.exp(-st * 4) * Math.sin(st * 24) : 0;
+    place(fiat, x, 0, 0, { pitch: jolt }); body(fiat, 0.011 * Math.sin(t * 62)); roll(fiat, x / 0.302); driver.visible = true; pose(driver, 'drive', 0.3, { head: [0, 0.35 * (smooth(2.1, 2.3, lt) - smooth(2.9, 3.1, lt)), 0] });
+    puff(x - 1.8, 0.28, 0.4, t, 1.5, 6, 1.1, 0.26, '#dfe3e6', 0.8); const a = lt - 2.35; if (a > 0 && a < 0.8) for (let i = 0; i < 9; i++) part(x - 1.9 - a * (0.7 + hash(i)), 0.3 + a * (0.5 + hash(i + 4)), 0.4 + (hash(i + 8) - 0.5) * a * 1.4, 0.2 + 0.45 * a, '#5d6166', 0.8 * (1 - a / 0.8));
+    setCam(vlerp(V(10.6, 3.6, 5.6), V(9.4, 2.9, 4.8), lt / d), V(-0.6, 1.25, 0.1), 47);
+    return { f: V(-1, 0, 0), e: 9 };
   },
   want(lt, d, t) {
-    show('drive'); const k = smooth(0.6, 1.4, lt); place(fiat); body(fiat, -0.02 * k + 0.012 * k * Math.sin(t * 70));
-    hang(3.3, 2.05 + 0.02 * k * Math.sin(t * 55), 0.04 * Math.sin(t * 2.1)); eng.userData.spin(6 * lt + 14 * k * lt);
-    for (let i = 0; i < 14; i++) { const a = (t * 2.4 + i / 14) % 1; part(3.3 - 0.35 - a * 1.6, 2.35 + 0.8 * a, (i % 2 ? 1 : -1) * (0.45 + 0.5 * a), 0.14 + 0.4 * a, a < 0.25 ? '#ffb43a' : '#dfe3e6', 0.75 * k * (1 - a)); }
-    person(you, 2.0, 1.75, face(2.0, 1.75, 3.3, 0) + 0.5, 'idle', t % 1.33, { ...cheer(backOut((lt - 0.85) / 0.35)), head: [-0.35, 0, 0] });
-    setCam(vlerp(V(10.6, 1.35, -2.7), V(9.9, 1.2, -2.4), lt / d), V(0.7, 1.75, 0.15), 48);
-    return { f: V(1, 0, 0), e: 9 };
+    show('drive'); place(fiat); const k = backOut((lt - 0.75) / 0.3) * (lt > 0.75 ? 1 : 0), ry = lerp(face(2.7, 1.3, 0.6, 0), 1.25, inOut((lt - 0.35) / 0.35)), up = 0.1 * Math.max(0, Math.sin((lt - 1.35) * 9)) * (lt > 1.35 && lt < 2.05 ? 1 : 0);
+    person(you, 2.7, 1.3, ry, k > 0 ? 'holding-both' : 'idle', k > 0 ? 0.1 : t % 1.33, { head: [k > 0 ? 0.16 : 0.12, 0, 0] }); you.position.y = up;
+    if (k > 0) { phone.visible = true; phone.scale.setScalar(k * 0.8); phone.position.set(2.7 + Math.sin(ry) * 0.72, 0.8 + up, 1.3 + Math.cos(ry) * 0.72); phone.rotation.set(0.25, ry, 0, 'YXZ'); toy.visible = false; }
+    setCam(vlerp(V(10.0, 2.3, 4.6), V(9.0, 2.0, 4.2), lt / d), V(0.9, 1.1, 0.55), 46);
+    return { f: V(1, 0, 0), e: 8 };
   },
-  order(lt, d, t) {
-    show('drive'); const land = 1.05, a = lt - land, y = a < 0 ? Math.max(0, 9 - 9 * (lt / land) ** 2) : 0.18 * Math.exp(-a * 7) * Math.abs(Math.sin(a * 15));
-    crate.visible = true; crate.position.set(CX, y, CZ); const o = backOut((lt - 1.5) / 0.32) * 0.5 + 0.5 * inOut((lt - 1.5) / 0.32);
-    sides.forEach((s, i) => { s.rotation.z = lt < 1.5 ? 0 : -Math.min(1.5, 1.5 * clamp((lt - 1.5 - i * 0.03) / 0.3) ** 2); }); lid.visible = lt < 1.95; const L = Math.max(0, lt - 1.45); lid.position.set(-2.2 * L, 0.15 + CH + 0.04 + 4.5 * L - 4 * L * L, -1.5 * L); lid.rotation.set(0, 0, 3 * L);
-    engine(CX, y + 0.16, CZ);
-    const hop = a > 0 ? Math.max(0, 1.7 * a - 4.9 * a * a) : 0; place(fiat, 0, 0, 0, { y: hop, pitch: hop * 0.25 });
-    dust(CX, 0, CZ, a, 16, 2.4, 0.9, 0.8); dust(CX, 0, CZ, lt - 1.8, 14, 2.2, 0.6, 0.6);
-    const j = Math.max(0, 2.2 * (a - 0.02) - 4.9 * (a - 0.02) ** 2) * (a > 0 ? 1 : 0);
-    person(you, 1.3, 2.55, face(1.3, 2.55, CX, CZ), 'idle', t % 1.33, { ...cheer(a > 0 ? 0.9 * (1 - smooth(0.35, 0.7, a)) : 0), head: [lt < land ? -0.45 : 0.1, 0, 0] }); you.position.y = j;
-    const sh = a > 0 ? 0.07 * Math.exp(-a * 7) * Math.sin(a * 60) : 0;
-    setCam(V(12.8, 4.5 + sh, 5.0), V(1.4, 1.3 + sh, 0.1), 47);
+  order(lt, d, t) {                                                       // over your shoulder: the engine turns on the screen, you press the button
+    show('drive'); place(fiat); const tap = lt > 1.95 ? Math.exp(-(lt - 1.95) * 9) : 0, ry = -Math.PI / 2, a = lt - 1.95;
+    person(you, 3.3, 1.15, ry, 'holding-both', 0.1, { head: [0.2, 0, 0], 'arm-right': [-0.25 * tap, 0, 0] });
+    phone.visible = true; phone.position.set(2.55, 1.12, 0.55); phone.scale.setScalar(1.35); phone.rotation.set(0.12, ry + 0.38, 0, 'YXZ'); buy.scale.y = 1 - 0.7 * tap; buy.scale.x = buy.scale.z = 1 + 0.5 * tap;
+    toy.visible = true; toy.position.set(0, 0.0 + 0.012 * Math.sin(t * 4), -0.13); toy.rotation.set(0, t * 1.9, 0); toy.scale.setScalar(0.125 * (1 + 0.35 * tap) * backOut(lt / 0.35));
+    if (a > 0 && a < 0.6) for (let i = 0; i < 14; i++) { const q = i / 14 * 6.283; part(2.72, 1.12 + Math.sin(q) * a * 1.2, 0.55 + Math.cos(q) * a * 1.2, 0.05, ['#35c46a', '#f6c945', '#ffffff'][i % 3], 1); }
+    setCam(vlerp(V(5.5, 1.95, -0.75), V(5.05, 1.8, -0.55), lt / d), V(1.9, 1.05, 0.5), 44);
+    return { f: V(1, 0, 0), e: 7 };
+  },
+  truck(lt, d, t) {
+    show('drive'); place(fiat); const go = inOut((lt - 2.55) / 1.1), k = ease(clamp((lt + 0.35) / 1.65)) - 0.75 * go; backIn(k); const st = lt - 1.3; if (st > 0) truck.rotation.z = 0.02 * Math.exp(-st * 5) * Math.sin(st * 20);
+    const out = inOut((lt - 1.25) / 0.25), sl = clamp((lt - 1.5) / 0.7), s = sl * sl * (3 - 2 * sl); crate.visible = true; sides.forEach(q => { q.rotation.z = 0; }); lid.visible = true; lid.position.set(0, 0.15 + CH + 0.04, 0); lid.rotation.set(0, 0, 0);
+    if (lt < 1.5) { crate.position.set(1.2, 0.96, 0).applyEuler(truck.rotation).add(truck.position); crate.rotation.set(0, truck.rotation.y, 0); }
+    else { const x = lerp(9.8, CX, s), y = 0.96 * clamp((x - 5.0) / 2.0); crate.position.set(x, y, CZ); crate.rotation.set(0, 0, x > 5.0 && x < 7.0 ? 0.35 : 0); }
+    if (lt > 1.25 && go < 0.02) { ramp.visible = true; ramp.scale.x = Math.max(0.05, out); ramp.position.set(6.9 - 1.15 * out, 0.46, CZ); ramp.rotation.z = 0.37; }
+    dust(CX, 0, CZ, lt - 2.15, 12, 1.8, 0.6, 0.6); engine(0, -9);
+    person(you, 2.8, 3.7, face(2.8, 3.7, 9, 0), 'idle', t % 1.33, cheer(0.9 * (smooth(0.5, 0.7, lt) - smooth(1.3, 1.5, lt)) + 0.8 * smooth(2.3, 2.45, lt)));
+    setCam(vlerp(V(-5.2, 4.9, 7.0), V(-4.6, 4.5, 6.6), lt / d), V(7.0, 0.9, -0.2), 54);
+    return { f: V(8, 0, 0), e: 15 };
+  },
+  unbox(lt, d, t) {
+    show('drive'); place(fiat); crate.visible = true; crate.position.set(CX, 0, CZ); crate.rotation.set(0, 0, 0); const o = 0.3, sh = lt < o ? 0.025 * Math.sin(t * 70) : 0; crate.rotation.z = sh;
+    sides.forEach((s, i) => { s.rotation.z = -1.5 * clamp((lt - o - i * 0.03) / 0.3) ** 2; }); const L = Math.max(0, lt - o + 0.05); lid.visible = lt < 0.95; lid.position.set(-2.2 * L, 0.15 + CH + 0.04 + 4.5 * L - 4 * L * L, -1.5 * L); lid.rotation.set(0, 0, 3 * L); engine(CX, 0.16, CZ); dust(CX, 0, CZ, lt - o - 0.3, 14, 2.2, 0.6, 0.6);
+    person(you, 1.7, 2.5, face(1.7, 2.5, CX, CZ), 'idle', t % 1.33, cheer(0.9 * (smooth(0.5, 0.65, lt) - smooth(1.0, 1.15, lt))));
+    setCam(vlerp(V(12.8, 4.5, 5.0), V(11.6, 3.9, 4.4), inOut(lt / d)), V(1.6, 1.2, 0.2), 47);
     return { f: V(2, 0, 0), e: 10 };
   },
   w16(lt, d, t) {
@@ -220,13 +268,13 @@ const SC = {
     setCam(vlerp(vlerp(V(9.9, 3.1, 3.4), V(9.6, 3.0, 3.0), lt / 2.4), V(12.8, 4.5, 5.0), back), vlerp(V(CX - 0.1, 1.15, CZ), V(1.5, 1.2, 0.25), back), 47);
     return { f: V(3, 0, 0), e: 9 };
   },
-  front(lt, d, t) {
-    show('drive'); const land = 0.62, a = lt - land, y = lt < land ? lerp(2.35, 0.86, ease(lt / land) * 0.35 + 0.65 * (lt / land) ** 2) : 0.86 + 0.16 * Math.exp(-a * 6) * Math.abs(Math.sin(a * 14)), dip = a > 0 ? -0.05 * (1 - Math.exp(-a * 10)) - 0.03 * Math.exp(-a * 6) * Math.sin(a * 22) : 0;
-    place(fiat, 0, 0, 0, { pitch: dip }); bonnetUp(1); if (left('engine', t)) fiat.userData.parts.engine.visible = false; pile(t);
-    hang(1.28, y - (a > 0 ? 0.07 : 0), 0.03 * Math.sin(t * 5)); eng.rotation.x = a > 0 ? 0.07 * Math.exp(-a * 3) * Math.sin(a * 18) : 0;
+  front(lt0, d, t) {
+    const lt = lt0 - 0.6, inn = inOut((lt0 + 0.1) / 0.6); show('drive'); const land = 0.62, a = lt - land, y = lt < land ? lerp(2.35, 0.86, ease(clamp(lt / land)) * 0.35 + 0.65 * clamp(lt / land) ** 2) : 0.86 + 0.16 * Math.exp(-a * 6) * Math.abs(Math.sin(a * 14)), dip = a > 0 ? -0.05 * (1 - Math.exp(-a * 10)) - 0.03 * Math.exp(-a * 6) * Math.sin(a * 22) : 0;
+    place(fiat, 0, 0, 0, { pitch: dip }); bonnetUp(inn); if (left('engine', t)) fiat.userData.parts.engine.visible = false; pile(t);
+    hang(lerp(8.5, 1.28, inn), y - (a > 0 ? 0.07 : 0), 0.03 * Math.sin(t * 5)); eng.rotation.z += 0.12 * Math.sin(lt0 * 9) * (1 - inn); eng.rotation.x = a > 0 ? 0.07 * Math.exp(-a * 3) * Math.sin(a * 18) : 0;
     if (a > 0 && a < 0.3) for (let i = 0; i < 8; i++) part(1.3 + (hash(i) - 0.5) * 1.2, 0.95 + a * 2 * hash(i + 3), (i % 2 ? 1 : -1) * (0.5 + a * 2), 0.07, '#ffd35a', 1 - a / 0.3 + 0.01);
     person(you, 0.35, 2.3, face(0.35, 2.3, 1.4, 0), a > 0.2 ? 'emote-no' : 'idle', a > 0.2 ? (a - 0.2) % 0.67 : t % 1.33);
-    setCam(vlerp(V(11.4, 4.0, 5.6), V(11.0, 3.8, 5.2), lt / d), V(-0.1, 1.4, -0.2), 47);
+    setCam(vlerp(V(11.4, 4.0, 5.6), V(11.0, 3.8, 5.2), lt0 / d), V(-0.1, 1.4, -0.2), 47);
     return { f: V(0, 0, -1), e: 10 };
   },
   boot(lt, d, t) {
@@ -334,26 +382,36 @@ const SC = {
     setCam(vlerp(V(11.6, 3.4, 3.4), V(14.0, 4.3, 3.8), inOut(lt / d)), V(0, 1.05, 0.55), 47);
     return { f: V(1, 0, -1), e: 11 };
   },
-  proud(lt, d, t) {
-    show('drive'); place(monster); pile(t); const c = backOut((lt - 0.12) / 0.35) - smooth(1.0, 1.3, lt);
-    person(you, 2.7, 1.45, lerp(face(2.7, 1.45, 11, -5), face(2.7, 1.45, 0, 0), smooth(1.3, 1.6, lt)), 'idle', t % 1.33, { ...cheer(c), head: [-0.1, 0, 0] });
-    for (let i = 0; i < 70; i++) { const a = lt - 0.08 - hash(i) * 0.12; if (a < 0) continue; const an = hash(i + 5) * 6.283, v = 1 + 2.6 * hash(i + 11), y = 0.6 + (5.2 + 2.6 * hash(i * 3)) * a * Math.exp(-a * 0.9) - 0.9 * a * a; if (y < 0.03) continue; part(1.0 + Math.cos(an) * v * Math.min(a, 1.6), y, (i % 2 ? 2.2 : -2.2) + Math.sin(an) * v * Math.min(a, 1.6), 0.13, ['#f07a26', '#f6c945', '#e8506a', '#5bb7e6', '#7ccf6b'][i % 5], 1, 0.25); }
-    setCam(vlerp(V(11.6, 2.2, -6.0), V(10.6, 1.9, -5.4), lt / d), V(0.7, 1.05, 0.5), 46);
-    return { f: V(0, 0, 0), e: 9, flip: 1 };
+  // on the road. Your car keeps to the lane nearest the camera (z = 1.75)
+  ours(x, t, sad = 0, tw = {}) { place(monster, x, 1.75); roll(monster, x / 0.36); body(monster, 0.006 * Math.sin(t * 50)); boss.visible = true; boss.userData.f.visible = sad > 0; pose(boss.userData.c, 'static', 0, { head: [0.1 * sad + (tw.x || 0), tw.y || 0, 0] }); boss.position.y = 1.2 - 0.04 * sad; },
+  cruise(lt, d, t) {
+    show('road'); lamp(2); const x = -62 + 11 * lt; this.ours(x, t, 0, { x: -0.12, y: 0.22 * Math.sin(lt * 2.4) });
+    person(her, -47.5, -4.7, face(-47.5, -4.7, x, 1.75), 'idle', t % 1.33, cheer(0.9 * smooth(0.5, 0.7, lt)));
+    for (let i = 0; i < 70; i++) { const a = lt - 0.95 - hash(i) * 0.15; if (a < 0) continue; const an = hash(i + 5) * 6.283, v = 0.8 + 2.2 * hash(i + 11), y = 1.2 + (4.4 + 2.4 * hash(i * 3)) * a * Math.exp(-a * 0.9) - 0.9 * a * a; if (y > 0.03) part(-47.5 + Math.cos(an) * v * a + 4 * a, y, -4.2 + 1.5 * a + Math.sin(an) * v * a, 0.13, ['#f07a26', '#f6c945', '#e8506a', '#5bb7e6', '#7ccf6b'][i % 5], 1, 0.25); }
+    setCam(V(x + 9.4, 2.7, 6.6 - 0.9 * lt / d), V(x - 0.7, 1.35, 0.7), 47);
+    return { f: V(x, 0, 0), e: 11 };
+  },
+  signal(lt, d, t) {
+    show('road'); lamp(0); const stop = (t0, T0, from) => { const k = clamp((lt - t0) / T0); return lerp(from, 0.6, 1 - (1 - k) ** 2); }; const x = stop(-0.5, 1.5, -13), nose = lt > 1 ? -0.02 * Math.exp(-(lt - 1) * 5) * Math.cos((lt - 1) * 16) : 0;
+    const cx = stop(1.25, 1.35, -26), look = smooth(2.45, 2.7, lt); this.ours(x, t, 0, { y: 0.85 * look, x: -0.1 * (1 - look) }); monster.rotation.z += nose;
+    chiron.visible = true; chiron.position.set(cx + 0.15, 0, -1.75); chiron.userData.wheels?.forEach(w => { if (w.userData.spin) w.userData.spin.rotation.z = -cx / 0.36; });
+    setCam(vlerp(V(15.8, 4.2, 4.0), V(15.2, 3.6, 1.9), inOut(lt / d)), V(0.2, 1.7, 0.0), 47);
+    return { f: V(0, 0, 0), e: 12 };
   },
   badly(lt, d, t) {
-    show('drive'); place(monster); pile(t); chiron.visible = true; chiron.position.set(0.2, 0, 4.3); const k = inOut(lt / 0.55);
-    person(you, 2.0, 2.1, face(2.0, 2.1, 1.0, lerp(0, 4.4, smooth(0.35, 0.6, lt))), 'idle', t % 1.33); person(her, 1.9, 6.05, face(1.9, 6.05, 1.9, 0), 'idle', (t + 0.4) % 1.33, { head: [0, 0, 0.18] });
-    setCam(vlerp(V(9.8, 2.1, -1.4), V(16.4, 4.4, 1.2), k), vlerp(V(0, 1.05, 0.0), V(0, 0.95, 2.75), k), 50);
-    return { f: V(0, 0, 1), e: 12 };
+    show('road'); const green = 1.3, a = lt - green - 0.12; lamp(a > -0.12 ? 2 : 0); const sad = smooth(0.12, 0.42, lt), turn = 0.85 * (1 - smooth(0.05, 0.4, lt)); this.ours(0.6, t, Math.max(0.01, sad), { y: turn + (a > 0.25 ? 0.12 * Math.sin((a - 0.25) * 9) * Math.exp(-a) : 0) }); if (sad < 0.1) boss.userData.f.visible = false;
+    chiron.visible = true; const cx = 0.75 + (a > 0 ? 26 * a * a : 0); chiron.position.set(cx, 0, -1.75); if (a > 0) { chiron.position.y = 0; for (let i = 0; i < 26; i++) { const u = a - i * 0.015; if (u > 0 && u < 0.8) part(0.75 + 26 * (i * 0.015) ** 2 - 1.4, 0.2 + u * 0.7, -1.75 + (i % 2 ? 0.75 : -0.75) + (hash(i) - 0.5) * u, 0.2 + 0.7 * u, '#eef1f2', 0.65 * (1 - u / 0.8)); } }
+    if (a > 0.35) puff(-1.2, 1.0, 1.75, t, 1.1, 10, 0.6, 0.5, '#7b8085', 0.7 * smooth(0.35, 0.6, a));
+    setCam(vlerp(V(15.2, 3.6, 1.9), V(8.4, 2.1, 2.2), inOut((lt - 0.1) / 1.2)), vlerp(V(0.2, 1.7, 0.0), V(0, 1.35, 0.95), inOut((lt - 0.1) / 1.2)), 47);
+    return { f: V(0, 0, 0), e: 11 };
   },
   pile(lt, d, t) {
-    show('drive'); place(monster); pile(t); chiron.visible = true; chiron.position.set(0.2, 0, 4.3); person(you, 1.2, -2.3, face(1.2, -2.3, -3, -5), 'idle', t % 1.33, { head: [0, 0.2 * Math.sin(lt * 3), 0] });
+    show('drive'); pile(t); person(her, 0.6, -2.3, face(0.6, -2.3, -3, -5), 'idle', t % 1.33, { head: [0, 0.2 * Math.sin(lt * 3), 0] });
     setCam(vlerp(V(7.0, 3.2, -10.2), V(5.6, 2.8, -11.0), lt / d), V(-2.4, 0.95, -4.5), 48);
     return { f: V(-1, 0, -4), e: 11, flip: 1 };
   },
   ending(lt, d, t) {
-    show('drive'); place(monster); chiron.visible = true; chiron.position.set(0.2, 0, 4.3);
+    show('drive'); 
     // the pile puts itself back together
     const order = ['floor', 'suspensionR', 'suspensionF', 'brakeRL', 'brakeRR', 'brakeFL', 'brakeFR', 'wheelRL', 'wheelRR', 'wheelFL', 'wheelFR', 'engine', 'gearbox', 'radiator', 'bench', 'seatL', 'seatR', 'dash', 'shell', 'windscreen', 'doorL', 'doorR', 'bumperR', 'bumperF', 'bonnet', 'hatch', 'roof', 'lights', 'mirrors'], P = heap.userData.parts, st = 2.5, a = lt - st;
     heap.visible = true; heap.rotation.set(0, 0, 0); const go = Math.max(0, lt - 4.05), x = 0.5 * 3.4 * go * go, shake = a > 0 ? 0.03 * Math.exp(-a * 2.2) * Math.sin(a * 48) + 0.007 * Math.sin(t * 62) : 0, hop = lt > 3.68 && lt < 3.98 ? 0.1 * Math.abs(Math.sin((lt - 3.68) / 0.3 * Math.PI * 2)) : 0;
@@ -362,9 +420,15 @@ const SC = {
       else { p.position.lerpVectors(h.rest.clone().sub(PILE), h.home, e); p.position.y += 0.7 * Math.sin(Math.PI * k); p.quaternion.copy(h.q).slerp(ID, clamp(e)); }
       if (k >= 1 && !/^(wheel|brake|susp)/.test(n)) p.position.y += shake + hop; if (/^wheel/.test(n)) p.children[0].userData.spin.rotation.z = -x / 0.302; });
     if (a > 0) for (let i = 0; i < 9; i++) { const u = (t * 1.7 + i / 9) % 1; part(PILE.x + x - 1.85 - 1.1 * u, 0.28 + 0.7 * u, PILE.z + 0.4, 0.1 + 0.34 * u, '#eef1f2', 0.75 * (1 - u) * Math.min(1, a * 3)); }
-    const cx = PILE.x + x; person(you, 1.2, -2.3, face(1.2, -2.3, cx, -5), a > 0.1 && a < 1.2 ? 'idle' : 'idle', t % 1.33, { head: [0, 0, 0], ...(lt > 4.3 ? { 'arm-right': [0, 0, -0.9 * smooth(4.3, 4.5, lt)], 'arm-left': [0, 0, 0.9 * smooth(4.3, 4.5, lt)] } : {}) });
-    const k = inOut((lt - 2.6) / 2.6); setCam(vlerp(vlerp(V(5.6, 2.8, -11.0), V(5.8, 2.7, -11.0), clamp(lt / 2.6)), V(11.8, 4.2, -10.6), k), vlerp(V(-2.4, 0.95, -4.5), V(0.2, 1.0, -3.0), k), 48);
+    const cx = PILE.x + x; person(her, 0.6, -2.3, face(0.6, -2.3, cx, -5), a > 0.1 && a < 1.2 ? 'idle' : 'idle', t % 1.33, { head: [0, 0, 0], ...(lt > 4.3 ? { 'arm-right': [0, 0, -0.9 * smooth(4.3, 4.5, lt)], 'arm-left': [0, 0, 0.9 * smooth(4.3, 4.5, lt)] } : {}) });
+    const k = inOut((lt - 2.6) / 2.6); setCam(vlerp(vlerp(V(5.6, 2.8, -11.0), V(5.8, 2.7, -11.0), clamp(lt / 2.6)), V(9.4, 3.6, -11.2), k), vlerp(V(-2.4, 0.95, -4.5), V(-0.9, 1.0, -4.1), k), 48);
     return { f: V(0, 0, -3), e: 13, flip: 1 };
+  },
+  overtake(lt, d, t) {                                                   // same red light, much later: guess who
+    show('road'); lamp(2); const x = -14 + 6.3 * lt, look = clamp((x + 5) / 9); this.ours(0.6, t, 1, { y: lerp(0.95, -0.5, look), x: -0.1 }); roll(monster, 0);
+    place(fiat, x, -1.75); body(fiat, 0.012 * Math.sin(t * 60) + (lt > 1.15 && lt < 1.55 ? 0.07 * Math.abs(Math.sin((lt - 1.15) / 0.4 * Math.PI * 2)) : 0)); roll(fiat, x / 0.302); puff(x - 1.8, 0.28, -1.35, t, 1.7, 7, 1.4, 0.3, '#eef1f2', 0.8); puff(-1.2, 1.0, 1.75, t, 0.8, 12, 0.7, 0.55, '#7b8085', 0.7);
+    setCam(vlerp(V(15.4, 3.7, 2.2), V(14.6, 3.3, 1.9), lt / d), V(0.2, 1.65, 0.0), 47);
+    return { f: V(0, 0, 0), e: 12 };
   },
 };
 
@@ -372,7 +436,7 @@ let T = null;
 window.setup = t => { T = t; return true; };
 window.renderFrame = i => {
   const t = i / T.fps, sc = T.scenes.find(s => t < s.end) || T.scenes[T.scenes.length - 1];
-  reset(); const o = SC[sc.id](t - sc.start, sc.end - sc.start, t);
+  reset(); const o = SC[sc.id](t - sc.start, sc.end - sc.start, t - (sc.shift || 0));
   dome.position.copy(camera.position); dome.visible = !o.in; hemi.intensity = o.in ? 2.1 : 1.75; sun.intensity = o.in ? 1.7 : 2.5;
   const s = sun.shadow.camera; s.left = s.bottom = -o.e; s.right = s.top = o.e; s.near = 1; s.far = 90; s.updateProjectionMatrix();
   const D = o.in ? V(6, 26, 9) : o.flip ? V(16, 26, -18) : V(18, 27, 13);

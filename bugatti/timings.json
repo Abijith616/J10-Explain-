@@ -1,25 +1,172 @@
 {
- "fps": 30, "duration": 50.9,
+ "fps": 30,
+ "duration": 62.6,
+ "pauses": [
+  [
+   8.5,
+   4.6
+  ],
+  [
+   13.35,
+   0.6
+  ],
+  [
+   38.8,
+   1.0
+  ],
+  [
+   41.72,
+   1.7
+  ],
+  [
+   42.68,
+   1.5
+  ]
+ ],
  "scenes": [
-  {"id": "tiny", "start": 0, "end": 3.35},
-  {"id": "want", "start": 3.35, "end": 5.85},
-  {"id": "order", "start": 5.85, "end": 8.5},
-  {"id": "w16", "start": 8.5, "end": 13.35},
-  {"id": "front", "start": 13.35, "end": 14.95},
-  {"id": "boot", "start": 14.95, "end": 16.65},
-  {"id": "seats", "start": 16.65, "end": 18.7},
-  {"id": "radiators", "start": 18.7, "end": 20.7},
-  {"id": "parts", "start": 20.7, "end": 24.9},
-  {"id": "everything", "start": 24.9, "end": 27.1},
-  {"id": "launch", "start": 27.1, "end": 28.75},
-  {"id": "tyre", "start": 28.75, "end": 30.15},
-  {"id": "smoke", "start": 30.15, "end": 32.3},
-  {"id": "wider", "start": 32.3, "end": 34.85},
-  {"id": "tunnel", "start": 34.85, "end": 36.95},
-  {"id": "stepback", "start": 36.95, "end": 38.95},
-  {"id": "proud", "start": 38.95, "end": 41.75},
-  {"id": "badly", "start": 41.75, "end": 42.8},
-  {"id": "pile", "start": 42.8, "end": 44.7},
-  {"id": "ending", "start": 44.7, "end": 50.9}
+  {
+   "id": "tiny",
+   "start": 0,
+   "end": 3.35,
+   "shift": 0
+  },
+  {
+   "id": "want",
+   "start": 3.35,
+   "end": 5.85,
+   "shift": 0
+  },
+  {
+   "id": "order",
+   "start": 5.85,
+   "end": 8.5,
+   "shift": 0
+  },
+  {
+   "id": "truck",
+   "start": 8.5,
+   "end": 11.9,
+   "shift": 0
+  },
+  {
+   "id": "unbox",
+   "start": 11.9,
+   "end": 13.1,
+   "shift": 0
+  },
+  {
+   "id": "w16",
+   "start": 13.1,
+   "end": 17.95,
+   "shift": 4.6
+  },
+  {
+   "id": "front",
+   "start": 17.95,
+   "end": 20.15,
+   "shift": 5.2
+  },
+  {
+   "id": "boot",
+   "start": 20.15,
+   "end": 21.85,
+   "shift": 5.2
+  },
+  {
+   "id": "seats",
+   "start": 21.85,
+   "end": 23.9,
+   "shift": 5.2
+  },
+  {
+   "id": "radiators",
+   "start": 23.9,
+   "end": 25.9,
+   "shift": 5.2
+  },
+  {
+   "id": "parts",
+   "start": 25.9,
+   "end": 30.1,
+   "shift": 5.2
+  },
+  {
+   "id": "everything",
+   "start": 30.1,
+   "end": 32.3,
+   "shift": 5.2
+  },
+  {
+   "id": "launch",
+   "start": 32.3,
+   "end": 33.95,
+   "shift": 5.2
+  },
+  {
+   "id": "tyre",
+   "start": 33.95,
+   "end": 35.35,
+   "shift": 5.2
+  },
+  {
+   "id": "smoke",
+   "start": 35.35,
+   "end": 37.5,
+   "shift": 5.2
+  },
+  {
+   "id": "wider",
+   "start": 37.5,
+   "end": 40.05,
+   "shift": 5.2
+  },
+  {
+   "id": "tunnel",
+   "start": 40.05,
+   "end": 42.15,
+   "shift": 5.2
+  },
+  {
+   "id": "stepback",
+   "start": 42.15,
+   "end": 44.3,
+   "shift": 5.2
+  },
+  {
+   "id": "cruise",
+   "start": 44.3,
+   "end": 46.6,
+   "shift": 6.2
+  },
+  {
+   "id": "signal",
+   "start": 46.6,
+   "end": 49.75,
+   "shift": 7.9
+  },
+  {
+   "id": "badly",
+   "start": 49.75,
+   "end": 52.1,
+   "shift": 7.9
+  },
+  {
+   "id": "pile",
+   "start": 52.1,
+   "end": 54.1,
+   "shift": 9.4
+  },
+  {
+   "id": "ending",
+   "start": 54.1,
+   "end": 59.3,
+   "shift": 9.4
+  },
+  {
+   "id": "overtake",
+   "start": 59.3,
+   "end": 62.6,
+   "shift": 9.4
+  }
  ]
 }
