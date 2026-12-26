@@ -1,6 +1,6 @@
 {
  "fps": 30,
- "duration": 62.6,
+ "duration": 63.4,
  "pauses": [
   [
    8.5,
@@ -20,7 +20,7 @@
   ],
   [
    42.68,
-   1.5
+   2.3
   ]
  ],
  "scenes": [
@@ -147,26 +147,26 @@
   {
    "id": "badly",
    "start": 49.75,
-   "end": 52.1,
+   "end": 52.9,
    "shift": 7.9
   },
   {
    "id": "pile",
-   "start": 52.1,
-   "end": 54.1,
-   "shift": 9.4
+   "start": 52.9,
+   "end": 54.9,
+   "shift": 10.2
   },
   {
    "id": "ending",
-   "start": 54.1,
-   "end": 59.3,
-   "shift": 9.4
+   "start": 54.9,
+   "end": 60.1,
+   "shift": 10.2
   },
   {
    "id": "overtake",
-   "start": 59.3,
-   "end": 62.6,
-   "shift": 9.4
+   "start": 60.1,
+   "end": 63.4,
+   "shift": 10.2
   }
  ]
 }

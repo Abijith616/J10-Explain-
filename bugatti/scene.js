@@ -2,7 +2,7 @@
 // Deterministic: renderFrame(i) depends only on i. World: the car stands at the origin facing +x, metres, y up.
 import * as THREE from 'three';
 import { V, clamp, lerp, vlerp, ease, inOut, smooth, backOut, hash, rng, M, mesh, box, bake, Stage, pine, tree, hill, makeLight } from './kit.js';
-import { FIAT, MONSTER, COL, mixSpec, buildCar, makeRadiator, makeGearbox, makeBrake, makeSuspension, makeWheel } from './cars.js';
+import { GLASS, FIAT, MONSTER, COL, mixSpec, buildCar, makeRadiator, makeGearbox, makeBrake, makeSuspension, makeWheel } from './cars.js';
 import { makeW16, W16_SIZE, makeCrane } from './w16.js';
 import { buildChiron } from './chiron.js';
 import { loadChars, makeChar, pose } from './people.js';
@@ -119,16 +119,16 @@ const fatWheels = [0, 1, 2, 3].map(() => add(makeWheel(0.33, MONSTER.ww, 1)));
 await loadChars(['male-a', 'female-c']);
 const you = add(makeChar('male-a', { height: 1.75 })), her = add(makeChar('female-c', { height: 1.72 }));
 const driver = (() => { const c = makeChar('male-a', { height: 1.25 }), u = c.userData; u.bones.head.scale.setScalar(0.62); for (const k of ['arm-left', 'arm-right']) u.bones[k].scale.setScalar(0.001); c.rotation.y = Math.PI / 2; fiat.add(c); pose(c, 'drive', 0.3); fiat.updateMatrixWorld(true); const p = u.bones.head.getWorldPosition(V(0, 0, 0)); c.position.set(-0.12 - p.x, 0.93 - p.y, -0.35 - p.z); return c; })();
-// in the finished car the roof is so low that your head has to go through it
+// you at the wheel of the finished car, sized to sit inside under the low roof
 const boss = (() => {
-  const c = makeChar('male-a', { height: 1.5 }), u = c.userData; u.bones.head.scale.setScalar(0.72); for (const k of ['arm-left', 'arm-right', 'leg-left', 'leg-right']) u.bones[k].scale.setScalar(0.001);
-  const g = new THREE.Group(); c.rotation.y = Math.PI / 2; g.add(c); pose(c, 'static', 0); g.updateMatrixWorld(true); const p = u.bones.head.getWorldPosition(V(0, 0, 0)); c.position.set(-p.x, -p.y, -p.z);
+  const c = makeChar('male-a', { height: 1.05 }), u = c.userData; u.bones.head.scale.setScalar(0.64); for (const k of ['arm-left', 'arm-right', 'leg-left', 'leg-right']) u.bones[k].scale.setScalar(0.001);
+  const g = new THREE.Group(); c.rotation.y = Math.PI / 2; g.add(c); pose(c, 'drive', 0.3); g.updateMatrixWorld(true); const p = u.bones.head.getWorldPosition(V(0, 0, 0)); c.position.set(-p.x, -p.y, -p.z);
   // the unhappy face, in the head's own units (it looks along +z; glasses sit at y 0.085)
   const f = new THREE.Group(), dark = '#2a1410'; u.bones.head.add(f); g.userData = { c, f };
   mesh(f, new THREE.BoxGeometry(0.108, 0.046, 0.012), '#a04a1b', 0, 0.068, 0.161);
   mesh(f, new THREE.TorusGeometry(0.031, 0.0075, 5, 10, Math.PI), dark, 0, 0.052, 0.169);
   for (const q of [-1, 1]) { const e = box(f, 0.085, 0.02, 0.014, dark, q * 0.066, 0.16, 0.168); e.rotation.z = -q * 0.38; }
-  mesh(g, new THREE.TorusGeometry(0.27, 0.035, 5, 9), '#23272c', 0, 0.02, 0).rotation.x = Math.PI / 2; g.position.set(-0.14, 1.1, -0.36); monster.add(g); return g;
+  g.position.set(0.1, 0.76, -0.33); monster.add(g); const clear = GLASS.clone(); clear.opacity = 0.12; monster.traverse(o => { if (o.material === GLASS) o.material = clear; }); return g;
 })();
 // phone (screen faces -z of its group) and the delivery truck (faces +x, rear axle at the origin)
 const phone = add(new THREE.Group()), toy = makeW16(); let buy;
@@ -221,11 +221,11 @@ const SC = {
     setCam(vlerp(V(10.6, 3.6, 5.6), V(9.4, 2.9, 4.8), lt / d), V(-0.6, 1.25, 0.1), 47);
     return { f: V(-1, 0, 0), e: 9 };
   },
-  want(lt, d, t) {
-    show('drive'); place(fiat); const k = backOut((lt - 0.75) / 0.3) * (lt > 0.75 ? 1 : 0), ry = lerp(face(2.7, 1.3, 0.6, 0), 1.25, inOut((lt - 0.35) / 0.35)), up = 0.1 * Math.max(0, Math.sin((lt - 1.35) * 9)) * (lt > 1.35 && lt < 2.05 ? 1 : 0);
-    person(you, 2.7, 1.3, ry, k > 0 ? 'holding-both' : 'idle', k > 0 ? 0.1 : t % 1.33, { head: [k > 0 ? 0.16 : 0.12, 0, 0] }); you.position.y = up;
-    if (k > 0) { phone.visible = true; phone.scale.setScalar(k * 0.8); phone.position.set(2.7 + Math.sin(ry) * 0.72, 0.8 + up, 1.3 + Math.cos(ry) * 0.72); phone.rotation.set(0.25, ry, 0, 'YXZ'); toy.visible = false; }
-    setCam(vlerp(V(10.0, 2.3, 4.6), V(9.0, 2.0, 4.2), lt / d), V(0.9, 1.1, 0.55), 46);
+  want(lt, d, t) {                                                        // from behind you: the lit screen is towards us, the Fiat beyond it
+    show('drive'); place(fiat); const k = lt > 0.7 ? backOut((lt - 0.7) / 0.35) : 0, ry = -Math.PI / 2, e = clamp((lt - 1.0) / 0.3), up = lt > 1.35 && lt < 2.05 ? 0.08 * Math.abs(Math.sin((lt - 1.35) / 0.35 * Math.PI)) : 0;
+    person(you, 3.1, 1.75, ry, k > 0 ? 'holding-right' : 'idle', k > 0 ? 0.1 : t % 1.33, { head: [k > 0 ? 0.05 : 0.22, -0.45 * Math.min(1, k), 0] }); you.position.y = up;
+    if (k > 0) { phone.visible = true; phone.scale.setScalar(Math.max(0.01, k) * 1.15); phone.position.set(2.45, lerp(0.5, 1.12, k) + up, 0.95); phone.rotation.set(0.1, ry - 0.12, 0, 'YXZ'); toy.visible = e > 0; toy.position.set(0, 0, -0.1); toy.rotation.set(0, t * 1.9, 0); toy.scale.setScalar(0.12 * Math.max(0.01, backOut(e))); }
+    setCam(vlerp(V(8.9, 2.5, 1.0), V(7.8, 2.2, 0.9), lt / d), V(0.8, 1.1, 0.75), 46);
     return { f: V(1, 0, 0), e: 8 };
   },
   order(lt, d, t) {                                                       // over your shoulder: the engine turns on the screen, you press the button
@@ -383,7 +383,7 @@ const SC = {
     return { f: V(1, 0, -1), e: 11 };
   },
   // on the road. Your car keeps to the lane nearest the camera (z = 1.75)
-  ours(x, t, sad = 0, tw = {}) { place(monster, x, 1.75); roll(monster, x / 0.36); body(monster, 0.006 * Math.sin(t * 50)); boss.visible = true; boss.userData.f.visible = sad > 0; pose(boss.userData.c, 'static', 0, { head: [0.1 * sad + (tw.x || 0), tw.y || 0, 0] }); boss.position.y = 1.2 - 0.04 * sad; },
+  ours(x, t, sad = 0, tw = {}) { place(monster, x, 1.75); roll(monster, x / 0.36); body(monster, 0.006 * Math.sin(t * 50)); monster.userData.parts.dash.position.y -= 0.1; boss.visible = true; boss.userData.f.visible = sad > 0; pose(boss.userData.c, 'drive', 0.3, { head: [0.1 * sad + (tw.x || 0), tw.y || 0, 0] }); boss.position.y = 0.765 - 0.015 * sad; for (const k of ['arm-left', 'arm-right', 'leg-left', 'leg-right']) boss.userData.c.userData.bones[k].scale.setScalar(0.001); },
   cruise(lt, d, t) {
     show('road'); lamp(2); const x = -62 + 11 * lt; this.ours(x, t, 0, { x: -0.12, y: 0.22 * Math.sin(lt * 2.4) });
     person(her, -47.5, -4.7, face(-47.5, -4.7, x, 1.75), 'idle', t % 1.33, cheer(0.9 * smooth(0.5, 0.7, lt)));
@@ -399,10 +399,10 @@ const SC = {
     return { f: V(0, 0, 0), e: 12 };
   },
   badly(lt, d, t) {
-    show('road'); const green = 1.3, a = lt - green - 0.12; lamp(a > -0.12 ? 2 : 0); const sad = smooth(0.12, 0.42, lt), turn = 0.85 * (1 - smooth(0.05, 0.4, lt)); this.ours(0.6, t, Math.max(0.01, sad), { y: turn + (a > 0.25 ? 0.12 * Math.sin((a - 0.25) * 9) * Math.exp(-a) : 0) }); if (sad < 0.1) boss.userData.f.visible = false;
+    show('road'); const green = 2.05, push = inOut(lt / 0.5) - inOut((lt - 1.55) / 0.45), a = lt - green - 0.12; lamp(a > -0.12 ? 2 : 0); const sad = smooth(0.12, 0.42, lt), turn = 0.85 * (1 - smooth(0.05, 0.4, lt)); this.ours(0.6, t, Math.max(0.01, sad), { y: turn + (a > 0.25 ? 0.12 * Math.sin((a - 0.25) * 9) * Math.exp(-a) : 0) }); if (sad < 0.1) boss.userData.f.visible = false;
     chiron.visible = true; const cx = 0.75 + (a > 0 ? 26 * a * a : 0); chiron.position.set(cx, 0, -1.75); if (a > 0) { chiron.position.y = 0; for (let i = 0; i < 26; i++) { const u = a - i * 0.015; if (u > 0 && u < 0.8) part(0.75 + 26 * (i * 0.015) ** 2 - 1.4, 0.2 + u * 0.7, -1.75 + (i % 2 ? 0.75 : -0.75) + (hash(i) - 0.5) * u, 0.2 + 0.7 * u, '#eef1f2', 0.65 * (1 - u / 0.8)); } }
     if (a > 0.35) puff(-1.2, 1.0, 1.75, t, 1.1, 10, 0.6, 0.5, '#7b8085', 0.7 * smooth(0.35, 0.6, a));
-    setCam(vlerp(V(15.2, 3.6, 1.9), V(8.4, 2.1, 2.2), inOut((lt - 0.1) / 1.2)), vlerp(V(0.2, 1.7, 0.0), V(0, 1.35, 0.95), inOut((lt - 0.1) / 1.2)), 47);
+    setCam(vlerp(V(15.2, 3.6, 1.9), V(5.7, 2.5, 1.0), push), vlerp(V(0.2, 1.7, 0.0), V(0.6, 1.02, 1.3), push), 47);
     return { f: V(0, 0, 0), e: 11 };
   },
   pile(lt, d, t) {

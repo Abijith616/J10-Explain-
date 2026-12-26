@@ -308,9 +308,9 @@ def sfx_track():
     add(s, engine(1.7, 105, 48, 0.2, 27), g + 1.1, 0.075)          # the real one arrives
     d = SC["badly"]                              # music has stopped
     y = tt(0.5); add(s, fade(np.sin(2 * np.pi * (330 * y - 190 * y * y)), 0.03, 0.15), d + 0.85, 0.05)
-    add(s, tap(), d + 1.3, 0.16)
-    add(s, engine(1.0, 90, 260, 0.35, 28) * np.linspace(1, 0.2, int(1.0 * SR)), d + 1.42, 0.14); add(s, whoosh(0.7, 300, 5000, 34), d + 1.45, 0.16)
-    add(s, band_noise(0.6, 1500, 6000, 35) * np.exp(-tt(0.6) * 5), d + 1.8, 0.07)     # ours, letting out steam
+    add(s, tap(), d + 2.05, 0.16)
+    add(s, engine(1.0, 90, 260, 0.35, 28) * np.linspace(1, 0.2, int(1.0 * SR)), d + 2.17, 0.14); add(s, whoosh(0.7, 300, 5000, 34), d + 2.2, 0.16)
+    add(s, band_noise(0.6, 1500, 6000, 35) * np.exp(-tt(0.6) * 5), d + 2.5, 0.07)     # ours, letting out steam
     # the pile wakes up
     z = SC["ending"]
     for i in range(29):
