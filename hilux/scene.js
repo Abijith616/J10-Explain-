@@ -188,7 +188,7 @@ const SC = {
     setCam(vlerp(V(2.7, 1.9, 9.8), V(2.5, 1.7, 9.0), lt / d), V(1.0, 1.35, 3.2), 42); return { f: V(1, 0, 2), e: 8 };
   },
   quit(lt, d, t) {
-    show('city'); put(truck, 0, 5.2, Math.PI / 2 - .14); truck.userData.tailgate.rotation.z = 1.5; const s = at(truck, -2.95, .84, .05), ll = smooth(C.world - .1, C.world + .5, t); person(you, s.x, s.z, -.14, 'sit', .2, { head: [-.05 - .1 * ll, .9 * ll, 0] }, s.y - .02);
+    show('city'); put(truck, .5, 5.2, Math.PI / 2 - .62); truck.userData.tailgate.rotation.z = 1.5; const s = at(truck, -2.95, .84, .05), ll = smooth(C.world - .1, C.world + .5, t); person(you, s.x, s.z, -.62, 'sit', .2, { head: [-.05 - .1 * ll, .9 * ll, 0] }, s.y - .02);
     for (const [x, y, z, h, q] of [[-15, 16, -34, 18, 3.4], [14, 20, -50, 24, 4.4], [2, 26, -70, 26, 5]]) smokeCol(x, y, z, t + x, h, 13, q, '#5a4650', .6);
     const f = clamp((t - C.world) / 1.1); if (f > 0) { for (let i = 0; i < 16; i++) { const a = f * 1.3 - hash(i) * .3; if (a > 0) part(-8.6 + (hash(i + 2) - .5) * 3 + a, 19 - 13 * a * a + (hash(i + 7) - .5) * 3, -26, .5 + 1.1 * hash(i + 5), '#8b7a72', .95 * (1 - clamp(a - .85) * 5)); } }
     setCam(vlerp(V(3.4, 3.0, 20.6), V(4.6, 4.8, 27.5), inOut(lt / d)), vlerp(V(.1, 2.5, 4), V(0, 7.2, 0), inOut(lt / d))); return { f: V(0, 0, 4), e: 18, env: 'sunset' };
@@ -226,7 +226,7 @@ const SC = {
   },
   key(lt, d, t) {
     dash.visible = true; const a = t - C.key, k = inOut(a / .22); key.position.set(.35, -.25, -.02); key.rotation.z = -.95 * k; dashLamps.forEach((m, i) => { const on = a > .12 + i * .05; m.material.color.set(on ? m.userData.c : '#202428'); m.material.emissive.set(on ? m.userData.c : '#000'); m.material.emissiveIntensity = 1.1; });
-    setCam(vlerp(V(.75, .75, 5.0), V(.6, .5, 4.35), lt / d), V(-.1, -.05, 0), 44); return { f: V(0, 0, 0), e: 4, env: 'hope', in: 1 };
+    setCam(vlerp(V(.35, .75, 5.7), V(.2, .5, 5.0), lt / d), V(-.45, .0, 0), 44); return { f: V(0, 0, 0), e: 4, env: 'hope', in: 1 };
   },
   start(lt, d, t) {
     const T0 = C.starts - .1, a = t - T0, on = a > 0 ? 1 : 0, sh = on * (.035 * Math.exp(-a * 3) + .005) * Math.sin(t * 58); this.station(t, 1, .82); put(aged, 0, 1.2, -.85); sag(aged, sh, sh * .3); lamps(aged, smooth(.05, .2, a)); drive(aged, { b: 1, nod: on ? -.12 : .1, look: 0 });
@@ -236,7 +236,7 @@ const SC = {
   },
   toyota(lt, d, t) {
     show('road'); const x = 2.5 + 3.2 * lt + 1.5 * lt * lt; put(aged, x, 1.1, 0, { d: x }); lamps(aged, .5); drive(aged, { b: 1 }); exhaust(aged, t, 6, .7); trail(x - 2, 0, 1.1, -1, 0, t, 16, .8, .5, '#dcc79a');
-    const g = smooth(1.7, 2.3, lt); horse.visible = true; horse.position.set(2.5, 0, -2.3); horse.rotation.y = .12; horse.userData.graze(g, t); horse.userData.look(-.2 * (1 - g)); horse.userData.tail(.3 * Math.sin(t * 4)); for (let i = 0; i < 9; i++) { const a = i / 9 * 6.28 + t * .15; part(60 + Math.cos(a) * 16, 24 + Math.sin(a * 2) * 2 + i, -40 + Math.sin(a) * 12, .7, '#4a4a4a', 1, .25); }
+    const g = smooth(1.7, 2.3, lt); horse.visible = true; horse.position.set(2.5, 0, -2.3); horse.rotation.y = .12; horse.userData.graze(g, t); horse.userData.look(-.2 * (1 - g)); horse.userData.tail(.3 * Math.sin(t * 4)); for (let i = 0; i < 9; i++) { const a = i / 9 * 6.28 + t * .15; part(72 + Math.cos(a) * 9, 23 + Math.sin(a * 2) * 2 + i * .5, -8 + Math.sin(a) * 9, .45, '#4a4a4a', 1, .25); }
     setCam(vlerp(V(-11.6, 3.5, 3.6), V(-12.6, 4.3, 3.9), inOut(lt / d)), vlerp(V(6, 1.7, -1.3), V(8, 2.4, -1.6), inOut(lt / d))); return { f: V(4, 0, 0), e: 15, env: 'golden' };
   },
 };
