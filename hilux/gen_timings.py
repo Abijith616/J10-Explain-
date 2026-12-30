@@ -6,8 +6,23 @@ It has four-wheel drive, and carries a tonne. So you bring food, water, and tool
 Then the fuel runs out. | The Hilux didn't quit. The world did. | So you find a horse. | It tows the Hilux. | You don't discuss this. | Years later, other survivors start making diesel again. You charge the battery. | You turn the key. | It starts without any problem. Because it's a Toyota."""
 SEG = [(0, 2.08), (2.58, 4.47), (4.96, 7.55), (7.82, 9.60), (9.95, 13.80), (14.20, 18.60), (19.02, 21.43), (21.67, 22.95), (23.32, 24.12), (24.37, 25.15), (25.39, 26.30), (26.54, 29.27), (29.91, 30.72), (31.05, 32.03), (32.44, 33.24), (33.69, 34.47), (34.85, 36.6)]
 norm = lambda w: re.sub(r"[^a-z0-9]", "", w.lower())
-if len(sys.argv) > 1:
-    W = [(norm(w["w"]), w["t0"], w["t1"]) for w in json.load(open(sys.argv[1]))]
+if len(sys.argv) > 1:                                     # hang the script's words on the times of the words that were heard
+    import difflib
+    H = [(norm(w["w"]), w["t0"], w["t1"]) for w in json.load(open(sys.argv[1])) if norm(w["w"])]
+    S = [norm(w) for w in SCRIPT.replace("|", " ").split()]
+    T, same = [None] * len(S), 0
+    for op, i0, i1, j0, j1 in difflib.SequenceMatcher(None, S, [h[0] for h in H], autojunk=False).get_opcodes():
+        if op == "equal":
+            same += i1 - i0
+            for k in range(i1 - i0): T[i0 + k] = H[j0 + k][1:]
+            continue
+        print("DIFFERENT  script:", " ".join(S[i0:i1]) or "-", "| heard:", " ".join(h[0] for h in H[j0:j1]) or "-")
+        if i1 > i0:                                       # share the time that is there between the script's words
+            t0 = H[j0][1] if j1 > j0 else (H[j0 - 1][2] if j0 else 0); t1 = H[j1 - 1][2] if j1 > j0 else (H[j0][1] if j0 < len(H) else t0)
+            for k in range(i1 - i0): T[i0 + k] = (t0 + (t1 - t0) * k / (i1 - i0), t0 + (t1 - t0) * (k + 1) / (i1 - i0))
+    print(f"{same} of {len(S)} script words heard exactly")
+    if same < .85 * len(S): raise SystemExit("the recording does not follow the script closely enough")
+    W = [(w, *t) for w, t in zip(S, T)]
 else:                                                     # provisional: share each stretch of speech between its words
     W = []
     for (a, b), line in zip(SEG, SCRIPT.replace("\n", " ").split("|")):

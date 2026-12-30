@@ -1,20 +1,41 @@
-name: Render Hilux episode
+name: Hilux video (all in one)
 on:
   push:
     branches: [main]
-    paths: ['hilux/RENDER', '.github/workflows/render-hilux.yml']
+    paths: ['hilux/RENDER', '.github/workflows/hilux-video.yml']
   workflow_dispatch:
 permissions:
   contents: write
 concurrency: { group: render-hilux, cancel-in-progress: true }
 jobs:
+  timing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: pip install "faster-whisper==1.1.1" requests "numpy<2.3"
+      - run: |
+          set -euo pipefail
+          python hilux/transcribe.py small.en & a=$!
+          python hilux/transcribe.py medium.en & b=$!
+          wait $a; wait $b
+          python hilux/gen_timings.py output/hilux/transcript/medium.en.json | tee output/hilux/transcript/timing-report.txt
+          cp hilux/timings.json output/hilux/transcript/timings.json
+      - uses: actions/upload-artifact@v4
+        with: { name: timing, path: output/hilux/transcript, retention-days: 3 }
   frames:
+    needs: timing
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
       matrix: { shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] }
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: timing, path: output/hilux/transcript }
+      - run: cp output/hilux/transcript/timings.json hilux/timings.json
       - uses: actions/setup-node@v4
         with: { node-version: '20' }
       - working-directory: hilux
@@ -22,21 +43,28 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: 'frames-${{ matrix.shard }}', path: hilux/build/frames, retention-days: 3 }
   sound:
+    needs: timing
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: timing, path: output/hilux/transcript }
+      - run: cp output/hilux/transcript/timings.json hilux/timings.json
       - uses: actions/setup-python@v5
         with: { python-version: '3.11' }
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg && pip install "numpy<2.3" && cd hilux && python audio.py
       - uses: actions/upload-artifact@v4
         with: { name: mix, path: hilux/build/mix.wav, retention-days: 3 }
   encode:
-    needs: [frames, sound]
+    needs: [timing, frames, sound]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: timing, path: output/hilux/transcript }
+      - run: cp output/hilux/transcript/timings.json hilux/timings.json
       - uses: actions/download-artifact@v4
         with: { pattern: 'frames-*', path: hilux/build/frames, merge-multiple: true }
       - uses: actions/download-artifact@v4
@@ -65,7 +93,7 @@ jobs:
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add output/hilux
+          git add output/hilux hilux/timings.json
           git commit -m "Render: Hilux episode [skip ci]" || exit 0
           git pull --rebase
           git push
