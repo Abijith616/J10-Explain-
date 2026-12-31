@@ -1,4 +1,4 @@
 stream|codec_name=h264|width=1080|height=1920|r_frame_rate=30/1|
 stream|codec_name=aac|r_frame_rate=0/0
-format|duration=39.700000|size=22384851
+format|duration=39.700000|size=22384054
 voice 39.706063 film 39.700000
