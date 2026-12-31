@@ -49,7 +49,7 @@ jobs:
           set -euo pipefail
           want=$(python -c 'import json;t=json.load(open("timings.json"));print(round(t["duration"]*t["fps"]))'); have=$(ls build/frames | wc -l)
           echo "frames $have / $want"; test "$have" = "$want"
-          O=../output/hilux3; mkdir -p $O; F=$O/hilux-apocalypse-v3.mp4
+          O=../output/hilux3; mkdir -p $O; F=$O/hilux-apocalypse-v4.mp4
           ffmpeg -y -loglevel error -framerate 30 -i build/frames/f%05d.jpg -i build/mix.wav -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -profile:v high -r 30 -af "loudnorm=I=-14:TP=-1.5:LRA=11" -c:a aac -b:a 192k -ar 48000 -movflags +faststart $F
           ffmpeg -y -loglevel error -i $F -vf "fps=1,scale=216:-1,tile=10x6" -frames:v 1 $O/contact-sheet.jpg
           ffprobe -v error -show_entries format=duration,size:stream=codec_name,width,height,r_frame_rate -of compact $F | tee $O/info.txt
@@ -66,6 +66,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add output/hilux3
-          git commit -m "Render: Hilux v3 [skip ci]" || exit 0
+          git commit -m "Render: Hilux v4 [skip ci]" || exit 0
           git pull --rebase
           git push

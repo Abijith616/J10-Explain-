@@ -314,7 +314,7 @@ def sfx_track():
             add(s, thud(95, 0.16, 80 + i), SC[k] + 0.12 + i * 0.38, 0.15)
     for i in range(5):                                                 # luggage rattling
         add(s, clank(480 + 90 * (i % 3), 0.16, 60 + i), SC["heavy"] + 0.25 + i * 0.38, 0.03)
-    add(s, chime(((0.0, 988), (0.2, 988)), 0.4), C["catch"] - 0.7, 0.07); add(s, chime(((0.0, 988),), 0.5), C["catch"] + 0.35, 0.06)
+    add(s, chime(((0.0, 988), (0.2, 988)), 0.4), C["catch"] - 1.2, 0.07); add(s, chime(((0.0, 988),), 0.5), C["catch"] + 0.1, 0.06)
     add(s, whoosh(0.5, 200, 2400, 18), C["legend"] - 0.1, 0.09)
     for i, key in enumerate(("oil", "filters", "tyres", "coolant")):
         add(s, pop(460 + 110 * i), C[key] - 0.08, 0.17)
