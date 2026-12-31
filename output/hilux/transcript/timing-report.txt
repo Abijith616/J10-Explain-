@@ -1,0 +1,29 @@
+98 of 98 script words heard exactly
+SNAPPED 'So you find': 24.52-25.74 -> 24.37-25.15
+SNAPPED 'a horse,': 25.74-26.22 -> 25.39-26.30
+SNAPPED 'and somehow your truck still gets where ': 26.22-29.30 -> 26.54-29.27
+SNAPPED 'Years later,': 29.30-30.68 -> 29.91-30.72
+SNAPPED "Because it's a Toyota.": 34.86-36.24 -> 34.85-36.60
+end         0.00   3.16  3.16
+choose      3.16   5.96  2.80
+tv          5.96   7.99  2.03
+drown       7.99   9.04  1.05
+burn        9.04   9.95  0.91
+tower       9.95  11.92  1.97
+alive      11.92  15.80  3.88
+rough      15.80  16.80  1.00
+load       16.80  18.89  2.09
+rough2     18.89  21.58  2.69
+service    21.58  26.22  4.64
+care       26.22  28.07  1.85
+fuel       28.07  31.22  3.15
+drop       31.22  32.37  1.15
+quit       32.37  36.27  3.90
+horse      36.27  39.14  2.87
+tow        39.14  42.07  2.93
+discuss    42.07  44.06  1.99
+years      44.06  47.73  3.67
+charge     47.73  49.34  1.61
+key        49.34  51.14  1.80
+start      51.14  53.25  2.11
+toyota     53.25  57.55  4.30
