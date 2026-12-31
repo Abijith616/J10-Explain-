@@ -3,8 +3,8 @@ import json, os, re, sys
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SCRIPT = """What if the world ended tomorrow? | Which car would you trust to survive? | You've seen what Top Gear put the Toyota Hilux through, | and somehow it kept going. |
 With four wheel drive and a ton of payload, it's built for the rough stuff. | But even the toughest truck needs oil, tires, filters, and maintenance. | And when the fuel finally runs out, | the Hilux isn't broken. | The world is. |
-So you find a horse, | and somehow your truck | still gets where it needs to go. | Years later, | diesel returns. | You turn the key. | It starts. | Because it's a Toyota."""      # what Toyota Voice1 really says
-SEG = [(0, 2.08), (2.58, 4.47), (4.96, 7.55), (7.82, 9.60), (9.95, 13.80), (14.20, 18.60), (19.02, 21.43), (21.67, 22.95), (23.32, 24.12), (24.37, 25.15), (25.39, 26.30), (26.54, 29.27), (29.91, 30.72), (31.05, 32.03), (32.44, 33.24), (33.69, 34.47), (34.85, 36.6)]
+So you find | a horse, | and somehow your truck still gets where it needs to go. | Years later, | diesel returns. | You turn the key. | It starts. | Because it's a Toyota."""      # what Toyota Voice1 really says
+SEG = [(0, 2.08), (2.58, 4.47), (4.96, 7.55), (7.82, 9.60), (9.95, 13.80), (14.20, 18.60), (19.02, 21.43), (21.67, 22.95), (23.32, 24.12), (24.37, 25.15), (25.39, 26.30), (26.54, 29.27), (29.91, 30.72), (31.05, 32.03), (32.44, 33.24), (33.69, 34.44), (34.85, 36.6)]
 norm = lambda w: re.sub(r"[^a-z0-9]", "", w.lower())
 if len(sys.argv) > 1:                                     # hang the script's words on the times of the words that were heard
     import difflib
@@ -22,7 +22,14 @@ if len(sys.argv) > 1:                                     # hang the script's wo
             for k in range(i1 - i0): T[i0 + k] = (t0 + (t1 - t0) * k / (i1 - i0), t0 + (t1 - t0) * (k + 1) / (i1 - i0))
     print(f"{same} of {len(S)} script words heard exactly")
     if same < .85 * len(S): raise SystemExit("the recording does not follow the script closely enough")
-    W = [(w, *t) for w, t in zip(S, T)]
+    W, n = [], 0                                          # every phrase starts and ends where the recording is really silent; Whisper only places the words inside it
+    for (a, b), line in zip(SEG, SCRIPT.split("|")):
+        ws = line.split(); q = [list(t) for t in T[n:n + len(ws)]]; n += len(ws)
+        if abs(q[0][0] - a) > .3 or abs(q[-1][1] - b) > .3: print(f"SNAPPED {line.strip()[:40]!r}: {q[0][0]:.2f}-{q[-1][1]:.2f} -> {a:.2f}-{b:.2f}")
+        q[0][0], q[-1][1], last = a, b, a
+        for k, t in enumerate(q):
+            t[0] = min(max(t[0], last), b - .06 * (len(q) - k)); t[1] = min(max(t[1], t[0] + .05), b); last = t[0] + .06
+        W += [(norm(w), *t) for w, t in zip(ws, q)]
 else:                                                     # provisional: share each stretch of speech between its words
     W = []
     for (a, b), line in zip(SEG, SCRIPT.replace("\n", " ").split("|")):
@@ -52,3 +59,5 @@ cues = {"tonne": F("a ton", 1), "bring": pay, "food": pay + .25, "water": pay + 
         "world": F("broken the world", 2), "horse": F("find a horse", 2), "survivors": F("years later", 1), "diesel": F("diesel returns"), "key": F("turn the key", 2), "starts": F("it starts", 1)}
 json.dump({"fps": 30, "duration": round(END * 30) / 30, "pauses": [[round(c, 3), s] for c, s in cuts], "scenes": scenes, "cues": cues}, open(os.path.join(ROOT, "timings.json"), "w"), indent=1)
 for s in scenes: print(f"{s['id']:9}{s['start']:7.2f}{s['end']:7.2f}  {s['end'] - s['start']:.2f}")
+short = [s["id"] for s in scenes if s["end"] - s["start"] < .6]
+if short: raise SystemExit(f"scenes too short: {short}")
