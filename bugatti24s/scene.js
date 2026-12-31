@@ -37,6 +37,9 @@ const HERO = 'male-f', MUM = new URLSearchParams(location.search).get('mum') || 
 await loadChars([HERO, MUM, EATER, 'male-c']);
 const you = add(makeChar(HERO, { height: 1.75 })), mum = add(makeChar(MUM, { height: 1.6 })), eater = add(makeChar(EATER, { height: 1.25 })), cop = add(makeChar('male-c', { height: 1.8 })); for (const c of [you, mum, eater, cop]) addFace(c);
 const phoneOn = (c, x, col, k = 1) => { const p = new THREE.Group(); p.position.set(x, 0.085, 0.06); p.scale.setScalar(k); c.userData.bones.head.add(p); box(p, 0.02, 0.16, 0.075, col); box(p, 0.004, 0.13, 0.06, '#9fd2ea', Math.sign(x) * 0.011, 0, 0); return p; };
+// the passenger's own legs are stubs that vanish into the seat, so he gets a proper pair: thighs on the cushion, shins down, shoes on the floor
+for (const k of ['leg-left', 'leg-right']) eater.userData.bones[k].scale.setScalar(0.001);
+for (const z of [-0.13, 0.13]) { const l = new THREE.Group(); l.position.set(0, 0, z); l.rotation.y = -z * 0.5; cabin.add(l); box(l, 0.5, 0.17, 0.19, '#4a5468', 0.2, 0.615, 0); box(l, 0.17, 0.5, 0.18, '#4a5468', 0.4, 0.42, 0); box(l, 0.13, 0.07, 0.14, '#f1efe8', 0.4, 0.15, 0); box(l, 0.32, 0.12, 0.19, '#8a5230', 0.46, 0.07, 0); }
 const mumPhone = phoneOn(mum, -0.2, '#d8332a', 1.35);
 const police = add(buildCar(FIAT, { paint: '#f4f6f8' })); const siren = new THREE.MeshStandardMaterial({ color: '#2f7de0', emissive: '#2f8cff', emissiveIntensity: 1 }); { const b = new THREE.Group(); police.add(b); box(b, 0.24, 0.16, 0.7, siren, -0.1, 1.58, 0); for (const q of [-1, 1]) box(b, 1.9, 0.18, 0.02, '#2f6fd0', -0.1, 0.72, q * 0.83); }
 const weed = add(new THREE.Group()); for (let i = 0; i < 9; i++) { const o = mesh(weed, new THREE.TorusGeometry(0.42 + 0.12 * hash(i), 0.022, 4, 9), '#a9783f'); o.rotation.set(hash(i + 3) * 6, hash(i + 7) * 6, 0); }
@@ -158,8 +161,8 @@ const SC = {
     setCam(vlerp(V(-30, 74, 36), V(-22, 71, 40), inOut(lt / d)), V(2, 31, -2), 56); return { f: V(0, 10, 0), e: 60 };
   },
   lunch(lt, d, t) {                                                      // and they serve lunch
-    cabin.visible = true; const a = (t * 1.1) % 1, up = Math.sin(Math.PI * clamp((lt - 0.45) / 0.7)), chew = lt > 0.8 ? 0.35 * Math.abs(Math.sin(t * 13)) : 0; person(eater, 0.0, 0.5, 0, Math.PI / 2 - 0.75, 'sit', 0, { head: [0.1 - 0.05 * up, 0, 0], 'arm-right': [-0.9 * up, 0, 0] }, 'happy', 'smug', smooth(1.0, 1.3, lt)); eater.userData.mood.o = chew; drawFace(eater, t);
-    scene.background.set('#a9dcf3'); setCam(vlerp(V(1.75, 1.6, 3.0), V(1.5, 1.5, 2.55), inOut(lt / d)), V(0.3, 1.2, -0.1), 42); return { f: V(0, 1, 0), e: 4, dir: V(0.5, 0.75, 0.8) };
+    cabin.visible = true; const a = (t * 1.1) % 1, up = Math.sin(Math.PI * clamp((lt - 0.45) / 0.7)), chew = lt > 0.8 ? 0.35 * Math.abs(Math.sin(t * 13)) : 0; eater.userData.cur = null; /* replay the clip every frame: a clip that doesn't move is otherwise written only once and he ends up standing in the seat */ person(eater, 0.0, 0.56, 0.02, Math.PI / 2 - 0.3, 'sit', 0, { head: [0.1 - 0.05 * up, -0.5, 0], 'arm-right': [-0.5 - 0.7 * up, 0, 0.35] }, 'happy', 'smug', smooth(1.0, 1.3, lt)); eater.userData.mood.o = chew; drawFace(eater, t);
+    scene.background.set('#a9dcf3'); setCam(vlerp(V(2.0, 1.5, 3.5), V(1.8, 1.42, 3.1), inOut(lt / d)), V(0.32, 1.02, -0.05), 42); return { f: V(0, 1, 0), e: 4, dir: V(0.5, 0.75, 0.8) };
   },
 };
 const grass = box(scene, 1200, 0.1, 1600, '#93c86c', -600, -0.08, 0); grass.castShadow = false; all.push(grass);
