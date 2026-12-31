@@ -319,9 +319,10 @@ def sfx_track():
     for i in range(6):
         add(s, thud(105, 0.18, 70 + i), a + 0.85 + i * 0.27, 0.22); add(s, clank(260 + 50 * i, 0.22, 74 + i), a + 0.87 + i * 0.27, 0.035)
     # four-wheel drive, a tonne, supplies
-    add(amb, diesel(L("rough") + 0.1, 24, 31), SC["rough"], 0.17); add(amb, band_noise(L("rough"), 300, 2600, 46), SC["rough"], 0.05)
-    for i in range(int(L("rough") / 0.36)):
-        add(s, thud(90, 0.18, 80 + i), SC["rough"] + 0.15 + i * 0.36, 0.2)
+    for k in ("rough", "rough2"):
+        add(amb, diesel(L(k) + 0.1, 24, 31), SC[k], 0.17); add(amb, band_noise(L(k), 300, 2600, 46), SC[k], 0.05)
+        for i in range(int(L(k) / 0.36)):
+            add(s, thud(90, 0.18, 80 + i), SC[k] + 0.15 + i * 0.36, 0.2)
     add(s, thud(46, 0.6), C["tonne"] - 0.12, 0.85); add(s, clank(170, 0.6, 21), C["tonne"] - 0.12, 0.16)
     y = tt(0.5); add(s, fade(np.sin(2 * np.pi * (300 * y + 40 * np.sin(2 * np.pi * 7 * y))), 0.02, 0.2), C["tonne"], 0.03)
     for key, f, g in (("food", 170, 0.3), ("water", 110, 0.4), ("tools", 200, 0.22)):
@@ -335,21 +336,9 @@ def sfx_track():
     for i in range(4):
         add(s, clank(520 + 60 * i, 0.2, 30 + i), C["tyres"] - 0.05 + i * 0.05, 0.05)
     add(s, whoosh(0.4, 200, 2600, 19), END["service"] - 0.4, 0.12); add(s, thud(70, 0.3), END["service"] - 0.05, 0.4)
-    # three failures, then ours
-    add(s, fade(band_noise(0.7, 1800, 9000, 50) * np.exp(-tt(0.7) * 4), 0.01, 0.2), C["puncture"], 0.2)
-    for i in range(4):
-        add(s, tap(), C["battery1"] + 0.05 + i * 0.09, 0.2)
-    y = tt(0.5); add(s, fade(np.sin(2 * np.pi * (260 * y - 210 * y * y)), 0.01, 0.2), C["battery1"] + 0.3, 0.09)
-    add(s, clank(420, 0.5, 51), C["part"], 0.16); add(s, fade(band_noise(1.0, 2500, 9000, 52), 0.05, 0.5), C["part"] + 0.05, 0.08)
-    add(s, fade(band_noise(0.6, 1800, 8000, 53) * np.exp(-tt(0.6) * 5), 0.01, 0.1), END["anycar"] - 0.75, 0.15); add(amb, diesel(1.0, 26, 14), END["anycar"] - 1.45, 0.14)
     for i in range(int(L("care") / 0.35)):                             # sponge
         add(s, fade(band_noise(0.22, 700, 3800, 100 + i), 0.05, 0.1), SC["care"] + 0.1 + i * 0.35, 0.06)
     add(s, chime(((0.0, 1568), (0.08, 2093)), 0.6), SC["care"] + 1.1, 0.035)
-    add(amb, crickets(L("night")), SC["night"], 0.02); add(amb, band_noise(L("night"), 60, 800, 54), SC["night"], 0.03)
-    c = C["after2"] - 0.15
-    add(s, tap(), c, 0.35)
-    for i in range(3):
-        y = tt(0.16); add(s, fade(np.sin(2 * np.pi * (900 * y - 1800 * y * y)), 0.01, 0.05), c + 0.14 + i * 0.1, 0.06)
     # out of fuel
     f = SC["fuel"]; n = L("fuel") - 0.5
     add(amb, diesel(n, 24, 7) * np.linspace(1, 0.35, int(n * SR)), f, 0.17); add(s, chime(((0.0, 988), (0.16, 988)), 0.35), f + 0.35, 0.05)

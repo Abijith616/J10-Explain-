@@ -133,6 +133,7 @@ const SC = {
     const pit = Math.atan2(f - r, 3.08), til = Math.atan2(q - l, 1.6); put(truck, x, 0, 0, { y: (f + r) / 2, pitch: pit * 1.1, tilt: til * .9, d: x }); sag(truck, .015 * Math.sin(t * 11), .012 * Math.sin(t * 8)); drive(truck, { look: .3 * Math.sin(lt * 2.5) }); trail(x - 1.7, (f + r) / 2, 0, -1, 0, t, 18, .9, .6);
     setCam(V(x + 9.2 - lt * .6, 4.7, 11.6), V(x - .2, 1.45, 0)); return { f: V(x, 0, 0), e: 11 };
   },
+  rough2(lt, d, t) { const o = this.rough(lt + 2.2, d + 2.2, t), x = o.f.x; setCam(vlerp(V(x + 13.5, 4.0, 6.2), V(x + 12.2, 3.4, 5.6), lt / d), V(x + .4, 1.7, -.2)); return o; },
   // carries a tonne, then food, water and tools
   load(lt, d, t) {
     show('city'); const ry = 2.05; put(truck, 0, .5, ry); truck.userData.tailgate.rotation.z = 1.5; const T0 = C.tonne - .12, land = t - T0, fall = clamp((t - T0 + .42) / .42), out = clamp((t - C.bring + .28) / .3);
