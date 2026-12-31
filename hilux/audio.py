@@ -383,6 +383,9 @@ def sfx_track():
     return s[:N], amb[:N]
 
 
+MUSIC = float(os.environ.get("MUSIC", 0.12))              # background music level; v1 had 0.30, which was too loud
+
+
 def main():
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", os.path.join(ROOT, "voice.mp3"), "-af", "loudnorm=I=-16:TP=-1.5",
                     "-ac", "1", "-ar", str(SR), os.path.join(BUILD, "voice.wav")], check=True)
@@ -397,7 +400,7 @@ def main():
     env = smooth_env(np.abs(v), int(0.05 * SR))
     duck = smooth_env(1 - 0.62 * np.clip(env / 0.04, 0, 1), int(0.25 * SR))
     sfx, amb = sfx_track()
-    mix = v + music() * 0.3 * duck + sfx * (0.5 + 0.5 * duck) + amb * (0.4 + 0.6 * duck)
+    mix = v + music() * MUSIC * duck + sfx * (0.5 + 0.5 * duck) + amb * (0.4 + 0.6 * duck)
     mix = np.tanh(mix * 1.5) * 0.92                                    # gentle limiting so the master can sit near -14 LUFS
     write_wav(os.path.join(BUILD, "mix.wav"), mix)
     print(f"mix written: {DUR:.2f}s")
