@@ -1,0 +1,147 @@
+{
+ "fps": 30,
+ "duration": 50.733333333333334,
+ "scenes": [
+  {
+   "id": "begun",
+   "start": 0,
+   "end": 1.95
+  },
+  {
+   "id": "any",
+   "start": 1.95,
+   "end": 4.0
+  },
+  {
+   "id": "walkby",
+   "start": 4.0,
+   "end": 6.15
+  },
+  {
+   "id": "sheet",
+   "start": 6.15,
+   "end": 7.9
+  },
+  {
+   "id": "hilux",
+   "start": 7.9,
+   "end": 9.12
+  },
+  {
+   "id": "farm",
+   "start": 9.12,
+   "end": 13.05
+  },
+  {
+   "id": "murder",
+   "start": 13.05,
+   "end": 14.85
+  },
+  {
+   "id": "tree",
+   "start": 14.85,
+   "end": 16.38
+  },
+  {
+   "id": "sea",
+   "start": 16.38,
+   "end": 17.7
+  },
+  {
+   "id": "caravan",
+   "start": 17.7,
+   "end": 19.15
+  },
+  {
+   "id": "ball",
+   "start": 19.15,
+   "end": 20.6
+  },
+  {
+   "id": "fire",
+   "start": 20.6,
+   "end": 21.95
+  },
+  {
+   "id": "ran",
+   "start": 21.95,
+   "end": 24.3
+  },
+  {
+   "id": "roof",
+   "start": 24.3,
+   "end": 27.1
+  },
+  {
+   "id": "blew",
+   "start": 27.1,
+   "end": 28.85
+  },
+  {
+   "id": "tools",
+   "start": 28.85,
+   "end": 31.25
+  },
+  {
+   "id": "again",
+   "start": 31.25,
+   "end": 33.6
+  },
+  {
+   "id": "zombies",
+   "start": 33.6,
+   "end": 36.5
+  },
+  {
+   "id": "collapse",
+   "start": 36.5,
+   "end": 39.2
+  },
+  {
+   "id": "nuke",
+   "start": 39.2,
+   "end": 40.8
+  },
+  {
+   "id": "carried",
+   "start": 40.8,
+   "end": 42.85
+  },
+  {
+   "id": "outlive",
+   "start": 42.85,
+   "end": 45.2
+  },
+  {
+   "id": "roaches",
+   "start": 45.2,
+   "end": 47.38
+  },
+  {
+   "id": "driving",
+   "start": 47.38,
+   "end": 50.733333333333334
+  }
+ ],
+ "cues": {
+  "begun": 1.14,
+  "hilux": 8.34,
+  "pounds": 12.62,
+  "treehit": 15.72,
+  "drop": 18.35,
+  "ballhit": 20.18,
+  "fire": 20.75,
+  "still": 22.44,
+  "ran": 23.26,
+  "blew": 27.46,
+  "running": 31.88,
+  "again": 32.62,
+  "feel": 35.08,
+  "city": 37.18,
+  "nuke": 39.5,
+  "okay": 41.06,
+  "lift": 46.82,
+  "you": 49.52,
+  "end": 50.06
+ }
+}

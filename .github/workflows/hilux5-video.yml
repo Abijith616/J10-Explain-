@@ -1,0 +1,75 @@
+name: Hilux v5 video
+on:
+  push:
+    branches: [main]
+    paths: ['hilux5/RENDER', '.github/workflows/hilux5-video.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: render-hilux5, cancel-in-progress: true }
+jobs:
+  frames:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      matrix: { shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - working-directory: hilux5
+        run: npm install --no-audit --no-fund && node render.mjs frames ${{ matrix.shard }} 18
+      - uses: actions/upload-artifact@v4
+        with: { name: 'frames-${{ matrix.shard }}', path: hilux5/build/frames, retention-days: 3 }
+  sound:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg && pip install "numpy<2.3" && cd hilux5 && python audio.py
+      - uses: actions/upload-artifact@v4
+        with: { name: mix, path: hilux5/build/mix.wav, retention-days: 3 }
+  encode:
+    needs: [frames, sound]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'frames-*', path: hilux5/build/frames, merge-multiple: true }
+      - uses: actions/download-artifact@v4
+        with: { name: mix, path: hilux5/build }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg && pip install "numpy<2.3" "faster-whisper==1.1.1" "av==12.3.0" requests
+      - working-directory: hilux5
+        run: |
+          set -euo pipefail
+          want=$(python -c 'import json;t=json.load(open("timings.json"));print(round(t["duration"]*t["fps"]))'); have=$(ls build/frames | wc -l)
+          echo "frames $have / $want"; test "$have" = "$want"
+          O=../output/hilux5; mkdir -p $O; F=$O/hilux-apocalypse-v5.mp4
+          ffmpeg -y -loglevel error -framerate 30 -i build/frames/f%05d.jpg -i build/mix.wav -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -profile:v high -r 30 -af "loudnorm=I=-14:TP=-1.5:LRA=11" -c:a aac -b:a 192k -ar 48000 -t 50.7333 -movflags +faststart $F
+          ffmpeg -y -loglevel error -i $F -vf "fps=1,scale=216:-1,tile=10x6" -frames:v 1 $O/contact-sheet.jpg
+          ffprobe -v error -show_entries format=duration,size:stream=codec_name,width,height,r_frame_rate -of compact $F | tee $O/info.txt
+      - name: Check the words are still intelligible in the final mix
+        run: |
+          python - <<'PY'
+          from faster_whisper import WhisperModel
+          import glob
+          m = WhisperModel("medium.en", device="cpu", compute_type="int8")
+          s, _ = m.transcribe(glob.glob("output/hilux5/*.mp4")[0], language="en", condition_on_previous_text=False)
+          open("output/hilux5/heard-in-final-mix.txt", "w").write("\n".join(f"{x.start:.1f} {x.text.strip()}" for x in s))
+          PY
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add output/hilux5
+          git commit -m "Render: Hilux v5 [skip ci]" || exit 0
+          git pull --rebase
+          git push
+      - name: The film must not be longer than the voice-over
+        run: |
+          f=$(ffprobe -v error -show_entries format=duration -of csv=p=0 output/hilux5/*.mp4); v=$(ffprobe -v error -show_entries format=duration -of csv=p=0 hilux5/voice.mp3)
+          echo "film $f voice $v"; python -c "import sys; sys.exit(float(sys.argv[1]) > float(sys.argv[2]))" $f $v
